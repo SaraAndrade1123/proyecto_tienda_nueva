@@ -220,7 +220,7 @@
     }
     .dark .cj-display { background-color: #0a0a0a; box-shadow: inset 0 0 0 1px #2e2b29, inset 0 -3px 0 rgba(0, 0, 0, .5); }
     .cj-display:focus-within { box-shadow: 0 0 0 3px #ef4444, 0 .9rem 1.6rem -1.1rem rgba(185, 28, 28, .7); }
-    .cj-display.is-error { box-shadow: 0 0 0 3px #f87171; }
+    .cj-display.is-error, .cj-display.is-tope { box-shadow: 0 0 0 3px #f87171; }
     .cj-display__eti { display: flex; align-items: center; gap: .45rem; font-size: .625rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #a8a29e; }
     .cj-display__eti i { width: .5rem; height: .5rem; border-radius: 50%; background: #57534e; transition: background-color .2s, box-shadow .2s; }
     .cj-display.tiene i { background: #4ade80; box-shadow: 0 0 .5rem #4ade80; }      /* «lucecita» verde cuando ya hay un monto */
@@ -365,46 +365,40 @@
     }
 
     /* ---------- Cuadros de resumen ---------- */
-    .cj-estado { display: flex; align-items: center; gap: .65rem; min-width: 0; padding: .1rem .15rem; font-size: .875rem; color: var(--muted); }
-    .cj-estado b { font-weight: 800; color: var(--ink); }
-    .cj-estado__vivo {
-        flex: none; display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .7rem .3rem .6rem; border-radius: 999px;
-        font-size: .75rem; font-weight: 800; color: var(--ok-ink); background: var(--ok-soft);
-    }
-    .cj-estado__vivo::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: #16a34a; animation: cj-late 2s ease-out infinite; }
-    @keyframes cj-late { from { box-shadow: 0 0 0 0 rgba(22, 163, 74, .55); } 70%, to { box-shadow: 0 0 0 .4rem rgba(22, 163, 74, 0); } }
-    .cj-estado__quien { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .cj-estado__base { flex: none; white-space: nowrap; }
-    @media (max-width: 419px) { .cj-estado__base { display: none; } }      /* la base ya sale arriba, en el banner */
-
-    .cj-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-    @media (min-width: 900px) { .cj-tiles { gap: .75rem; } }
+    /* 4 cuadros iguales: base, pagos, consumos y salidas (2 × 2 en el celular) */
+    .cj-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+    @media (min-width: 760px) { .cj-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; } }
     .cj-tile {
-        position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ic t" "ic n" "ic d";
-        column-gap: .7rem; align-items: center; padding: .7rem 1.6rem .7rem .8rem; min-width: 0;
-        color: inherit; text-decoration: none; background: var(--card); border-radius: 1rem;
+        position: relative; display: grid; align-content: start; gap: .1rem; min-width: 0; padding: .85rem .95rem .9rem;
+        color: inherit; text-decoration: none; background: var(--card); border-radius: 1.1rem;
     }
-    .cj-tile__ic { grid-area: ic; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: .7rem; color: #fff; background: #292524; }
-    .dark .cj-tile__ic { background: #44403c; }
-    .cj-tile--consumos .cj-tile__ic, .dark .cj-tile--consumos .cj-tile__ic { background: #9f1239; }
-    .cj-tile--salidas .cj-tile__ic, .dark .cj-tile--salidas .cj-tile__ic { background: #b91c1c; }
+    .cj-tile__cab { display: flex; align-items: center; gap: .55rem; min-width: 0; margin-bottom: .45rem; padding-right: 1.1rem; }
+    .cj-tile__ic { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .65rem; color: var(--link); background: var(--bad-soft); }
     .cj-tile__ic svg { width: 1rem; height: 1rem; }
-    .cj-tile__t { grid-area: t; font-size: .75rem; font-weight: 700; line-height: 1.2; color: var(--muted); }
-    .cj-tile__n { grid-area: n; font-size: 1.125rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-    .cj-tile__d { grid-area: d; font-size: .72rem; color: var(--muted); line-height: 1.3; }
+    .cj-tile__t { min-width: 0; font-size: .8125rem; font-weight: 800; line-height: 1.2; color: var(--muted); }
+    .cj-tile__n { font-size: clamp(1.2rem, 1.05rem + .5vw, 1.5rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .cj-tile__d { font-size: .8125rem; line-height: 1.3; color: var(--muted); }
+    .cj-tile__ir { position: absolute; top: .9rem; right: .85rem; width: .95rem; height: .95rem; color: var(--muted); opacity: .55; transition: transform .15s, opacity .15s, color .15s; }
     a.cj-tile { transition: transform .15s, box-shadow .15s; }
-    a.cj-tile:hover { transform: translateY(-2px); box-shadow: 0 .6rem 1.4rem -1rem rgba(28, 25, 23, .45); }
-    a.cj-tile::after {
-        content: ""; position: absolute; top: 50%; right: .8rem; width: .4rem; height: .4rem; margin-top: -.2rem;
-        border-top: 2px solid var(--muted); border-right: 2px solid var(--muted); transform: rotate(45deg); opacity: .5;
+    a.cj-tile:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--line), 0 .6rem 1.4rem -1rem rgba(28, 25, 23, .45); }
+    a.cj-tile:hover .cj-tile__ir { opacity: 1; color: var(--link); transform: translate(2px, -2px); }
+    @media (max-width: 419px) { .cj-tile__mas { display: none; } .cj-tile { padding: .75rem .8rem .8rem; } }
+
+    /* Ventas y pagos lado a lado en el PC, del mismo alto */
+    .cj-cuantos {
+        margin-left: auto; min-width: 1.9rem; padding: .2rem .55rem; border-radius: 999px; text-align: center;
+        font-size: .8125rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--muted); background: var(--board);
     }
-    @media (max-width: 599px) {                     /* celular: 3 cuadritos en una fila */
-        .cj-tile { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ic" "t" "n"; row-gap: .15rem; padding: .6rem .65rem; }
-        .cj-tile__ic { width: 1.7rem; height: 1.7rem; margin-bottom: .15rem; border-radius: .55rem; }
-        .cj-tile__ic svg { width: .85rem; height: .85rem; }
-        .cj-tile__mas, .cj-tile__d { display: none; }
-        .cj-tile__n { font-size: 1rem; }
-        a.cj-tile::after { top: .9rem; margin-top: 0; right: .65rem; }
+    .cj-dia .cj-card { display: flex; flex-direction: column; }
+    .cj-dia .cj-card > .cj-lista, .cj-dia .cj-card > .cj-vacio { flex: 1 0 auto; }
+    .cj-dia .cj-vacio { display: grid; place-content: center; justify-items: center; gap: .55rem; }
+    .cj-vacio__ic { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; color: var(--muted); background: var(--board); }
+    .cj-vacio__ic svg { width: 1.15rem; height: 1.15rem; }
+    @media (min-width: 860px) {
+        .cj-grid2.cj-dia { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: stretch; }
+        .cj-dia .cj-col { display: flex; flex-direction: column; }
+        .cj-dia .cj-col > .cj-card { flex: 1; }
+        .cj-dia .cj-vacio { min-height: 8rem; }
     }
 
     /* Botón que despliega el formulario del pago a proveedor */
@@ -624,7 +618,26 @@
     .cj-res__nums b { font-size: clamp(1rem, .9rem + .6vw, 1.35rem); font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     .cj-acc { display: flex; flex-wrap: wrap; gap: .6rem; }
 
-    /* Modo de pruebas (CAJA_MODO_PRUEBAS = True): borrar la caja para volver a probar */
+    /* Volver a abrir la caja de hoy (llegó alguien justo al cerrar) */
+    .cj-reabrir { scroll-margin-top: 6rem; border-radius: 1.5rem; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+    .cj-reabrir summary {
+        list-style: none; display: flex; align-items: center; gap: .85rem; padding: .9rem 1.1rem; cursor: pointer;
+        border-radius: 1.5rem; transition: background-color .15s;
+    }
+    .cj-reabrir summary::-webkit-details-marker { display: none; }
+    .cj-reabrir summary:hover { background: var(--board); }
+    .cj-reabrir summary:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+    .cj-reabrir__ic { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .9rem; color: var(--red); background: var(--bad-soft); }
+    .cj-reabrir__ic svg { width: 1.2rem; height: 1.2rem; }
+    .cj-reabrir__txt { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+    .cj-reabrir__txt b { font-size: 1rem; font-weight: 800; }
+    .cj-reabrir__txt small { font-size: .875rem; color: var(--muted); }
+    .cj-reabrir__flecha { flex: none; width: 1.1rem; height: 1.1rem; color: var(--muted); transition: transform .2s; }
+    .cj-reabrir[open] .cj-reabrir__flecha { transform: rotate(180deg); }
+    .cj-reabrir__form { display: grid; gap: .75rem; padding: 0 1.1rem 1.1rem; }
+    .cj-reabrir__form > p { margin: 0; padding: .75rem .9rem; border-radius: 1rem; font-size: .875rem; line-height: 1.45; color: var(--warn-ink); background: var(--warn-soft); }
+
+
     .cj-prueba { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: .9rem 1.1rem; border: 2px dashed #d97706; border-radius: 1.25rem; color: var(--warn-ink); background: var(--warn-soft); }
     .cj-prueba__t { flex: 1 1 16rem; margin: 0; font-size: .875rem; line-height: 1.45; }
     .cj-prueba__t b { display: block; font-size: .9375rem; font-weight: 800; }
@@ -678,7 +691,7 @@
                 {% elif caja.esta_abierta %}
                     <div>
                         <h1>Caja abierta</h1>
-                        <p class="cj-sub">Desde las {{ caja.abierta_en|time:"g:i a" }} con ${{ caja.base_inicial|pesos }} de base.</p>
+                        <p class="cj-sub">Abierta a las {{ caja.abierta_en|time:"g:i a" }}{% if caja.abierta_por_nombre %} por {{ caja.abierta_por_nombre }}{% endif %}.{% if caja.veces_reabierta %} Se volvió a abrir después del cierre.{% endif %}</p>
                     </div>
                     <div class="cj-cifra">
                         <span><span class="cj-cifra__t">Vendido hoy</span><br><span class="cj-cifra__n">${{ r.ventas_total|pesos }}</span></span>
@@ -737,12 +750,13 @@
 
                         {# El monto se escribe en una «pantallita» como la de una caja registradora #}
                         <label class="cj-display{% if form.base_inicial.errors %} is-error{% endif %}" for="{{ form.base_inicial.id_for_label }}">
-                            <span class="cj-display__eti"><i aria-hidden="true"></i>Base en efectivo</span>
+                            <span class="cj-display__eti"><i aria-hidden="true"></i>Base en efectivo · máx. ${{ base_maxima|pesos }}</span>
                             <span class="cj-display__fila"><b aria-hidden="true">$</b>{{ form.base_inicial }}<small aria-hidden="true">COP</small></span>
                         </label>
                         {% for e in form.base_inicial.errors %}<p class="cj-err">{{ e }}</p>{% endfor %}
+                        <p class="cj-err" id="err-tope" hidden>La base no puede pasar de ${{ base_maxima|pesos }}.</p>
 
-                        {% if ultima and ultima.contado is not None %}
+                        {% if ultima and ultima.contado is not None and ultima.contado <= base_maxima %}
                             <button type="button" class="cj-sug" data-poner="{{ ultima.contado }}">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v4h4"></path><path d="M12 8v4l3 2"></path></svg>
                                 <span><span class="cj-sug__largo">Usar lo del último cierre</span><span class="cj-sug__corto">Último cierre</span></span>
@@ -780,38 +794,37 @@
 
             {% elif caja.esta_abierta %}
                 {# ================= CAJA ABIERTA ================= #}
-                <div class="cj-estado">
-                    <span class="cj-estado__vivo">Abierta</span>
-                    <span class="cj-estado__quien" title="{{ caja.abierta_por_nombre }}">por <b>{{ caja.abierta_por_nombre|default:"—" }}</b></span>
-                    <span class="cj-estado__base">Base <b>${{ caja.base_inicial|pesos }}</b></span>
-                </div>
-
                 <div class="cj-tiles">
-                    <a class="cj-tile cj-tile--pagos" href="#pagos">
-                        <span class="cj-tile__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><path d="M16 8h4l3 3v5h-7z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span>
-                        <span class="cj-tile__t">Pagos<span class="cj-tile__mas"> a proveedores</span></span>
+                    <div class="cj-tile">
+                        <span class="cj-tile__cab"><span class="cj-tile__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg></span><span class="cj-tile__t">Base</span></span>
+                        <span class="cj-tile__n">${{ caja.base_inicial|pesos }}</span>
+                        <span class="cj-tile__d">en efectivo al abrir</span>
+                    </div>
+                    <a class="cj-tile" href="#pagos">
+                        <span class="cj-tile__cab"><span class="cj-tile__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><path d="M16 8h4l3 3v5h-7z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span><span class="cj-tile__t">Pagos<span class="cj-tile__mas"> a proveedores</span></span></span>
                         <span class="cj-tile__n">${{ r.pagos_proveedor_total|pesos }}</span>
                         <span class="cj-tile__d">{{ r.pagos_proveedor_cantidad }} pago{{ r.pagos_proveedor_cantidad|pluralize }}</span>
+                        <svg class="cj-tile__ir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
                     </a>
-                    <a class="cj-tile cj-tile--consumos" href="{% url 'ver_consumo' %}">
-                        <span class="cj-tile__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"></path><path d="M9 21v-7h6v7"></path></svg></span>
-                        <span class="cj-tile__t">Consumos</span>
+                    <a class="cj-tile" href="{% url 'ver_consumo' %}">
+                        <span class="cj-tile__cab"><span class="cj-tile__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"></path><path d="M9 21v-7h6v7"></path></svg></span><span class="cj-tile__t">Consumos</span></span>
                         <span class="cj-tile__n">${{ r.consumos_total|pesos }}</span>
                         <span class="cj-tile__d">{{ r.consumos_cantidad }} registro{{ r.consumos_cantidad|pluralize }}</span>
+                        <svg class="cj-tile__ir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
                     </a>
-                    <a class="cj-tile cj-tile--salidas" href="{% url 'lista_salidas' %}?historial=1">
-                        <span class="cj-tile__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="M12 13v8M3 8l9 5 9-5"></path></svg></span>
-                        <span class="cj-tile__t">Salidas<span class="cj-tile__mas"> (pérdida)</span></span>
+                    <a class="cj-tile" href="{% url 'lista_salidas' %}?historial=1">
+                        <span class="cj-tile__cab"><span class="cj-tile__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="M12 13v8M3 8l9 5 9-5"></path></svg></span><span class="cj-tile__t">Salidas<span class="cj-tile__mas"> (pérdida)</span></span></span>
                         <span class="cj-tile__n">${{ r.salidas_perdida_total|pesos }}</span>
                         <span class="cj-tile__d">{% if r.salidas_cambio_total %}+ ${{ r.salidas_cambio_total|pesos }} con cambio{% else %}{{ r.salidas_cantidad }} salida{{ r.salidas_cantidad|pluralize }}{% endif %}</span>
+                        <svg class="cj-tile__ir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
                     </a>
                 </div>
 
-                <div class="cj-grid2">
+                <div class="cj-grid2 cj-dia">
                     <div class="cj-col cj-col--celu">
                         <article class="cj-card cj-orden-4 cj-ventas" id="ventas">
                             {% url 'caja_hoy' as url_hoy %}
-                            <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="m7 15 4-4 3 3 5-6"></path></svg></span>Ventas de hoy</h2>
+                            <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="m7 15 4-4 3 3 5-6"></path></svg></span>Ventas de hoy<small class="cj-cuantos">{{ r.ventas_cantidad }}</small></h2>
                             {% if ventas_pagina.paginator.count %}
                                 <ul class="cj-lista">
                                     {% for v in ventas_pagina %}
@@ -852,14 +865,14 @@
                                     </nav>
                                 {% endif %}
                             {% else %}
-                                <p class="cj-vacio">Todavía no hay ventas hoy.</p>
+                                <p class="cj-vacio"><span class="cj-vacio__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m7 15 4-4 3 3 5-6"></path></svg></span>Todavía no hay ventas hoy.</p>
                             {% endif %}
                         </article>
                     </div>
 
                     <div class="cj-col cj-col--celu">
                         <article class="cj-card cj-orden-2" id="pagos">
-                            <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><path d="M16 8h4l3 3v5h-7z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span>Pagos a proveedores</h2>
+                            <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><path d="M16 8h4l3 3v5h-7z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span>Pagos a proveedores<small class="cj-cuantos">{{ pagos|length }}</small></h2>
                             {% if pagos %}
                                 <ul class="cj-lista">
                                     {% for p in pagos %}
@@ -881,7 +894,7 @@
                                     {% endfor %}
                                 </ul>
                             {% else %}
-                                <p class="cj-vacio">Hoy no se le ha pagado a ningún proveedor.</p>
+                                <p class="cj-vacio"><span class="cj-vacio__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><path d="M16 8h4l3 3v5h-7z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span>Hoy no se le ha pagado a ningún proveedor.</p>
                             {% endif %}
 
                             <details class="cj-desp"{% if abrir_pago %} open{% endif %}>
@@ -1006,11 +1019,26 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
                         <p>Después del cierre se registr{{ despues.ventas|add:despues.consumos|add:despues.salidas|pluralize:"ó,aron" }}
                             {% if despues.ventas %}<strong>{{ despues.ventas }} venta{{ despues.ventas|pluralize }} por ${{ despues.ventas_total|pesos }}</strong>{% endif %}{% if despues.ventas and despues.consumos or despues.ventas and despues.salidas %}, {% endif %}{% if despues.consumos %}<strong>{{ despues.consumos }} consumo{{ despues.consumos|pluralize }}</strong>{% endif %}{% if despues.consumos and despues.salidas %} y {% endif %}{% if despues.salidas %}<strong>{{ despues.salidas }} salida{{ despues.salidas|pluralize }}</strong>{% endif %}.
-                            No están en este cierre.</p>
+                            No están en este cierre. Si quieres que entren, vuelve a abrir la caja.</p>
                     </div>
                 {% endif %}
 
-                <p class="cj-nota" style="margin:0;text-align:center">Mañana se abre una caja nueva.</p>
+                <details class="cj-reabrir cj-no-print" id="reabrir">
+                    <summary>
+                        <span class="cj-reabrir__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v4h4"></path></svg></span>
+                        <span class="cj-reabrir__txt"><b>¿Llegó alguien más?</b><small>Puedes volver a abrir la caja de hoy</small></span>
+                        <span class="cj-reabrir__flecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span>
+                    </summary>
+                    <form method="post" action="{% url 'reabrir_caja' caja.id %}" class="cj-reabrir__form">
+                        {% csrf_token %}
+                        <p>Se borra el conteo de las {{ caja.cerrada_en|time:"g:i a" }} y al cerrar otra vez hay que contar el dinero de nuevo. Las ventas, los cobros y los pagos del día no se pierden.</p>
+                        <div class="cj-hoja__campo">
+                            <label for="reabrir-motivo">¿Por qué la abres otra vez? <span>(opcional)</span></label>
+                            <input type="text" name="motivo" id="reabrir-motivo" maxlength="120" autocomplete="off" placeholder="Ej: llegó un cliente">
+                        </div>
+                        <button type="submit" class="cj-btn cj-btn--grande">Sí, abrir la caja otra vez</button>
+                    </form>
+                </details>
             {% endif %}
 
             {% if modo_pruebas and caja %}
@@ -1050,7 +1078,14 @@
     }
     function luz(input) {
         var display = input.closest('.cj-display');
-        if (display) display.classList.toggle('tiene', input.value !== '');
+        if (!display) return;
+        display.classList.toggle('tiene', input.value !== '');
+        // Si la base pasa del tope, se marca en rojo antes de enviar
+        var tope = parseInt(input.getAttribute('data-max'), 10);
+        var pasa = !isNaN(tope) && (parseInt(input.value.replace(/\D/g, ''), 10) || 0) > tope;
+        display.classList.toggle('is-tope', pasa);
+        var aviso = document.getElementById('err-tope');
+        if (aviso) aviso.hidden = !pasa;
     }
     document.querySelectorAll('.cj [data-pesos]').forEach(function (input) {
         if (input.value) formatear(input);
@@ -1249,6 +1284,13 @@
     // Si el pago tuvo errores, se baja directo al formulario
     var formPago = document.getElementById('form-pago');
     if (formPago && formPago.dataset.enfocar === '1') formPago.scrollIntoView({ block: 'center' });
+
+    // Volver a abrir: si se llega desde el detalle del cierre (#reabrir), la opción ya sale desplegada
+    var reabrir = document.getElementById('reabrir');
+    if (reabrir && location.hash === '#reabrir') {
+        reabrir.open = true;
+        reabrir.scrollIntoView({ block: 'start' });
+    }
 })();
 </script>
 {% endblock %}

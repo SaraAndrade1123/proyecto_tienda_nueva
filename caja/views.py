@@ -21,7 +21,7 @@ from gestor_inventario.models import Proveedor
 from productos.models import Producto, Transaccion
 from productos.views import solo_superusuario   # mismo permiso que el resto: solo administrador
 from . import resumen as calc
-from .forms import AperturaForm, CierreForm, PagoForm
+from .forms import BASE_MAXIMA, AperturaForm, CierreForm, PagoForm
 from .models import CajaDiaria, Cobro, CobroItem, PagoProveedor
 
 logger = logging.getLogger(__name__)
@@ -59,6 +59,7 @@ def _contexto_apertura(request, hoy, form):
         'nombre': request.user.first_name.split(' ')[0] if request.user.first_name else '',
         'hoy': hoy, 'caja': None, 'pendiente': _pendiente_anterior(hoy), 'form': form, 'modo_pruebas': modo_pruebas(),
         'ultima': CajaDiaria.objects.filter(estado=CajaDiaria.CERRADA).first(),
+        'base_maxima': BASE_MAXIMA,
         'ventas_sin_caja': ventas_hoy['n'],
         'ventas_sin_caja_total': int(ventas_hoy['total'] or 0),
     }
@@ -319,7 +320,8 @@ def cerrar_caja(request, id):
             caja.contado = datos['contado']
             caja.diferencia = datos['diferencia']
             caja.resultado = CajaDiaria.resultado_de(datos['diferencia'])
-            caja.observacion = datos['observacion']
+            # Si la caja se volvió a abrir, la observación ya trae lo que pasó antes: lo nuevo va al final
+            caja.observacion = '\n'.join(t for t in (caja.observacion.strip(), datos['observacion']) if t)
             caja.cerrada_por = request.user
             caja.cerrada_por_nombre = _nombre(request.user)
             caja.cerrada_en = ahora
@@ -337,6 +339,27 @@ def cerrar_caja(request, id):
     }
     messages.success(request, textos[caja.resultado])
     return redirect('detalle_caja', id=caja.id)
+
+
+# ============================================================
+#  VOLVER A ABRIR la caja de hoy (llegó alguien justo al cerrar)
+# ============================================================
+@solo_superusuario
+@require_POST
+def reabrir_caja(request, id):
+    try:
+        with transaction.atomic():
+            caja = get_object_or_404(CajaDiaria.objects.select_for_update(), id=id)
+            caja.reabrir(request.user, request.POST.get('motivo', ''))
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+        return redirect('caja_hoy')
+    except DatabaseError:
+        logger.exception('No se pudo volver a abrir la caja %s', id)
+        messages.error(request, 'No se pudo volver a abrir la caja. Intenta de nuevo.')
+        return redirect('caja_hoy')
+    messages.success(request, 'La caja está abierta otra vez. Cuando termines, ciérrala y cuenta el dinero de nuevo.')
+    return redirect('caja_hoy')
 
 
 # ============================================================
@@ -374,6 +397,7 @@ def detalle_caja(request, id):
     return render(request, 'caja/detalle.html', {
         'caja': caja,
         'modo_pruebas': modo_pruebas(),
+        'es_de_hoy': caja.fecha == timezone.localdate(),
         'pagos': list(caja.pagos.all()),
         'top': top[:8],
         'top_resto': len(top) - 8 if len(top) > 8 else 0,

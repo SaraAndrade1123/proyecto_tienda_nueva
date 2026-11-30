@@ -5,6 +5,7 @@ from django import forms
 from gestor_inventario.models import Proveedor
 
 TOPE = 999_999_999   # nadie maneja más de esto en la caja de una tienda
+BASE_MAXIMA = 500_000   # la caja no abre con más de $500.000 de base
 
 
 class PesosField(forms.CharField):
@@ -56,8 +57,8 @@ class PesosField(forms.CharField):
 class AperturaForm(forms.Form):
     base_inicial = PesosField(
         label='¿Con cuánto empieza la caja?',
-        widget=forms.TextInput(attrs={'placeholder': '0', 'autofocus': True}),
-        maximo=50_000_000,
+        widget=forms.TextInput(attrs={'placeholder': '0', 'autofocus': True, 'data-max': BASE_MAXIMA}),
+        maximo=BASE_MAXIMA,
         error_messages={'required': 'Escribe con cuánto dinero empieza la caja (puede ser 0).'},
     )
 
