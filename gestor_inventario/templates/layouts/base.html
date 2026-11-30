@@ -23,6 +23,10 @@
                     document.documentElement.classList.remove('dark');
                     document.documentElement.classList.add('light');
                 }
+                // Accesibilidad: el tamaño de letra y el alto contraste se aplican antes de que se vea la página
+                const nivel = parseInt(localStorage.getItem('a11y_texto') || '0', 10);
+                if (nivel >= -1 && nivel <= 4 && nivel !== 0) document.documentElement.style.fontSize = (100 + nivel * 12.5) + '%';
+                if (localStorage.getItem('a11y_contraste') === '1') document.documentElement.classList.add('a11y-contraste');
             } catch (e) {}
         })();
     </script>
@@ -90,9 +94,129 @@
             max-height: 200px; /* Aumentado para acomodar el rol */
             opacity: 1;
         }
+
+        /* ===================== ACCESIBILIDAD ===================== */
+        /* Alto contraste: oscurece los grises y los textos sin borrar los fondos suaves (en modo oscuro aclara los textos).
+           Va en <html> y no en <body> para que la barra de arriba y los botones fijos no se muevan */
+        html.a11y-contraste { filter: url(#ac-filtro-claro); }
+        html.dark.a11y-contraste { filter: url(#ac-filtro-oscuro); }
+        .ac-filtros { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+        .ac { font-family: "Archivo", Tahoma, Verdana, sans-serif; color: #1c1917; }
+        .dark .ac { color: #f5f5f4; }
+        .ac button { font: inherit; }
+
+        /* Botón redondo: abajo a la izquierda (a la derecha están el botón de la caja y el de agregar consumo) */
+        .ac-fab {
+            position: fixed; z-index: 35; left: max(1.25rem, env(safe-area-inset-left)); bottom: max(1.25rem, env(safe-area-inset-bottom));
+            display: grid; place-items: center; width: 3.5rem; height: 3.5rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+            color: #fff; background: #b91c1c;
+            box-shadow: 0 0 0 .3rem rgba(185, 28, 28, .18), 0 .8rem 1.6rem -.6rem rgba(127, 29, 29, .7);
+            transition: background-color .15s, transform .2s cubic-bezier(.2, .8, .2, 1);
+        }
+        .ac-fab svg { width: 1.75rem; height: 1.75rem; }
+        .ac-fab:hover { background: #B91C1C; transform: translateY(-2px) scale(1.04); }
+        .ac-fab:active { transform: scale(.94); }
+        .ac-fab[aria-expanded="true"] { background: #1c1917; box-shadow: 0 .8rem 1.6rem -.6rem rgba(0, 0, 0, .6); }
+        .dark .ac-fab[aria-expanded="true"] { color: #1c1917; background: #f5f5f4; }
+        .ac-fab:focus-visible { outline: 3px solid #1c1917; outline-offset: 4px; }
+        .dark .ac-fab:focus-visible { outline-color: #f5f5f4; }
+
+        .ac-panel {
+            position: fixed; z-index: 36; left: max(1.25rem, env(safe-area-inset-left)); bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 4.4rem);
+            display: grid; gap: .6rem; width: min(20rem, calc(100vw - 2.5rem)); max-height: calc(100dvh - 10rem); overflow-y: auto; padding: 1rem;
+            background: #fff; border-radius: 1.5rem; box-shadow: 0 0 0 1px #ece4e1, 0 1.5rem 3rem -1rem rgba(28, 25, 23, .45);
+            transform-origin: 1.75rem 100%; animation: ac-sale .2s cubic-bezier(.2, .8, .2, 1);
+        }
+        .ac-panel[hidden] { display: none; }
+        .dark .ac-panel { background: #1d1c1b; box-shadow: 0 0 0 1px #2e2b29, 0 1.5rem 3rem -1rem #000; }
+        @keyframes ac-sale { from { opacity: 0; transform: scale(.9) translateY(.5rem); } to { opacity: 1; transform: none; } }
+
+        /* En el celular, cuando sale la barra del carrito (lista de productos), el botón sube para no taparla */
+        @media (max-width: 48rem) {
+            body:has(#carrito-barra:not([hidden])) .ac-fab { bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 4.6rem); }
+            body:has(#carrito-barra:not([hidden])) .ac-panel { bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 9rem); }
+        }
+
+        .ac-cab { display: flex; align-items: flex-start; gap: .75rem; padding-bottom: .75rem; border-bottom: 1px solid #ece4e1; }
+        .dark .ac-cab { border-color: #2e2b29; }
+        .ac-cab > div { flex: 1; min-width: 0; }
+        .ac-cab h2 { margin: 0; font-size: 1.0625rem; font-weight: 800; line-height: 1.2; }
+        .ac-cab p { margin: .15rem 0 0; font-size: .8125rem; color: #6b645e; }
+        .dark .ac-cab p { color: #a8a29e; }
+        .ac-x {
+            flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+            color: #6b645e; background: #fbf6f5; transition: color .15s, background-color .15s;
+        }
+        .dark .ac-x { color: #a8a29e; background: #151515; }
+        .ac-x:hover { color: #fff; background: #b91c1c; }
+        .ac-x svg { width: .9rem; height: .9rem; }
+
+        /* Tamaño del texto */
+        .ac-texto { display: grid; justify-items: center; gap: .15rem; padding: .85rem .75rem .9rem; border-radius: 1.1rem; background: #fbf6f5; }
+        .dark .ac-texto { background: #151515; }
+        .ac-texto__aa { margin: 0; font-size: 1.75rem; font-weight: 800; line-height: 1; }
+        .ac-texto__t { margin: 0 0 .5rem; font-size: .875rem; font-weight: 800; }
+        .ac-texto__ctl { display: flex; align-items: center; gap: .5rem; }
+        .ac-menos, .ac-mas {
+            display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: .85rem; cursor: pointer;
+            font-size: 1.35rem; font-weight: 800; line-height: 1; transition: background-color .15s, color .15s, opacity .15s;
+        }
+        .ac-menos { color: #b91c1c; background: #fde4e1; }
+        .dark .ac-menos { color: #fca5a5; background: #2b1614; }
+        .ac-mas { color: #fff; background: #b91c1c; }
+        .ac-menos:hover:not(:disabled) { color: #fff; background: #b91c1c; }
+        .ac-mas:hover:not(:disabled) { background: #7f1d1d; }
+        .ac-menos:disabled, .ac-mas:disabled { opacity: .35; cursor: not-allowed; }
+        .ac-nivel {
+            min-width: 4.75rem; padding: .45rem .6rem; border-radius: 999px; text-align: center;
+            font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #b91c1c;
+            background: #fff; box-shadow: inset 0 0 0 2px #ece4e1;
+        }
+        .dark .ac-nivel { color: #fca5a5; background: #1d1c1b; box-shadow: inset 0 0 0 2px #2e2b29; }
+
+        /* Opciones (alto contraste, modo oscuro, restablecer) */
+        .ac-op {
+            display: flex; align-items: center; gap: .75rem; width: 100%; padding: .7rem .75rem; text-align: left; cursor: pointer;
+            color: inherit; background: transparent; border: 0; border-radius: 1.1rem; box-shadow: inset 0 0 0 1px #ece4e1;
+            transition: background-color .15s, box-shadow .15s;
+        }
+        .dark .ac-op { box-shadow: inset 0 0 0 1px #2e2b29; }
+        .ac-op:hover { background: #fbf6f5; box-shadow: inset 0 0 0 1px #fca5a5; }
+        .dark .ac-op:hover { background: #151515; box-shadow: inset 0 0 0 1px #7f1d1d; }
+        .ac-op__ic { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: .8rem; color: #b91c1c; background: #fde4e1; }
+        .dark .ac-op__ic { color: #fca5a5; background: #2b1614; }
+        .ac-op__ic svg { width: 1.15rem; height: 1.15rem; }
+        .ac-op__txt { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+        .ac-op__txt b { font-size: .9375rem; font-weight: 800; }
+        .ac-op__txt small { font-size: .8125rem; color: #6b645e; }
+        .dark .ac-op__txt small { color: #a8a29e; }
+        .ac-sw { flex: none; position: relative; width: 2.6rem; height: 1.5rem; border-radius: 999px; background: #d6d3d1; transition: background-color .2s; }
+        .dark .ac-sw { background: #44403c; }
+        .ac-sw::after {
+            content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s cubic-bezier(.2, .8, .2, 1);
+        }
+        .ac-op[aria-checked="true"] .ac-sw { background: #b91c1c; }
+        .ac-op[aria-checked="true"] .ac-sw::after { transform: translateX(1.1rem); }
+        .ac-op--reset .ac-op__ic { color: #57534e; background: #f4f1ef; }
+        .dark .ac-op--reset .ac-op__ic { color: #d6d3d1; background: #292524; }
+        .ac-op:focus-visible, .ac-x:focus-visible, .ac-menos:focus-visible, .ac-mas:focus-visible { outline: 3px solid #b91c1c; outline-offset: 2px; }
+        .dark .ac-op:focus-visible, .dark .ac-x:focus-visible, .dark .ac-menos:focus-visible, .dark .ac-mas:focus-visible { outline-color: #f87171; }
+
+        @media (prefers-reduced-motion: reduce) { .ac-panel { animation: none; } .ac-fab, .ac-sw::after { transition: none; } }
+        @media print { .ac { display: none !important; } html.a11y-contraste { filter: none; } }
+
+        .ac-fab i {
+        font-size: 28px;   /* súbelo a 30, 32… hasta que te guste */
+        line-height: 1;
+        display: block;
+        }
     </style>
 </head>
 <body class="bg-zinc-100 text-gray-800 dark:bg-brand-darkbg dark:text-gray-200 transition-colors duration-500 min-h-screen flex flex-col font-sans relative overflow-x-hidden" data-admin="{% if user.is_authenticated and user.is_staff %}1{% else %}0{% endif %}">
+    <!-- Filtros del alto contraste (panel de accesibilidad) -->
+    <svg class="ac-filtros" aria-hidden="true" focusable="false"><filter id="ac-filtro-claro" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 .04 .1 .17 .25 .34 .45 .57 .71 .86 1"/><feFuncG type="table" tableValues="0 .04 .1 .17 .25 .34 .45 .57 .71 .86 1"/><feFuncB type="table" tableValues="0 .04 .1 .17 .25 .34 .45 .57 .71 .86 1"/></feComponentTransfer></filter><filter id="ac-filtro-oscuro" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 .1 .22 .36 .5 .63 .74 .83 .9 .96 1"/><feFuncG type="table" tableValues="0 .1 .22 .36 .5 .63 .74 .83 .9 .96 1"/><feFuncB type="table" tableValues="0 .1 .22 .36 .5 .63 .74 .83 .9 .96 1"/></feComponentTransfer></filter></svg>
 
     <!-- FONDO OSCURO PARA MÓVIL -->
     <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 z-40 hidden transition-opacity backdrop-blur-sm"></div>
@@ -124,6 +248,14 @@
 
             {% if user.is_authenticated and user.is_staff %}
             <p class="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2 mt-6">Administración</p>
+            {% if user.is_superuser %}
+                {% url 'caja_hoy' as url_caja %}
+                {% if url_caja %}
+                <a href="{{ url_caja }}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
+                    <i class="fa-solid fa-cash-register w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Apertura y cierre de caja
+                </a>
+                {% endif %}
+            {% endif %}
             <a href="{% url 'lista_productos' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
                 <i class="fa-solid fa-box-open w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Productos
             </a>
@@ -144,7 +276,6 @@
             {% if user.is_superuser %}
                 {% url 'lista_salidas' as url_salidas %}
                 {% url 'informe_ingresos' as url_informes %}
-                {% url 'caja_hoy' as url_caja %}
                 {% if url_salidas %}
                 <a href="{{ url_salidas }}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
                     <i class="fa-solid fa-dolly w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Salidas
@@ -153,11 +284,6 @@
                 {% if url_informes %}
                 <a href="{{ url_informes }}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
                     <i class="fa-solid fa-chart-line w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Informes
-                </a>
-                {% endif %}
-                {% if url_caja %}
-                <a href="{{ url_caja }}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                    <i class="fa-solid fa-cash-register w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Cierre de caja
                 </a>
                 {% endif %}
                 <a href="{% url 'grupos' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
@@ -294,6 +420,52 @@
     <main class="w-full flex-1 bg-zinc-100 dark:bg-brand-darkbg transition-colors duration-500">
         {% block content %}{% endblock %}
     </main>
+
+<!-- ACCESIBILIDAD: botón redondo abajo a la izquierda y su panel -->
+<div class="ac" id="accesibilidad">
+    <section class="ac-panel" id="ac-panel" role="dialog" aria-labelledby="ac-titulo" hidden>
+        <header class="ac-cab">
+            <div>
+                <h2 id="ac-titulo">Accesibilidad</h2>
+                <p>Ajustes para ver mejor la página</p>
+            </div>
+            <button type="button" class="ac-x" id="ac-cerrar" aria-label="Cerrar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+        </header>
+
+        <div class="ac-texto">
+            <p class="ac-texto__aa" aria-hidden="true">Aa</p>
+            <p class="ac-texto__t" id="ac-texto-t">Tamaño del texto</p>
+            <div class="ac-texto__ctl" role="group" aria-labelledby="ac-texto-t">
+                <button type="button" class="ac-menos" id="ac-menos" aria-label="Letra más pequeña">&minus;</button>
+                <span class="ac-nivel" id="ac-nivel" aria-live="polite">Normal</span>
+                <button type="button" class="ac-mas" id="ac-mas" aria-label="Letra más grande">+</button>
+            </div>
+        </div>
+
+        <button type="button" class="ac-op" id="ac-contraste" role="switch" aria-checked="false">
+            <span class="ac-op__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></span>
+            <span class="ac-op__txt"><b>Alto contraste</b><small>Colores más marcados</small></span>
+            <span class="ac-sw" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="ac-op" id="ac-oscuro" role="switch" aria-checked="false">
+            <span class="ac-op__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></span>
+            <span class="ac-op__txt"><b>Modo oscuro</b><small>Menos brillo en la pantalla</small></span>
+            <span class="ac-sw" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="ac-op ac-op--reset" id="ac-reset">
+            <span class="ac-op__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v4h4"></path></svg></span>
+            <span class="ac-op__txt"><b>Restablecer todo</b><small>Volver a como estaba al principio</small></span>
+        </button>
+    </section>
+
+    <button type="button" class="ac-fab" id="ac-abrir" aria-expanded="false" aria-controls="ac-panel" aria-label="Accesibilidad" title="Accesibilidad">
+        <i class="fa-solid fa-child-reaching" aria-hidden="true"></i>
+    </button>
+</div>
 
 <!-- FOOTER -->
 <footer class="relative z-20 bg-brand-red dark:bg-brand-darknav text-white dark:text-gray-400 shadow-md mt-auto py-12 transition-colors duration-500">
@@ -505,6 +677,92 @@
             applyThemeIcons();
         });
         applyThemeIcons();
+
+        // 6. ACCESIBILIDAD (tamaño de letra, alto contraste, modo oscuro y restablecer; todo queda guardado en el navegador)
+        (function () {
+            const abrir = document.getElementById('ac-abrir');
+            const panel = document.getElementById('ac-panel');
+            if (!abrir || !panel) return;
+            const html = document.documentElement;
+            const nivelTxt = document.getElementById('ac-nivel');
+            const menos = document.getElementById('ac-menos');
+            const mas = document.getElementById('ac-mas');
+            const contraste = document.getElementById('ac-contraste');
+            const oscuro = document.getElementById('ac-oscuro');
+            const MIN = -1, MAX = 4;          // -1 = 87 %, 0 = normal, 4 = 150 %
+
+            function leer(clave) { try { return localStorage.getItem(clave); } catch (e) { return null; } }
+            function guardar(clave, valor) { try { if (valor === null) localStorage.removeItem(clave); else localStorage.setItem(clave, valor); } catch (e) {} }
+
+            let nivel = parseInt(leer('a11y_texto') || '0', 10) || 0;
+
+            function pintar() {
+                nivel = Math.max(MIN, Math.min(MAX, nivel));
+                html.style.fontSize = nivel ? (100 + nivel * 12.5) + '%' : '';
+                nivelTxt.textContent = nivel ? Math.round(100 + nivel * 12.5) + ' %' : 'Normal';
+                menos.disabled = nivel <= MIN;
+                mas.disabled = nivel >= MAX;
+                contraste.setAttribute('aria-checked', String(html.classList.contains('a11y-contraste')));
+                oscuro.setAttribute('aria-checked', String(html.classList.contains('dark')));
+            }
+            function cambiarNivel(paso) {
+                nivel += paso;
+                nivel = Math.max(MIN, Math.min(MAX, nivel));
+                guardar('a11y_texto', nivel ? String(nivel) : null);
+                pintar();
+            }
+            function ponerTema(oscuroSi) {
+                html.classList.toggle('dark', oscuroSi);
+                html.classList.toggle('light', !oscuroSi);
+                applyThemeIcons();     // el botón del menú lateral también cambia
+            }
+
+            menos.addEventListener('click', () => cambiarNivel(-1));
+            mas.addEventListener('click', () => cambiarNivel(1));
+            contraste.addEventListener('click', () => {
+                const activo = html.classList.toggle('a11y-contraste');
+                guardar('a11y_contraste', activo ? '1' : null);
+                pintar();
+            });
+            oscuro.addEventListener('click', () => {
+                const activo = !html.classList.contains('dark');
+                ponerTema(activo);
+                guardar('theme', activo ? 'dark' : 'light');
+                pintar();
+            });
+            document.getElementById('ac-reset').addEventListener('click', () => {
+                nivel = 0;
+                guardar('a11y_texto', null);
+                html.classList.remove('a11y-contraste');
+                guardar('a11y_contraste', null);
+                guardar('theme', null);           // vuelve al tema del celular o del computador
+                ponerTema(window.matchMedia('(prefers-color-scheme: dark)').matches);
+                pintar();
+            });
+
+            function abrirPanel() {
+                panel.hidden = false;
+                abrir.setAttribute('aria-expanded', 'true');
+                pintar();
+                (mas.disabled ? menos : mas).focus();
+            }
+            function cerrarPanel(devolverFoco) {
+                if (panel.hidden) return;
+                panel.hidden = true;
+                abrir.setAttribute('aria-expanded', 'false');
+                if (devolverFoco) abrir.focus();
+            }
+            abrir.addEventListener('click', () => (panel.hidden ? abrirPanel() : cerrarPanel(false)));
+            document.getElementById('ac-cerrar').addEventListener('click', () => cerrarPanel(true));
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarPanel(true); });
+            document.addEventListener('click', (e) => {
+                if (!panel.hidden && !panel.contains(e.target) && !abrir.contains(e.target)) cerrarPanel(false);
+            });
+
+            // Si el tema cambia desde el botón del menú lateral, el interruptor del panel se actualiza solo
+            new MutationObserver(pintar).observe(html, { attributes: true, attributeFilter: ['class'] });
+            pintar();
+        })();
     </script>
 
 </body>
