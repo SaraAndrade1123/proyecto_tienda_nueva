@@ -2,6 +2,11 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
+from django.utils.formats import date_format
+
+
+def _plata(valor):
+    return f'${int(valor or 0):,}'.replace(',', '.')
 
 
 class CajaQuerySet(models.QuerySet):
@@ -77,6 +82,16 @@ class CajaDiaria(models.Model):
     cerrada_por_nombre = models.CharField('Cerrada por', max_length=150, blank=True)
     cerrada_en = models.DateTimeField('Cerrada el', null=True, blank=True)
 
+    # Lo que se guarda al cerrar y se borra si la caja se vuelve a abrir
+    CAMPOS_RESUMEN = (
+        'ventas_total', 'ventas_cantidad', 'ventas_unidades', 'transferencias',
+        'consumos_total', 'consumos_cantidad',
+        'salidas_perdida_total', 'salidas_perdida_unidades', 'salidas_cambio_total', 'salidas_cantidad',
+        'pagos_proveedor_total', 'pagos_proveedor_cantidad',
+    )
+    # Cada vez que se vuelve a abrir queda una línea que empieza así en la observación
+    MARCA_REABIERTA = 'Reabierta el '
+
     objects = CajaQuerySet.as_manager()
 
     class Meta:
@@ -104,6 +119,51 @@ class CajaDiaria(models.Model):
     @property
     def esta_abierta(self):
         return self.estado == self.ABIERTA
+
+    @property
+    def veces_reabierta(self):
+        return sum(1 for linea in self.observacion.splitlines() if linea.startswith(self.MARCA_REABIERTA))
+
+    def reabrir(self, usuario, motivo=''):
+        """
+        Vuelve a abrir la caja de HOY después de cerrarla (por ejemplo, llegó un cliente justo al cerrar).
+        Se borran el conteo y el resumen del cierre, y al cerrarla otra vez se cuenta el dinero de nuevo.
+        Para que no se pierda lo que pasó, en la observación queda una línea con el cierre anterior.
+        Las cajas de días anteriores no se pueden volver a abrir.
+        """
+        if self.estado != self.CERRADA:
+            raise ValidationError('La caja ya está abierta.')
+        if self.fecha != timezone.localdate():
+            raise ValidationError('Solo se puede volver a abrir la caja de hoy.')
+
+        ahora = timezone.localtime()
+        dia = date_format(ahora, 'j \\d\\e F')
+        hora = date_format(ahora, 'g:i a')
+        nombre = usuario.get_full_name() or usuario.get_username()
+        if self.resultado == self.CUADRA:
+            como = 'cuadró'
+        elif self.resultado == self.SOBRANTE:
+            como = 'sobraron ' + _plata(self.diferencia_abs)
+        else:
+            como = 'faltaron ' + _plata(self.diferencia_abs)
+        linea = (f'{self.MARCA_REABIERTA}{dia} a las {hora} por {nombre}. '
+                 f'En el cierre anterior se contaron {_plata(self.contado)} y {como}.')
+        motivo = ' '.join((motivo or '').split())[:120].rstrip('.')
+        if motivo:
+            linea += f' Motivo: {motivo}.'
+
+        campos = {campo: 0 for campo in self.CAMPOS_RESUMEN}
+        campos.update(
+            estado=self.ABIERTA,
+            observacion='\n'.join(t for t in (self.observacion.strip(), linea) if t),
+            esperado=0, contado=None, diferencia=None, resultado='',
+            cerrada_por=None, cerrada_por_nombre='', cerrada_en=None,
+        )
+        # Se salta a propósito el bloqueo de «caja cerrada no se modifica»: es la única forma de abrirla otra vez
+        cambiadas = models.QuerySet.update(type(self).objects.filter(pk=self.pk, estado=self.CERRADA), **campos)
+        if not cambiadas:
+            raise ValidationError('La caja ya está abierta.')
+        self.refresh_from_db()
 
     def borrar_para_pruebas(self):
         """

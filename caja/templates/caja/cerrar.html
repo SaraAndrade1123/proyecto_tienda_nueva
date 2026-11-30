@@ -175,19 +175,38 @@
     .cj-conf__t { margin: 0; font-size: clamp(1.75rem, 1.3rem + 2vw, 2.6rem); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
     .cj-conf__s { margin: .2rem 0 0; font-size: 1rem; font-weight: 600; opacity: .85; }
 
-    .cj-datos { margin: 0; display: grid; }
-    .cj-datos div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .6rem 0; }
-    .cj-datos div + div { border-top: 1px dashed var(--line); }
-    .cj-datos dt { font-size: .9rem; color: var(--muted); }
-    .cj-datos dd { margin: 0; font-size: .9375rem; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
-    .cj-datos .is-fuerte dt { color: var(--ink); font-weight: 800; }
-    .cj-datos .is-fuerte dd { font-size: 1.125rem; }
+    /* La cuenta y la mercancía, lado a lado y del mismo alto */
+    @media (min-width: 860px) { .cj-grid2.cj-par { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: stretch; } }
+    .cj-par .cj-card { display: flex; flex-direction: column; }
+    .cj-par .cj-nota { margin-top: auto; padding-top: .85rem; }
+    .cj-cuenta .cj-dif { margin-top: .35rem; padding: .8rem .9rem; border: 0; border-radius: 1rem; }
+    .cj-cuenta .cj-dif + div { border-top: 0; }
+    .cj-dif--cuadra { color: var(--ok-ink); background: var(--ok-soft); }
+    .cj-dif--sobrante { color: var(--warn-ink); background: var(--warn-soft); }
+    .cj-dif--faltante { color: var(--bad-ink); background: var(--bad-soft); }
+    .cj-cuenta .cj-dif i, .cj-cuenta .cj-dif dt small { color: inherit; opacity: .8; }
+    .cj-cuenta .cj-dif dt { font-weight: 800; }
+    .cj-cuenta .cj-dif dd { font-size: 1.25rem; }
+    .cj-cuenta .is-contado dt { font-weight: 800; }
+    .cj-cuenta .is-contado dd { font-size: 1.25rem; }
+
+    /* Abajo, a lo ancho: la observación y los botones */
+    .cj-cerrar { display: grid; gap: 1rem; }
+    .cj-cerrar h2 { margin: 0; }
+    .cj-cerrar__obs { display: grid; gap: .4rem; }
+    .cj-cerrar__obs > span { font-size: .8125rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .cj-cerrar__pie { display: grid; gap: 1rem; align-items: center; padding-top: 1rem; border-top: 2px solid var(--board); }
+    @media (min-width: 760px) { .cj-cerrar__pie { grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; } }
     .cj-obs { margin: 0; padding: .85rem 1rem; border-left: 4px solid var(--red); border-radius: .5rem 1rem 1rem .5rem; background: var(--board); font-size: .9375rem; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
-    .cj-ojo { display: flex; gap: .6rem; align-items: flex-start; margin: 1rem 0; font-size: .9375rem; font-weight: 600; line-height: 1.45; }
+    .cj-ojo { display: flex; gap: .6rem; align-items: flex-start; margin: 0; font-size: .9375rem; font-weight: 600; line-height: 1.45; }
     .cj-ojo svg { flex: none; width: 1.25rem; height: 1.25rem; color: var(--red); margin-top: .1rem; }
     .cj-botones { display: grid; gap: .6rem; }
-    @media (min-width: 520px) { .cj-botones { grid-template-columns: 1fr 1.6fr; } .cj-botones form:first-child { order: 2; } }
     .cj-botones form { display: grid; }
+    @media (min-width: 760px) {
+        .cj-botones { display: flex; }
+        .cj-botones form:first-child { order: 2; }          /* «Sí, cerrar la caja» queda a la derecha */
+        .cj-botones .cj-btn { white-space: nowrap; padding: 0 1.6rem; }
+    }
 </style>
 
 <div class="cj">
@@ -235,29 +254,44 @@
                     <p class="cj-conf__s">Debería haber {{ datos.esperado|plata }} · Contaste ${{ datos.contado|pesos }}</p>
                 </div>
 
-                <div class="cj-grid2">
+                <div class="cj-grid2 cj-par">
                     <article class="cj-card">
-                        <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg></span>Esto es lo que se va a guardar</h2>
-                        <dl class="cj-datos">
-                            <div><dt>Base al abrir</dt><dd>${{ r.base_inicial|pesos }}</dd></div>
-                            <div><dt>Ventas ({{ r.ventas_cantidad }} · {{ r.ventas_unidades }} u.)</dt><dd>${{ r.ventas_total|pesos }}</dd></div>
-                            <div><dt>Entró por transferencia (cobros del carrito)</dt><dd>${{ datos.transferencias_total|pesos }}</dd></div>
-                            <div><dt>Pagos a proveedores ({{ r.pagos_proveedor_cantidad }})</dt><dd>${{ r.pagos_proveedor_total|pesos }}</dd></div>
-                            <div class="is-fuerte"><dt>Debería haber</dt><dd>{{ datos.esperado|plata }}</dd></div>
-                            <div class="is-fuerte"><dt>Contaste</dt><dd>${{ datos.contado|pesos }}</dd></div>
-                            <div><dt>Consumos personales ({{ r.consumos_cantidad }})</dt><dd>${{ r.consumos_total|pesos }}</dd></div>
-                            <div><dt>Salidas sin cambio (pérdida)</dt><dd>${{ r.salidas_perdida_total|pesos }}</dd></div>
-                            <div><dt>Salidas con cambio del proveedor</dt><dd>${{ r.salidas_cambio_total|pesos }}</dd></div>
+                        <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M8 6h8M8 10h8M8 14h2M14 14h2M8 18h2M14 18h2"></path></svg></span>La cuenta</h2>
+                        <dl class="cj-cuenta">
+                            <div><i></i><dt>Base al abrir</dt><dd>${{ r.base_inicial|pesos }}</dd></div>
+                            <div><i>+</i><dt>Ventas del día<small>{{ r.ventas_cantidad }} venta{{ r.ventas_cantidad|pluralize }} · {{ r.ventas_unidades }} unidad{{ r.ventas_unidades|pluralize:"es" }}</small></dt><dd>${{ r.ventas_total|pesos }}</dd></div>
+                            {% if datos.transferencias_total %}
+                                <div><i>−</i><dt>Entró por transferencia<small>cobros del carrito</small></dt><dd>${{ datos.transferencias_total|pesos }}</dd></div>
+                            {% endif %}
+                            <div><i>−</i><dt>Pagos a proveedores<small>{{ r.pagos_proveedor_cantidad }} pago{{ r.pagos_proveedor_cantidad|pluralize }}</small></dt><dd>${{ r.pagos_proveedor_total|pesos }}</dd></div>
+                            <div class="cj-total"><i>=</i><dt>Debería haber</dt><dd>{{ datos.esperado|plata }}</dd></div>
+                            <div class="is-contado"><i></i><dt>Contaste</dt><dd>${{ datos.contado|pesos }}</dd></div>
+                            <div class="cj-dif cj-dif--{{ resultado }}"><i>{% if datos.diferencia > 0 %}+{% elif datos.diferencia < 0 %}−{% else %}={% endif %}</i><dt>Diferencia<small>{% if resultado == 'cuadra' %}Cuadra{% elif resultado == 'sobrante' %}Sobrante{% else %}Faltante{% endif %}</small></dt><dd>${{ datos.diferencia_abs|pesos }}</dd></div>
                         </dl>
                     </article>
 
                     <article class="cj-card">
-                        <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>¿Cerramos?</h2>
-                        {% if datos.observacion %}
+                        <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="M12 13v8M3 8l9 5 9-5"></path></svg></span>Mercancía que salió sin venderse</h2>
+                        <dl class="cj-cuenta cj-cuenta--info">
+                            <div><i></i><dt>Consumos personales<small>{{ r.consumos_cantidad }} registro{{ r.consumos_cantidad|pluralize }}</small></dt><dd>${{ r.consumos_total|pesos }}</dd></div>
+                            <div><i></i><dt>Salidas sin cambio (pérdida)<small>{{ r.salidas_perdida_unidades }} unidad{{ r.salidas_perdida_unidades|pluralize:"es" }}</small></dt><dd>${{ r.salidas_perdida_total|pesos }}</dd></div>
+                            <div><i></i><dt>Salidas con cambio del proveedor<small>se reponen, no son pérdida</small></dt><dd>${{ r.salidas_cambio_total|pesos }}</dd></div>
+                        </dl>
+                        <p class="cj-nota">No es plata del cajón: no cambia lo que debería haber, pero queda guardado en el cierre.</p>
+                    </article>
+                </div>
+
+                <article class="cj-card cj-cerrar">
+                    <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>¿Cerramos?</h2>
+                    {% if datos.observacion %}
+                        <div class="cj-cerrar__obs">
+                            <span>Observación</span>
                             <p class="cj-obs">{{ datos.observacion }}</p>
-                        {% else %}
-                            <p class="cj-nota" style="margin:0">Sin observación.</p>
-                        {% endif %}
+                        </div>
+                    {% else %}
+                        <p class="cj-nota" style="margin:0">Sin observación.</p>
+                    {% endif %}
+                    <div class="cj-cerrar__pie">
                         <p class="cj-ojo">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4M12 16h.01"></path></svg>
                             Después de confirmar, este cierre queda guardado tal cual y no se puede editar ni borrar.
@@ -282,8 +316,8 @@
                                 <button class="cj-btn cj-btn--linea cj-btn--grande" type="submit">Cambiar la observación</button>
                             </form>
                         </div>
-                    </article>
-                </div>
+                    </div>
+                </article>
 
             {% else %}
                 {# ================= PASO 1: LOS DATOS ================= #}
