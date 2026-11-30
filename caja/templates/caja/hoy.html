@@ -507,14 +507,14 @@
     .cj-wrap:has(.cj-fab) { padding-bottom: 6.5rem; }   /* que lo último no quede tapado por el botón */
     .cj-fab {
         position: fixed; z-index: 35; right: max(1.25rem, env(safe-area-inset-right)); bottom: max(1.25rem, env(safe-area-inset-bottom));
-        display: grid; place-items: center; width: 4rem; height: 4rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+        display: grid; place-items: center; width: 4.5rem; height: 4.5rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
         color: #fff; background: #b91c1c;
         box-shadow: 0 0 0 .3rem rgba(185, 28, 28, .18), 0 .9rem 1.8rem -.6rem rgba(127, 29, 29, .7);
         transition: background-color .15s, transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s;
         animation: cj-fab-sale .45s .15s cubic-bezier(.2, .8, .2, 1.2) both;
     }
     .dark .cj-fab { box-shadow: 0 0 0 .3rem rgba(239, 68, 68, .2), 0 .9rem 1.8rem -.6rem rgba(0, 0, 0, .8); }
-    .cj-fab svg { width: 1.5rem; height: 1.5rem; }
+    .cj-fab i { font-size: 1.9rem; line-height: 1; color: #fff; }          /* ícono de la registradora, en blanco */
     .cj-fab:hover { background: #991b1b; transform: translateY(-2px) scale(1.04); }
     .cj-fab:active { transform: scale(.94); }
     .cj-fab:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
@@ -549,8 +549,8 @@
     }
     .cj-hoja__cab { display: flex; align-items: center; gap: .6rem; }
     .cj-hoja__cab h2 { flex: 1; min-width: 0; margin: 0; font-size: 1.0625rem; font-weight: 800; }
-    .cj-hoja__ic { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .65rem; color: #fff; background: #b91c1c; }
-    .cj-hoja__ic svg { width: .95rem; height: .95rem; }
+    .cj-hoja__ic { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .7rem; color: #fff; background: #b91c1c; }
+    .cj-hoja__ic i { font-size: 1.05rem; line-height: 1; color: #fff; }          /* la misma registradora del botón redondo */
     .cj-hoja__x {
         flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 50%;
         color: var(--muted); background: var(--board); cursor: pointer; transition: color .15s, background-color .15s;
@@ -949,7 +949,7 @@
 
                 {# Botón redondo abajo a la derecha: abre la ventana para cerrar la caja #}
                 <button type="button" class="cj-fab" id="abrir-cierre" aria-haspopup="dialog" aria-controls="cierre" aria-label="Cerrar la caja" data-url="{% url 'cerrar_caja' caja.id %}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <i class="fa-solid fa-cash-register" aria-hidden="true"></i>
                     <span class="cj-fab__t" aria-hidden="true">Cerrar caja</span>
                 </button>
 
@@ -957,7 +957,7 @@
                     <form class="cj-hoja__in" method="post" action="{% url 'cerrar_caja' caja.id %}" novalidate id="form-cierre-rapido">
                         {% csrf_token %}
                         <header class="cj-hoja__cab">
-                            <span class="cj-hoja__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
+                            <span class="cj-hoja__ic"><i class="fa-solid fa-cash-register" aria-hidden="true"></i></span>
                             <h2 id="cierre-titulo">Cerrar la caja</h2>
                             <button type="button" class="cj-hoja__x" id="cerrar-hoja" aria-label="Cancelar">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
