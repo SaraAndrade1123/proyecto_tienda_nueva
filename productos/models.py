@@ -30,12 +30,14 @@ class Producto(models.Model):
         ('Gramos', 'Gramos (g)'),
         ('Mililitros', 'Mililitros (ml)'),
         ('Unidad', 'Unidad (u)'),
+        ('unidades', 'Unidades (uds)'),
         ('Par', 'Par (p)'),
         ('Metro', 'Metro (m)'),
-        ('Centímetro', 'Centímetro (cm)'),
-        ('Milímetro', 'Milímetro (mm)'),
-        ('Onza', 'Onza (oz)'),
-        ('Libra', 'Libra (lb)'),
+        ('metros', 'Metros (mts)'),
+        ('Centímetros', 'Centímetros (cms)'),
+        ('Milímetros', 'Milímetros (mms)'),
+        ('Onzas', 'Onzas (ozs)'),  
+        ('Libras', 'Libras (lb)'),
 
     ]
 
