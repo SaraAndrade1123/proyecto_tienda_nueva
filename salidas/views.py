@@ -29,7 +29,7 @@ def _pesos(valor):
 def lista_salidas(request):
     # El filtro va en vivo en el navegador; esto es solo por si alguien busca sin JavaScript (escribe y Enter).
     busqueda = request.GET.get('buscar', '').strip()[:100]
-    productos = Producto.objects.filter(existencias__gt=0).select_related('categoria')
+    productos = Producto.objects.filter(existencias__gt=0, activo=True).select_related('categoria')
     if busqueda:
         productos = productos.filter(nombre__icontains=busqueda)
 

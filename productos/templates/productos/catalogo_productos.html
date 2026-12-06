@@ -1,5 +1,5 @@
 {% extends 'layouts/base.html' %}
-{% load static i18n pesos %}
+{% load static i18n pesos fotos %}
 
 {% block title %}Catálogo - Tienda Nueva{% endblock %}
 
@@ -528,6 +528,70 @@
     .cat-pag__nums svg { width: 1rem; height: 1rem; }
     @media (max-width: 559px) { .cat-pag { justify-content: center; } .cat-pag__info { width: 100%; text-align: center; } }
 
+    /* ---------- Celular: un producto por fila (foto a la izquierda, datos a la derecha) ---------- */
+    @media (max-width: 559px) {
+        .cat-hero { padding: 1.5rem 1.1rem 4.25rem; }
+        .cat-hero h1 { font-size: 2.5rem; }
+        .cat-hero p { margin-top: .5rem; font-size: 1rem; }
+        .cat-board { padding: 1.1rem .625rem 1.25rem; border-radius: 1.5rem; }
+        .cat-head { margin-bottom: 1rem; }
+        .cat-head h2 { font-size: 1.6rem; }
+
+        .cat-grid { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+        .cat-card {
+            --c-bg: #fff;
+            display: grid;
+            grid-template-columns: 6.25rem minmax(0, 1fr) 2rem;
+            column-gap: .85rem;
+            align-items: start;
+            padding: .55rem .75rem .55rem .55rem;
+            text-align: left;
+            border-radius: 1.25rem;
+            box-shadow: 0 0 0 1px #ece4e1;
+        }
+        .dark .cat-card { --c-bg: #1d1c1b; box-shadow: 0 0 0 1px #2e2b29; }
+
+        /* Al tocar: solo el borde rojo (la tarjeta no se pinta de rojo ni se mueve) */
+        .cat-card:hover, .cat-card:focus-within {
+            --c-bg: #fff; --c-ink: var(--ink); --c-mute: var(--muted); --c-price: var(--price);
+            --c-disc: var(--strong); --c-warn: var(--warn); --c-btn: var(--red); --c-btn-ink: #fff;
+            transform: none;
+            box-shadow: 0 0 0 2px #b91c1c;
+        }
+        .dark .cat-card:hover, .dark .cat-card:focus-within { --c-bg: #1d1c1b; }
+        .cat-card:hover .cat-img, .cat-card:focus-within .cat-img { transform: none; }
+        .cat-card:hover .cat-stock::before, .cat-card:focus-within .cat-stock::before { background: #16a34a; }
+        .cat-card:hover .cat-stock.is-low::before, .cat-card:hover .cat-stock.is-out::before { background: currentColor; }
+        .cat-card:hover .cat-stamp, .cat-card:focus-within .cat-stamp { color: var(--red); border-color: var(--red); }
+        .dark .cat-card:hover .cat-stamp, .dark .cat-card:focus-within .cat-stamp { color: #f87171; border-color: #f87171; }
+
+        /* Foto: cuadro con el color de la categoría */
+        .cat-stage { grid-column: 1; grid-row: 1 / 5; width: 6.25rem; height: 6.25rem; margin: 0; background: var(--soft); border-radius: .95rem; }
+        .cat-disc { display: none; }
+        .cat-img { max-width: 86%; max-height: 5.4rem; }
+        .cat-none { font-size: .75rem; }
+        .cat-stamp { font-size: .7rem; padding: .05rem .35rem; border-width: 2px; }
+
+        /* Datos */
+        .cat-name { grid-column: 2; grid-row: 1; margin-top: .25rem; font-size: 1rem; }
+        .cat-size { grid-column: 2; grid-row: 2; margin-top: .1rem; font-size: .8125rem; }
+        .cat-price { grid-column: 2; grid-row: 3; margin: .4rem 0 0; font-size: 1.45rem; }
+        .cat-stock { grid-column: 2; grid-row: 4; margin: .3rem 0 .2rem; font-size: .75rem; }
+
+        /* "Ver detalle" queda como una flecha redonda; toda la tarjeta sigue siendo el enlace */
+        .cat-more, .cat-stock + .cat-more {
+            grid-column: 3; grid-row: 1 / 5; align-self: center;
+            width: 2rem; height: 2rem; margin: 0; padding: 0;
+            font-size: 0; border-radius: 50%;
+        }
+        .cat-more::before {
+            content: ""; width: .5rem; height: .5rem;
+            border: solid currentColor; border-width: 2.5px 2.5px 0 0;
+            transform: translateX(-1px) rotate(45deg);
+        }
+        .cat-more:focus-visible::after { border-radius: 1.25rem; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .cat *, .cat *::before, .cat *::after { transition: none !important; }
         .cat-card:hover, .cat-card:focus-within { transform: none; }
@@ -639,7 +703,7 @@
                                     {% if producto.imagen %}
                                         <img
                                             class="cat-img"
-                                            src="{{ producto.imagen.url }}"
+                                            src="{{ producto.imagen|foto:640 }}"
                                             alt="{{ producto.nombre }}"
                                             loading="lazy"
                                             decoding="async"
@@ -663,9 +727,7 @@
                                 <h3 class="cat-name">{{ producto.nombre }}</h3>
 
                                 <p class="cat-size">
-                                    {% with unidad=producto.unidad_medida|lower %}
-                                        {{ producto.cantidad }} {% if producto.cantidad == 1 and unidad != 'kg' %}{{ unidad|slice:':-1' }}{% else %}{{ unidad }}{% endif %}
-                                    {% endwith %}
+                                    {{ producto.presentacion }}
                                 </p>
 
                                 <p class="cat-price"><small>$</small>{% language 'es-co' %}{{ producto.precio_unitario|pesos }}{% endlanguage %}</p>
