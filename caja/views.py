@@ -557,6 +557,11 @@ def cobrar_carrito(request):
             if len(productos) != len(pedido):
                 return _error('Uno de los productos ya no existe. Quítalo del carrito.',
                               no_existen=[pid for pid in pedido if pid not in productos])
+            suspendidos = [p for p in productos.values() if not p.activo]
+            if suspendidos:
+                nombres = ', '.join(p.nombre for p in suspendidos)
+                return _error(f'Se quitó del carrito porque está suspendido: {nombres}.',
+                              no_existen=[p.pk for p in suspendidos])
 
             faltan = {pid: productos[pid].existencias for pid, n in pedido.items() if productos[pid].existencias < n}
             if faltan:

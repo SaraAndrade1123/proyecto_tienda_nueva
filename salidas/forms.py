@@ -15,7 +15,7 @@ def fotos_habilitadas():
 
 class SalidaForm(forms.ModelForm):
     producto = forms.ModelChoiceField(
-        queryset=Producto.objects.filter(existencias__gt=0),
+        queryset=Producto.objects.filter(existencias__gt=0, activo=True),
         empty_label='Elige el producto',
         error_messages={'required': 'Elige el producto que sale del inventario.',
                         'invalid_choice': 'Ese producto no existe o ya no tiene existencias.'},
@@ -51,7 +51,7 @@ class SalidaForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['producto'].queryset = Producto.objects.filter(existencias__gt=0)
+        self.fields['producto'].queryset = Producto.objects.filter(existencias__gt=0, activo=True)
         self.fields['producto'].label_from_instance = lambda p: f'{p.nombre} · quedan {p.existencias}'
         self.fields['fecha'].initial = timezone.localdate
         if not fotos_habilitadas():
