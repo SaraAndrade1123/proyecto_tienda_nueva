@@ -104,11 +104,9 @@
     --tone-d-soft: #2b1720;  --tone-d-strong: #46212f;
 }
 
-/* El tono lo decide el id de la categoría: cada categoría conserva su color */
-.cat [data-tono$="1"], .cat [data-tono$="5"], .cat [data-tono$="9"] { --tone-soft: var(--tone-a-soft); --tone-strong: var(--tone-a-strong); }
-.cat [data-tono$="2"], .cat [data-tono$="6"]                         { --tone-soft: var(--tone-b-soft); --tone-strong: var(--tone-b-strong); }
-.cat [data-tono$="3"], .cat [data-tono$="7"]                         { --tone-soft: var(--tone-c-soft); --tone-strong: var(--tone-c-strong); }
-.cat [data-tono$="0"], .cat [data-tono$="4"], .cat [data-tono$="8"] { --tone-soft: var(--tone-d-soft); --tone-strong: var(--tone-d-strong); }
+/* Cada categoría tiene su color: el tono (--h) sale del id con el filtro |tono, así no se acaban los colores */
+.cat [data-tono] { --tone-soft: hsl(var(--h, 0) 80% 93%); --tone-strong: hsl(var(--h, 0) 70% 82%); }
+.dark .cat [data-tono] { --tone-soft: hsl(var(--h, 0) 30% 13%); --tone-strong: hsl(var(--h, 0) 32% 22%); }
 
 
 /* ===== 2. BASE ==================================================== */
@@ -914,7 +912,7 @@
         } else { pv.size.hidden = true; }
 
         var cat = campos.categoria ? campos.categoria.value : '';
-        pv.card.dataset.tono = cat || '0';
+        pv.card.style.setProperty('--h', Math.floor((parseInt(cat, 10) || 0) * 137.508 % 360));   /* igual que el filtro |tono */
         if (cat) {
             pv.cat.firstElementChild.textContent = campos.categoria.options[campos.categoria.selectedIndex].text;
             pv.cat.hidden = false;

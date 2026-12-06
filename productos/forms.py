@@ -8,19 +8,26 @@ from PIL import Image, ImageOps
 from .models import Producto, Categoria
 
 FOTO_MAX_MB = 15        # más que esto no se acepta ni para achicarla
-FOTO_LADO = 1200        # la foto se guarda con máximo 1200 píxeles de lado
+FOTO_LADO = 1200          # la foto se guarda con máximo 1200 píxeles de lado
+FOTO_LISTA_KB = 400       # una WebP de hasta 400 KB y 1200 px ya viene lista desde el navegador
 
 
 def achicar_foto(archivo):
     # Devuelve la foto en WebP, con máximo FOTO_LADO píxeles de lado (pasa de unos 5 MB a unos 150 KB)
     archivo.seek(0)
     with Image.open(archivo) as original:
+        # Si el navegador ya la achicó (WebP chiquita), no se vuelve a procesar: así se guarda más rápido
+        if original.format == 'WEBP' and max(original.size) <= FOTO_LADO and archivo.size <= FOTO_LISTA_KB * 1024:
+            archivo.seek(0)
+            return archivo
+
+        original.draft('RGB', (FOTO_LADO, FOTO_LADO))  # en JPG lee la foto ya reducida (mucho más rápido)
         foto = ImageOps.exif_transpose(original)      # endereza las fotos de celular
         foto.thumbnail((FOTO_LADO, FOTO_LADO), Image.Resampling.LANCZOS)
         transparente = foto.mode in ('RGBA', 'LA') or (foto.mode == 'P' and 'transparency' in foto.info)
         foto = foto.convert('RGBA' if transparente else 'RGB')
         salida = BytesIO()
-        foto.save(salida, 'WEBP', quality=80, method=6)
+        foto.save(salida, 'WEBP', quality=80, method=4)  # method 4: casi el mismo peso que 6 y unas 4 veces más rápido
 
     # Si la original ya era más liviana (y no era grande), se deja la original
     if salida.tell() >= archivo.size and max(original.size) <= FOTO_LADO:
