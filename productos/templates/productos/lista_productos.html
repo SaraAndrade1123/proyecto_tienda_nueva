@@ -1,5 +1,5 @@
 {% extends 'layouts/base.html' %}
-{% load static i18n fotos %}
+{% load static i18n fotos colores %}
 
 {% block title %}Productos - Tienda Nueva{% endblock %}
 
@@ -57,11 +57,9 @@
         --td-soft: #2b1720;  --td-strong: #46212f;
     }
 
-    /* El tono lo decide el id de la categoría, así cada categoría siempre tiene su color */
-    .cat [data-tono$="1"], .cat [data-tono$="5"], .cat [data-tono$="9"] { --soft: var(--ta-soft); --strong: var(--ta-strong); }
-    .cat [data-tono$="2"], .cat [data-tono$="6"]                         { --soft: var(--tb-soft); --strong: var(--tb-strong); }
-    .cat [data-tono$="3"], .cat [data-tono$="7"]                         { --soft: var(--tc-soft); --strong: var(--tc-strong); }
-    .cat [data-tono$="0"], .cat [data-tono$="4"], .cat [data-tono$="8"] { --soft: var(--td-soft); --strong: var(--td-strong); }
+    /* Cada categoría tiene su color: el tono (--h) sale del id con el filtro |tono, así no se acaban los colores */
+    .cat [data-tono] { --soft: hsl(var(--h, 0) 80% 93%); --strong: hsl(var(--h, 0) 70% 82%); }
+    .dark .cat [data-tono] { --soft: hsl(var(--h, 0) 30% 13%); --strong: hsl(var(--h, 0) 32% 22%); }
 
     .cat-sr {
         position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
@@ -948,7 +946,7 @@
                     {% for producto in productos %}
                         <li
                             class="cat-fila{% if producto.existencias <= 0 %} is-out{% endif %}{% if not user.is_superuser %} cat-fila--lectura{% endif %}"
-                            data-tono="{{ producto.categoria_id|default:0 }}"
+                            data-tono style="--h: {{ producto.categoria_id|tono }}"
                             data-stock="{{ producto.existencias }}"
                             data-id="{{ producto.id }}"
                             data-precio="{{ producto.precio_unitario|stringformat:'d' }}"

@@ -1,5 +1,5 @@
 {% extends 'layouts/base.html' %}
-{% load pesos fotos %}
+{% load pesos fotos colores %}
 {% load static i18n %}
 
 {% block title %}{% if producto %}{{ producto.nombre }}{% else %}Producto no disponible{% endif %} - Tienda Nueva{% endblock %}
@@ -53,11 +53,9 @@
         --tc-soft: #242221;  --tc-strong: #373331;
         --td-soft: #2b1720;  --td-strong: #46212f;
     }
-    /* El tono lo decide el id de la categoría (igual que en el catálogo) */
-    .cat [data-tono$="1"], .cat [data-tono$="5"], .cat [data-tono$="9"] { --soft: var(--ta-soft); --strong: var(--ta-strong); }
-    .cat [data-tono$="2"], .cat [data-tono$="6"]                         { --soft: var(--tb-soft); --strong: var(--tb-strong); }
-    .cat [data-tono$="3"], .cat [data-tono$="7"]                         { --soft: var(--tc-soft); --strong: var(--tc-strong); }
-    .cat [data-tono$="0"], .cat [data-tono$="4"], .cat [data-tono$="8"] { --soft: var(--td-soft); --strong: var(--td-strong); }
+    /* Cada categoría tiene su color: el tono (--h) sale del id con el filtro |tono, así no se acaban los colores */
+    .cat [data-tono] { --soft: hsl(var(--h, 0) 80% 93%); --strong: hsl(var(--h, 0) 70% 82%); }
+    .dark .cat [data-tono] { --soft: hsl(var(--h, 0) 30% 13%); --strong: hsl(var(--h, 0) 32% 22%); }
 
     .cat :where(h1, h2, h3, p, dl, dd) { margin: 0; }
     .cat a, .cat button { -webkit-tap-highlight-color: transparent; }
@@ -278,7 +276,7 @@
                     <p class="cat-susp" role="status">Este producto está suspendido. No sale en el catálogo ni se puede vender. Lo puedes reactivar desde la lista de productos.</p>
                 {% endif %}
 
-                <div class="cat-det" data-tono="{{ producto.categoria_id|default:0 }}">
+                <div class="cat-det" data-tono style="--h: {{ producto.categoria_id|tono }}">
 
                     <div class="cat-foto{% if producto.existencias <= 0 %} is-agotado{% endif %}">
                         <span class="cat-disco" aria-hidden="true"></span>

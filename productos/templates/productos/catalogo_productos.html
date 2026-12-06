@@ -1,5 +1,5 @@
 {% extends 'layouts/base.html' %}
-{% load static i18n pesos fotos %}
+{% load static i18n pesos fotos colores %}
 
 {% block title %}Catálogo - Tienda Nueva{% endblock %}
 
@@ -53,11 +53,9 @@
         --td-soft: #2b1720;  --td-strong: #46212f;
     }
 
-    /* El tono lo decide el id de la categoría, así cada categoría siempre tiene su color */
-    .cat [data-tono$="1"], .cat [data-tono$="5"], .cat [data-tono$="9"] { --soft: var(--ta-soft); --strong: var(--ta-strong); }
-    .cat [data-tono$="2"], .cat [data-tono$="6"]                         { --soft: var(--tb-soft); --strong: var(--tb-strong); }
-    .cat [data-tono$="3"], .cat [data-tono$="7"]                         { --soft: var(--tc-soft); --strong: var(--tc-strong); }
-    .cat [data-tono$="0"], .cat [data-tono$="4"], .cat [data-tono$="8"] { --soft: var(--td-soft); --strong: var(--td-strong); }
+    /* Cada categoría tiene su color: el tono (--h) sale del id con el filtro |tono, así no se acaban los colores */
+    .cat [data-tono] { --soft: hsl(var(--h, 0) 80% 93%); --strong: hsl(var(--h, 0) 70% 82%); }
+    .dark .cat [data-tono] { --soft: hsl(var(--h, 0) 30% 13%); --strong: hsl(var(--h, 0) 32% 22%); }
 
     .cat-sr {
         position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
@@ -539,7 +537,7 @@
 
         .cat-grid { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
         .cat-card {
-            --c-bg: #fff;
+            --c-bg: var(--soft);
             display: grid;
             grid-template-columns: 6.25rem minmax(0, 1fr) 2rem;
             column-gap: .85rem;
@@ -547,18 +545,16 @@
             padding: .55rem .75rem .55rem .55rem;
             text-align: left;
             border-radius: 1.25rem;
-            box-shadow: 0 0 0 1px #ece4e1;
+            box-shadow: none;
         }
-        .dark .cat-card { --c-bg: #1d1c1b; box-shadow: 0 0 0 1px #2e2b29; }
 
         /* Al tocar: solo el borde rojo (la tarjeta no se pinta de rojo ni se mueve) */
         .cat-card:hover, .cat-card:focus-within {
-            --c-bg: #fff; --c-ink: var(--ink); --c-mute: var(--muted); --c-price: var(--price);
+            --c-bg: var(--soft); --c-ink: var(--ink); --c-mute: var(--muted); --c-price: var(--price);
             --c-disc: var(--strong); --c-warn: var(--warn); --c-btn: var(--red); --c-btn-ink: #fff;
             transform: none;
             box-shadow: 0 0 0 2px #b91c1c;
         }
-        .dark .cat-card:hover, .dark .cat-card:focus-within { --c-bg: #1d1c1b; }
         .cat-card:hover .cat-img, .cat-card:focus-within .cat-img { transform: none; }
         .cat-card:hover .cat-stock::before, .cat-card:focus-within .cat-stock::before { background: #16a34a; }
         .cat-card:hover .cat-stock.is-low::before, .cat-card:hover .cat-stock.is-out::before { background: currentColor; }
@@ -566,7 +562,7 @@
         .dark .cat-card:hover .cat-stamp, .dark .cat-card:focus-within .cat-stamp { color: #f87171; border-color: #f87171; }
 
         /* Foto: cuadro con el color de la categoría */
-        .cat-stage { grid-column: 1; grid-row: 1 / 5; width: 6.25rem; height: 6.25rem; margin: 0; background: var(--soft); border-radius: .95rem; }
+        .cat-stage { grid-column: 1; grid-row: 1 / 5; width: 6.25rem; height: 6.25rem; margin: 0; background: var(--strong); border-radius: .95rem; }
         .cat-disc { display: none; }
         .cat-img { max-width: 86%; max-height: 5.4rem; }
         .cat-none { font-size: .75rem; }
@@ -694,7 +690,7 @@
                         <li>
                             <article
                                 class="cat-card{% if producto.existencias <= 0 %} is-out{% endif %}"
-                                data-tono="{{ producto.categoria_id|default:0 }}"
+                                data-tono style="--h: {{ producto.categoria_id|tono }}"
                             >
 
                                 <div class="cat-stage">

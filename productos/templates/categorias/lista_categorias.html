@@ -1,5 +1,5 @@
 {% extends 'layouts/base.html' %}
-{% load static %}
+{% load static colores %}
 
 {% block title %}Categorías - Tienda Nueva{% endblock %}
 
@@ -138,7 +138,8 @@
         clip-path: polygon(0 0, calc(100% - 1.5rem) 0, 100% 50%, calc(100% - 1.5rem) 100%, 0 100%);
         transition: transform .2s, filter .2s;
     }
-    .cat-tags li:nth-child(odd) .cat-tag { --t-bg: var(--tag-rojo); --t-bg-2: var(--tag-rojo-2); }
+    /* Cada etiqueta lleva el color de su categoría, el mismo del catálogo (el tono --h sale del id con el filtro |tono) */
+    .cat-tag[data-tono] { --t-bg: hsl(var(--h, 0) 62% 38%); --t-bg-2: hsl(var(--h, 0) 62% 29%); }
     /* el huequito del cordón, cerca de la punta */
     .cat-tag::after {
         content: ""; position: absolute; right: 1.5rem; top: 50%; width: .7rem; height: .7rem; margin-top: -.35rem;
@@ -285,7 +286,7 @@
             <ul class="cat-tags" id="filas"{% if not categorias %} hidden{% endif %}>
                 {% for categoria in categorias %}
                     <li>
-                        <article class="cat-tag">
+                        <article class="cat-tag" data-tono style="--h: {{ categoria.id|tono }}">
                             <div class="cat-tag__txt">
                                 <span class="cat-tag__eti">Categoría</span>
                                 <h3 class="cat-tag__nom" title="{{ categoria.nombre }}">{{ categoria.nombre }}</h3>
