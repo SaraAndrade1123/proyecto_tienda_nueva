@@ -16,8 +16,42 @@ class Proveedor(models.Model):
     fecha_registro = models.DateTimeField(auto_now_add=True)
     proxima_visita = models.DateField(null=True, blank=True, verbose_name="Próxima visita")
 
+    # Cómo se le hace el pedido: viene el vendedor, por WhatsApp o por la página del proveedor
+    VISITA = 'visita'
+    WHATSAPP = 'whatsapp'
+    PAGINA = 'pagina'
+    FORMAS_PEDIDO = [
+        (VISITA, 'Viene el vendedor'),
+        (WHATSAPP, 'Por WhatsApp'),
+        (PAGINA, 'Por la página'),
+    ]
+    forma_pedido = models.CharField(max_length=10, choices=FORMAS_PEDIDO, default=VISITA, verbose_name="Forma de pedido")
+    pagina_pedidos = models.URLField(blank=True, default='', verbose_name="Página para hacer pedidos")
+
+    # Horario aproximado en que llega la entrega (no es fijo)
+    entrega_desde = models.TimeField(null=True, blank=True, verbose_name="Entrega desde")
+    entrega_hasta = models.TimeField(null=True, blank=True, verbose_name="Entrega hasta")
+
     def __str__(self):
         return self.nombre_empresa
+
+
+class DiaFijoProveedor(models.Model):
+    """Pareja fija de cada semana: el día que se hace el pedido y el día que llega. Ej. lunes pide, martes entrega."""
+    DIAS = [
+        (0, 'Lunes'), (1, 'Martes'), (2, 'Miércoles'), (3, 'Jueves'),
+        (4, 'Viernes'), (5, 'Sábado'), (6, 'Domingo'),
+    ]
+
+    proveedor = models.ForeignKey(Proveedor, on_delete=models.CASCADE, related_name='dias_fijos')
+    dia_pedido = models.PositiveSmallIntegerField(choices=DIAS)
+    dia_entrega = models.PositiveSmallIntegerField(choices=DIAS)
+
+    class Meta:
+        ordering = ['dia_pedido', 'dia_entrega']
+
+    def __str__(self):
+        return f"{self.proveedor.nombre_empresa}: pide {self.get_dia_pedido_display()}, entrega {self.get_dia_entrega_display()}"
 
 class VisitaProveedor(models.Model):
     PEDIDO = 'pedido'
@@ -111,4 +145,3 @@ class DetalleConsumo(models.Model):
 
     def __str__(self):
         return f'{self.producto.nombre} * {self.cantidad}'
-

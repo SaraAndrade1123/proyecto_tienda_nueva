@@ -1,251 +1,285 @@
 {% extends 'layouts/base.html' %}
-{% load static %}
+{% load static colores %}
 
 {% block title %}Proveedores - Tienda Nueva{% endblock %}
 
 {% block content %}
-
 {% include 'proveedores/_estilos.html' %}
 
-<div class="prv">
+<div class="pv" data-hoy="{{ hoy|date:'Y-m-d' }}">
 
-    {# ===== Avisos emergentes: proveedores que llegan HOY ===== #}
-    {% if visitas_hoy %}
-        <div class="prv-toasts" aria-live="polite">
-            {% for visita in visitas_hoy %}
-                <div class="prv-toast" role="status" data-toast-id="{{ visita.id }}-{{ hoy|date:'Ymd' }}">
-                    <div class="prv-toast__icon">
-                        <i class="fa-solid {% if visita.tipo == 'pedido' %}fa-clipboard-list{% else %}fa-truck-ramp-box{% endif %}"></i>
-                    </div>
-                    <div class="prv-toast__body">
-                        <p class="prv-toast__tag">Hoy · {{ visita.get_tipo_display }}</p>
-                        <p class="prv-toast__title">{{ visita.proveedor.nombre_empresa }}</p>
-                        <p class="prv-toast__txt">
-                            {% if visita.tipo == 'pedido' %}
-                                Hoy llega a tomar el pedido.
-                            {% else %}
-                                Hoy llega a entregar la mercancía.
-                            {% endif %}
-                        </p>
-                    </div>
-                    <button type="button" class="prv-toast__x" aria-label="Cerrar aviso">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
-
-    <header class="prv-hero" id="inicio">
-        <div class="prv-hero__bg" aria-hidden="true">
-            <div class="prv-hero__photo" style="--foto: url('{% static 'img/tienda.jpg' %}')"></div>
-        </div>
-
-        <div class="prv-hero__in">
-            <div class="prv-hero__txt">
+    <header class="pv-hero">
+        <div class="pv-hero__foto" aria-hidden="true"></div>
+        <div class="pv-hero__in">
+            <div>
+                <p class="pv-hero__eti">Los que nos surten</p>
                 <h1>Proveedores</h1>
-                <p>Quién nos surte y cuándo es la próxima visita.</p>
+                <p class="pv-hero__txt">Quién nos trae la mercancía, cómo contactarlo y cuándo viene.</p>
             </div>
-
-            <a class="prv-new" href="{% url 'nuevo_proveedor' %}">
-                <span class="prv-new__mas" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
+            <a class="pv-nuevo" href="{% url 'nuevo_proveedor' %}">
+                <span class="pv-nuevo__mas" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
                 Nuevo proveedor
             </a>
         </div>
     </header>
 
+    {# Los próximos 7 días: se arma con las visitas de cada tarjeta #}
+    <section class="pv-semana" aria-labelledby="t-semana">
+        <div class="pv-semana__in">
+            <div class="pv-semana__h">
+                <h2 id="t-semana">Los próximos 7 días</h2>
+                <p id="semanaN"></p>
+            </div>
+            <div class="pv-dias" id="dias"></div>
+        </div>
+    </section>
 
-    <div class="prv-wrap">
+    <div class="pv-wrap">
+        <section class="pv-board" aria-labelledby="t-activos">
 
-        <!-- ===================== ACTIVOS ===================== -->
-        <section class="prv-board" id="activos" aria-labelledby="titulo-activos">
-
-            <div class="prv-head">
-                <h2 id="titulo-activos">Proveedores activos</h2>
-
-                <div class="prv-head__side">
-                    <p class="prv-count" role="status">
-                        {% if query %}Resultados para «{{ query }}»: {% endif %}<strong>{{ activos|length }}</strong> proveedor{{ activos|length|pluralize:"es" }}
+            {% if visitas_hoy %}
+                <div class="pv-hoy" role="status" id="avisoHoy" data-aviso="{{ hoy|date:'Ymd' }}-{% for x in visitas_hoy %}{{ x.id }}{% if not forloop.last %}.{% endif %}{% endfor %}">
+                    <span class="pv-hoy__ic" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
+                    <p>
+                        <b>Hoy:</b>
+                        {% for x in visitas_hoy %}{{ x.proveedor.nombre_empresa }} {% if x.tipo == 'pedido' %}{% if x.proveedor.forma_pedido == 'whatsapp' %}(hay que hacerle el pedido por WhatsApp){% elif x.proveedor.forma_pedido == 'pagina' %}(hay que hacer el pedido en su página){% else %}a tomar el pedido{% endif %}{% else %}a entregar la mercancía{% if x.proveedor.entrega_desde %} más o menos a las {{ x.proveedor.entrega_desde|time:"g:i a" }}{% endif %}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}.
                     </p>
-
-                    {% if query %}
-                        <a class="prv-clear" href="{% url 'proveedores' %}">Quitar filtros</a>
-                    {% endif %}
+                    <button type="button" class="pv-hoy__x" aria-label="Cerrar aviso"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
+            {% endif %}
+
+            <div class="pv-head">
+                <div>
+                    <h2 id="t-activos">Proveedores activos</h2>
+                    <p class="pv-head__n">
+                        {% if query %}Resultados para «{{ query }}»: {% endif %}<b>{{ activos|length }}</b> proveedor{{ activos|length|pluralize:"es" }}
+                        {% if query %}<a href="{% url 'proveedores' %}">Quitar búsqueda</a>{% endif %}
+                    </p>
+                </div>
+                <form class="pv-buscar" role="search" method="get" action="{% url 'proveedores' %}">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Buscar por nombre, NIT o contacto" aria-label="Buscar proveedor">
+                    <button type="submit" aria-label="Buscar"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                </form>
             </div>
 
-            <form class="prv-find" role="search" method="get" action="{% url 'proveedores' %}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7"></circle>
-                    <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
-                </svg>
-                <label class="prv-sr" for="q">Buscar por nombre, NIT o contacto</label>
-                <input
-                    type="search"
-                    id="q"
-                    name="q"
-                    value="{{ query|default:'' }}"
-                    placeholder="Buscar por nombre, NIT o contacto"
-                    autocomplete="off"
-                    enterkeyhint="search"
-                >
-                <button type="submit" class="prv-sr">Buscar</button>
-            </form>
-
             {% if activos %}
-                <ul class="prv-grid">
+                <ul class="pv-grid">
                     {% for proveedor in activos %}
                         <li>{% include 'proveedores/_tarjeta.html' %}</li>
                     {% endfor %}
                 </ul>
             {% else %}
-                <div class="prv-empty">
-                    <div class="prv-empty__disc"><i class="fa-solid fa-truck-field"></i></div>
-                    <h3>No hay proveedores activos</h3>
-                    <p>{% if query %}Ningún proveedor activo coincide con tu búsqueda.{% else %}Registra tu primer proveedor para empezar.{% endif %}</p>
+                <div class="pv-vacio">
+                    <i class="fa-solid fa-truck-field" aria-hidden="true"></i>
+                    <p>{% if query %}Ningún proveedor activo coincide con tu búsqueda.{% else %}Todavía no hay proveedores. Registra el primero con «Nuevo proveedor».{% endif %}</p>
                 </div>
             {% endif %}
         </section>
 
-
-        <!-- ===================== DESACTIVADOS ===================== -->
-        <section class="prv-board" aria-labelledby="titulo-inactivos">
-
-            <div class="prv-head">
-                <h2 class="is-off" id="titulo-inactivos">Proveedores desactivados</h2>
-
-                <div class="prv-head__side">
-                    <p class="prv-count">
-                        <strong>{{ inactivos|length }}</strong> proveedor{{ inactivos|length|pluralize:"es" }} · Se pueden reactivar o eliminar
-                    </p>
-                </div>
-            </div>
-
-            {% if inactivos %}
-                <ul class="prv-grid">
+        {% if inactivos %}
+            <details class="pv-board pv-off"{% if query %} open{% endif %}>
+                <summary>
+                    <h2>Desactivados</h2>
+                    <span class="pv-off__n">{{ inactivos|length }}</span>
+                    <p>Se pueden activar otra vez o eliminar</p>
+                </summary>
+                <ul class="pv-filas">
                     {% for proveedor in inactivos %}
-                        <li>{% include 'proveedores/_tarjeta.html' %}</li>
+                        <li class="pv-fila">
+                            <span class="pv-av" aria-hidden="true">{{ proveedor.nombre_empresa|first|upper }}</span>
+                            <div class="pv-fila__t">
+                                <b>{{ proveedor.nombre_empresa }}</b>
+                                <span>NIT {{ proveedor.nit }} · {{ proveedor.contacto_nombre }}</span>
+                            </div>
+                            <form method="POST" action="{% url 'activar_proveedor' proveedor.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="pv-btn pv-btn--linea"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span>Activar</span></button>
+                            </form>
+                            <button type="button" class="pv-ic pv-ic--x js-confirmar" title="Eliminar"
+                                data-action="{% url 'eliminar_proveedor' proveedor.id %}"
+                                data-titulo="¿Eliminar a {{ proveedor.nombre_empresa }}?"
+                                data-texto="Se borra para siempre, junto con todas sus visitas. Esto no se puede deshacer."
+                                data-boton="Sí, eliminar" data-icono="fa-trash">
+                                <i class="fa-solid fa-trash" aria-hidden="true"></i><span class="pv-sr">Eliminar {{ proveedor.nombre_empresa }}</span>
+                            </button>
+                        </li>
                     {% endfor %}
                 </ul>
-            {% else %}
-                <div class="prv-empty prv-empty--small">
-                    <p>No hay proveedores desactivados.</p>
-                </div>
-            {% endif %}
-        </section>
-
+            </details>
+        {% endif %}
     </div>
 
-    {# ===== Ventana para agregar una visita (fecha + pedido/entrega) ===== #}
-    <dialog id="dlg-visita" class="prv-dialog" aria-labelledby="dlg-visita-titulo">
-        <form method="POST" id="form-visita" class="prv-dialog__in">
+    {# ===== Ventana: agendar una visita (calendario + pedido o entrega) ===== #}
+    <dialog class="pv-dlg pv-dlg--ancha" id="dlgVisita" aria-labelledby="dlgVisitaT">
+        <form method="POST" id="formVisita">
             {% csrf_token %}
-
-            <h3 id="dlg-visita-titulo">Agregar visita</h3>
-            <p class="prv-dialog__sub" id="dlg-visita-nombre"></p>
-
-            <div class="prv-field">
-                <label for="dlg-fecha">Fecha de la visita</label>
-                <div class="prv-input">
-                    <i class="fa-regular fa-calendar"></i>
-                    <input type="date" id="dlg-fecha" name="fecha" required>
+            <div class="pv-dlg__cab">
+                <span class="pv-dlg__ic" aria-hidden="true"><i class="fa-solid fa-calendar-plus"></i></span>
+                <div><h3 id="dlgVisitaT">Agendar visita</h3><p class="pv-dlg__sub" id="dlgVisitaNom"></p></div>
+            </div>
+            <div class="pv-dlg__cuerpo">
+                <div class="pv-calw" data-cal data-name="fecha" data-min="{{ hoy|date:'Y-m-d' }}" id="calVisita"></div>
+                <div class="pv-dlg__lado">
+                    <span class="pv-lbl">¿A qué viene?</span>
+                    <div class="pv-seg pv-seg--col" role="radiogroup" aria-label="Tipo de visita">
+                        <label>
+                            <input type="radio" name="tipo_visita" value="entrega" checked>
+                            <span><i class="fa-solid fa-truck-ramp-box" aria-hidden="true"></i><span>Entrega<small>Trae la mercancía</small></span></span>
+                        </label>
+                        <label>
+                            <input type="radio" name="tipo_visita" value="pedido">
+                            <span><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i><span>Pedido<small>Viene a tomar el pedido</small></span></span>
+                        </label>
+                    </div>
+                    <p class="pv-dlg__nota"><i class="fa-solid fa-circle" aria-hidden="true"></i> El puntico amarillo: ese día ya viene.</p>
+                    <div class="pv-dlg__acc">
+                        <button type="button" class="pv-btn pv-btn--linea" data-cerrar>Cancelar</button>
+                        <button type="submit" class="pv-btn"><i class="fa-solid fa-check" aria-hidden="true"></i> Agendar</button>
+                    </div>
                 </div>
             </div>
+        </form>
+    </dialog>
 
-            <div class="prv-field">
-                <div class="prv-lbl" id="dlg-tipo-lbl">Tipo de visita</div>
-                <div class="prv-seg" role="radiogroup" aria-labelledby="dlg-tipo-lbl">
-                    <label>
-                        <input type="radio" name="tipo_visita" value="entrega" checked>
-                        <span><i class="fa-solid fa-truck-ramp-box"></i> Entrega</span>
-                    </label>
-                    <label>
-                        <input type="radio" name="tipo_visita" value="pedido">
-                        <span><i class="fa-solid fa-clipboard-list"></i> Pedido</span>
-                    </label>
-                </div>
-                <p class="prv-hint">Pedido: viene a tomar el pedido. Entrega: viene a traer la mercancía.</p>
-            </div>
-
-            <div class="prv-form-actions">
-                <button type="button" class="prv-btn prv-btn--ghost" id="dlg-visita-cancelar">Cancelar</button>
-                <button type="submit" class="prv-btn"><i class="fa-solid fa-calendar-plus"></i> Agregar visita</button>
+    {# ===== Ventana: confirmar desactivar o eliminar ===== #}
+    <dialog class="pv-dlg" id="dlgConfirmar" aria-labelledby="dlgConfirmarT">
+        <form method="POST" id="formConfirmar">
+            {% csrf_token %}
+            <span class="pv-dlg__ic" aria-hidden="true"><i class="fa-solid fa-ban" id="dlgConfirmarIc"></i></span>
+            <h3 id="dlgConfirmarT"></h3>
+            <p class="pv-dlg__sub" id="dlgConfirmarTxt"></p>
+            <div class="pv-dlg__acc">
+                <button type="button" class="pv-btn pv-btn--linea" data-cerrar>Cancelar</button>
+                <button type="submit" class="pv-btn" id="dlgConfirmarBtn"></button>
             </div>
         </form>
     </dialog>
 </div>
 
 <script>
-  (function () {
-    function alternar(card) {
-      var abierto = card.classList.toggle('is-open');
-      var zona = card.querySelector('.prv-toggle');
-      if (zona) zona.setAttribute('aria-expanded', abierto);
-    }
+    (function () {
+        var raiz = document.querySelector('.pv');
+        if (!raiz) return;
+        var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        var DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
-    // Clic en la tarjeta: despliega o recoge (excepto en botones y en la información ya abierta)
-    document.addEventListener('click', function (e) {
-      var card = e.target.closest('.prv-card');
-      if (!card) return;
-      if (e.target.closest('a, button, form, input, label, .prv-more')) return;
-      if (window.getSelection && window.getSelection().toString()) return;
-      alternar(card);
-    });
+        function aFecha(texto) { var p = texto.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+        function aTexto(f) { return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0'); }
+        var hoy = aFecha(raiz.getAttribute('data-hoy'));
 
-    // Teclado: Enter o Espacio sobre la tarjeta enfocada
-    document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      var zona = e.target.closest && e.target.closest('.prv-toggle');
-      if (!zona || e.target !== zona) return;
-      e.preventDefault();
-      alternar(zona.closest('.prv-card'));
-    });
+        /* «Hoy», «Mañana», «En 4 días» al lado de la fecha de cada tarjeta */
+        raiz.querySelectorAll('.js-cuando').forEach(function (el) {
+            var dias = Math.round((aFecha(el.getAttribute('data-fecha')) - hoy) / 86400000);
+            var txt = dias === 0 ? 'Hoy' : dias === 1 ? 'Mañana' : dias === 2 ? 'Pasado mañana' : 'En ' + dias + ' días';
+            el.textContent = '· ' + txt;
+        });
 
-    // ---------- Ventana "Agregar visita" ----------
-    var dlg = document.getElementById('dlg-visita');
-    var formVisita = document.getElementById('form-visita');
+        /* ---------- Los próximos 7 días ---------- */
+        var porDia = {};
+        raiz.querySelectorAll('.pv-card[data-visitas]').forEach(function (card) {
+            var datos = card.getAttribute('data-visitas');
+            if (!datos) return;
+            datos.split(';').forEach(function (par) {
+                var p = par.split('|');
+                (porDia[p[0]] = porDia[p[0]] || []).push({ card: card, tipo: p[1] });
+            });
+        });
+        var caja = document.getElementById('dias'), total = 0;
+        for (var i = 0; i < 7; i++) {
+            var f = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i);
+            var lista = porDia[aTexto(f)] || [];
+            total += lista.length;
+            var dia = document.createElement('div');
+            dia.className = 'pv-dia' + (i === 0 ? ' es-hoy' : '');
+            var nombre = i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : DIAS[f.getDay()];
+            dia.innerHTML = '<p class="pv-dia__f"><b>' + f.getDate() + '</b><span>' + nombre + '</span></p>';
+            if (!lista.length) {
+                dia.insertAdjacentHTML('beforeend', '<p class="pv-dia__vacio">Nadie</p>');
+            } else {
+                var ul = document.createElement('ul');
+                lista.forEach(function (v) {
+                    var li = document.createElement('li');
+                    var b = document.createElement('button');
+                    b.type = 'button'; b.className = 'pv-chip';
+                    b.style.setProperty('--h', getComputedStyle(v.card).getPropertyValue('--h'));
+                    var n = v.card.getAttribute('data-nombre');
+                    var forma = v.card.getAttribute('data-forma'), hora = v.card.getAttribute('data-horario');
+                    var icono = v.tipo !== 'pedido' ? 'fa-solid fa-truck-ramp-box' : forma === 'whatsapp' ? 'fa-brands fa-whatsapp' : forma === 'pagina' ? 'fa-solid fa-globe' : 'fa-solid fa-clipboard-list';
+                    b.title = n + (v.tipo === 'pedido'
+                        ? (forma === 'whatsapp' ? ' · hacer el pedido por WhatsApp' : forma === 'pagina' ? ' · hacer el pedido en su página' : ' · viene a tomar el pedido')
+                        : ' · trae la mercancía' + (hora ? ' (aprox. ' + hora + ')' : ''));
+                    b.innerHTML = '<span class="pv-chip__l"></span><span class="pv-chip__n"></span><i class="' + icono + '" aria-hidden="true"></i>';
+                    b.querySelector('.pv-chip__l').textContent = n.charAt(0).toUpperCase();
+                    b.querySelector('.pv-chip__n').textContent = n;
+                    b.addEventListener('click', function () {
+                        v.card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        v.card.classList.remove('resaltar'); void v.card.offsetWidth; v.card.classList.add('resaltar');
+                    });
+                    li.appendChild(b); ul.appendChild(li);
+                });
+                dia.appendChild(ul);
+            }
+            caja.appendChild(dia);
+        }
+        var fin = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 6);
+        document.getElementById('semanaN').textContent = hoy.getDate() + ' ' + MESES[hoy.getMonth()] + ' – ' + fin.getDate() + ' ' + MESES[fin.getMonth()] + ' · ' + total + ' visita' + (total === 1 ? '' : 's');
 
-    document.addEventListener('click', function (e) {
-      var btn = e.target.closest('.js-add-visita');
-      if (!btn || !dlg) return;
-      formVisita.reset();
-      formVisita.action = btn.getAttribute('data-action');
-      document.getElementById('dlg-visita-nombre').textContent = btn.getAttribute('data-nombre') || '';
-      dlg.showModal();
-    });
+        /* ---------- Aviso de hoy: si lo cierras, no vuelve a salir en esta sesión ---------- */
+        var aviso = document.getElementById('avisoHoy');
+        if (aviso) {
+            var clave = 'pv-aviso-' + aviso.getAttribute('data-aviso');
+            try { if (sessionStorage.getItem(clave)) aviso.remove(); } catch (e) {}
+            aviso.querySelector('.pv-hoy__x').addEventListener('click', function () {
+                aviso.remove();
+                try { sessionStorage.setItem(clave, '1'); } catch (e) {}
+            });
+        }
 
-    if (dlg) {
-      document.getElementById('dlg-visita-cancelar').addEventListener('click', function () { dlg.close(); });
-      // Clic en el fondo oscuro cierra la ventana
-      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
-    }
+        /* ---------- Que ningún botón se envíe dos veces (doble clic) ---------- */
+        raiz.addEventListener('submit', function (e) {
+            if (e.defaultPrevented) return;
+            var f = e.target;
+            if (f.dataset.enviado) { e.preventDefault(); return; }
+            f.dataset.enviado = '1';
+            f.querySelectorAll('button[type=submit]').forEach(function (b) { b.disabled = true; b.style.opacity = '.7'; });
+        });
 
-    // ---------- Avisos emergentes de hoy ----------
-    var CLAVE = 'prv-avisos-cerrados';
+        /* ---------- Ventanas ---------- */
+        document.querySelectorAll('.pv-dlg').forEach(function (d) {
+            d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-cerrar]')) d.close(); });
+        });
 
-    function leerCerrados() {
-      try { return JSON.parse(sessionStorage.getItem(CLAVE) || '[]'); } catch (err) { return []; }
-    }
-    function guardarCerrados(lista) {
-      try { sessionStorage.setItem(CLAVE, JSON.stringify(lista)); } catch (err) {}
-    }
+        var dlgV = document.getElementById('dlgVisita'), formV = document.getElementById('formVisita');
+        var calV = window.pvCalendario.montar(document.getElementById('calVisita'));
+        formV.addEventListener('submit', function (e) {
+            if (!calV.valor()) { e.preventDefault(); document.getElementById('calVisita').classList.add('mal'); }
+        });
 
-    // Los avisos que ya cerraste en esta sesión no vuelven a salir
-    var cerrados = leerCerrados();
-    document.querySelectorAll('.prv-toast').forEach(function (t) {
-      if (cerrados.indexOf(t.getAttribute('data-toast-id')) !== -1) t.remove();
-    });
-
-    document.addEventListener('click', function (e) {
-      var x = e.target.closest('.prv-toast__x');
-      if (!x) return;
-      var toast = x.closest('.prv-toast');
-      var lista = leerCerrados();
-      lista.push(toast.getAttribute('data-toast-id'));
-      guardarCerrados(lista);
-      toast.remove();
-    });
-  })();
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest('.js-agendar');
+            if (a) {
+                formV.reset(); delete formV.dataset.enviado; formV.querySelectorAll('button[type=submit]').forEach(function (b) { b.disabled = false; b.style.opacity = ''; });
+                formV.action = a.getAttribute('data-action');
+                var marcas = {}, card = a.closest('.pv-card'), dv = card ? card.getAttribute('data-visitas') : '';
+                if (dv) dv.split(';').forEach(function (par) { var p = par.split('|'); marcas[p[0]] = p[1] === 'pedido' ? 'pedido' : 'entrega'; });
+                calV.marcar(marcas); calV.poner('');
+                document.getElementById('calVisita').classList.remove('mal');
+                document.getElementById('dlgVisitaNom').textContent = a.getAttribute('data-nombre');
+                dlgV.showModal();
+                return;
+            }
+            var c = e.target.closest('.js-confirmar');
+            if (c) {
+                var fc = document.getElementById('formConfirmar'); fc.action = c.getAttribute('data-action'); delete fc.dataset.enviado;
+                fc.querySelectorAll('button[type=submit]').forEach(function (b) { b.disabled = false; b.style.opacity = ''; });
+                document.getElementById('dlgConfirmarT').textContent = c.getAttribute('data-titulo');
+                document.getElementById('dlgConfirmarTxt').textContent = c.getAttribute('data-texto');
+                document.getElementById('dlgConfirmarBtn').textContent = c.getAttribute('data-boton');
+                document.getElementById('dlgConfirmarIc').className = 'fa-solid ' + c.getAttribute('data-icono');
+                document.getElementById('dlgConfirmar').showModal();
+            }
+        });
+    })();
 </script>
-
 {% endblock %}
