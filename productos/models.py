@@ -28,7 +28,15 @@ class Producto(models.Model):
         ('Kg', 'Kilogramos (kg)'),
         ('Litros', 'Litros (L)'),
         ('Gramos', 'Gramos (g)'),
-        ('Mililitros', 'Mililitros (ml)')
+        ('Mililitros', 'Mililitros (ml)'),
+        ('Unidad', 'Unidad (u)'),
+        ('Par', 'Par (p)'),
+        ('Metro', 'Metro (m)'),
+        ('Centímetro', 'Centímetro (cm)'),
+        ('Milímetro', 'Milímetro (mm)'),
+        ('Onza', 'Onza (oz)'),
+        ('Libra', 'Libra (lb)'),
+
     ]
 
     nombre = models.CharField(
