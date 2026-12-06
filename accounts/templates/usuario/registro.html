@@ -1,438 +1,690 @@
 <!DOCTYPE html>
-<html lang="es" class="light h-full">
+{% load static %}
+<html lang="es" class="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crear Cuenta - MiTienda</title>
-    
-    {% load static %}
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            red: '#b91c1c',
-                            darkred: '#7f1d1d',
-                            hoverred: '#991b1b',
-                            darkbg: '#0f0f0f', 
-                            darknav: '#1a1a1a', 
-                            darkcard: '#1e1e1e',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <!-- Font Awesome Free CDN -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.6.0/css/all.min.css">
-    
-    <!-- Google Fonts: Inter -->
+    <title>Crear cuenta - Tienda Nueva</title>
+    <link rel="icon" href="{% static 'img/logo.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <style>
-        body { font-family: 'Inter', sans-serif; }
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Caveat:wght@600;700&display=swap">
 
-        .dark input[type="date"]::-webkit-calendar-picker-indicator {
-            filter: invert(0.8);
-            cursor: pointer;
-        }
-        .dark input { color-scheme: dark; }
-
-        /* ===== AUTOFILL: evita el fondo/texto blanco del navegador ===== */
-        input:-webkit-autofill,
-        input:-webkit-autofill:hover,
-        input:-webkit-autofill:focus,
-        input:-webkit-autofill:active {
-            -webkit-text-fill-color: #0f172a !important;
-            caret-color: #0f172a;
-            -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
-            box-shadow: 0 0 0 1000px #ffffff inset !important;
-            transition: background-color 9999s ease-in-out 0s;
-        }
-        .dark input:-webkit-autofill,
-        .dark input:-webkit-autofill:hover,
-        .dark input:-webkit-autofill:focus,
-        .dark input:-webkit-autofill:active {
-            -webkit-text-fill-color: #ffffff !important;
-            caret-color: #ffffff;
-            -webkit-box-shadow: 0 0 0 1000px #1a1a1a inset !important;
-            box-shadow: 0 0 0 1000px #1a1a1a inset !important;
-        }
-    </style>
-
-    <!-- Script de inicialización rápida del tema -->
+    <!-- El tema se pone antes de pintar la página, así no parpadea -->
     <script>
         (function () {
             try {
-                const saved = localStorage.getItem('theme');
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                const html = document.documentElement;
-                if (saved === 'dark' || (!saved && prefersDark)) {
-                    html.classList.add('dark');
-                    html.classList.remove('light');
-                } else {
-                    html.classList.remove('dark');
-                    html.classList.add('light');
-                }
+                var t = localStorage.getItem('theme');
+                var oscuro = t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', oscuro);
+                document.documentElement.classList.toggle('light', !oscuro);
             } catch (e) {}
         })();
     </script>
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        :root {
+            --page: #faf4ec; --card: #ffffff; --ink: #1c1917; --muted: #6b645e; --line: #e7dcd8; --well: #f6f1ef;
+            --red: #b91c1c; --red-2: #7f1d1d; --link: #b91c1c; --soft: #fdeceb; --toldo-b: #ffffff;
+        }
+        .dark {
+            --page: #0f0f0f; --card: #1a1918; --ink: #f5f5f4; --muted: #a8a29e; --line: #34302d; --well: #242221;
+            --link: #f87171; --soft: #2b1816; --toldo-b: #f1ebe7;
+        }
+        html, body { margin: 0; min-height: 100%; }
+        body {
+            min-height: 100dvh; font-family: "Archivo", Verdana, Tahoma, sans-serif; color: var(--ink); background: var(--page);
+            -webkit-font-smoothing: antialiased; transition: background-color .3s, color .3s;
+        }
+        a { color: inherit; }
+        .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+        /* ---------- Botón de tema (redondo, arriba a la derecha) ---------- */
+        .tema {
+            position: fixed; top: 1rem; right: 1rem; z-index: 20;
+            display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
+            color: #fff; background: rgba(28, 25, 23, .35); border: 0; border-radius: 50%; cursor: pointer;
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); transition: transform .3s, background-color .2s;
+        }
+        .tema:hover { background: rgba(28, 25, 23, .55); transform: rotate(18deg); }
+        .tema svg { width: 1.2rem; height: 1.2rem; }
+        .tema .sol { display: none; }
+        .dark .tema .sol { display: block; }
+        .dark .tema .luna { display: none; }
+        .tema:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        @media (min-width: 960px) { .tema { color: var(--ink); background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 .5rem 1rem -.5rem rgba(0, 0, 0, .3); } .tema:hover { background: var(--well); } }
+
+        /* ---------- Armazón: vitrina (foto) + mostrador (formulario) ---------- */
+        .marco { min-height: 100dvh; display: flex; flex-direction: column; }
+        @media (min-width: 960px) { .marco { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); } }
+
+        .vitrina {
+            position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; min-height: 17rem;
+            padding: 4.25rem 1.25rem 4.75rem; color: #fff; overflow: hidden;
+            background:
+                /* celular: la foto se oscurece hacia abajo, donde van las letras, para que se lean bien */
+                linear-gradient(180deg, rgba(28, 25, 23, .35) 0%, rgba(28, 25, 23, .05) 20%, rgba(60, 9, 9, .72) 46%, rgba(45, 7, 7, .9) 68%, rgba(45, 7, 7, .94) 100%),
+                url("{% static 'img/fondo_tienda.webp' %}") 50% 40% / cover no-repeat, #7f1d1d;
+        }
+        .vitrina > * { position: relative; }
+        .volver {
+            position: absolute; top: 1rem; left: 1rem;
+            display: inline-flex; align-items: center; gap: .45rem; height: 2.75rem; padding: 0 1rem 0 .6rem;
+            font-size: .875rem; font-weight: 800; text-decoration: none; color: #fff;
+            background: rgba(28, 25, 23, .45); border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45);
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background-color .2s;
+        }
+        .volver svg { width: 1.1rem; height: 1.1rem; }
+        .volver:hover { background: rgba(28, 25, 23, .7); }
+        .volver:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+        /* ---------- La marca sobre la foto ---------- */
+        .marca { display: flex; align-items: center; gap: .9rem; }
+        .marca img { width: 4rem; height: 4rem; border-radius: 50%; box-shadow: 0 0 0 .25rem rgba(255, 255, 255, .9), 0 1rem 2rem -.5rem rgba(0, 0, 0, .6); }
+        .marca b { display: block; font-size: 2.1rem; font-weight: 800; font-stretch: 115%; letter-spacing: -.035em; line-height: .95; text-shadow: 0 2px 12px rgba(0, 0, 0, .45); }
+        .marca small { display: block; margin-top: .3rem; font-size: .875rem; font-weight: 600; opacity: .95; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+        .vitrina__txt { display: none; }
+
+        @media (min-width: 960px) {
+            /* en el computador, la marca y el saludo van arriba (debajo de «Volver a la tienda») */
+            .vitrina {
+                min-height: 100dvh; justify-content: flex-start; padding: 7.5rem 3.5rem 3.5rem;
+                background:
+                    linear-gradient(180deg, rgba(45, 7, 7, .92) 0%, rgba(60, 9, 9, .78) 24%, rgba(69, 10, 10, .45) 46%, rgba(28, 25, 23, .08) 72%, rgba(28, 25, 23, .15) 100%),
+                    url("{% static 'img/fondo_tienda.webp' %}") 50% 40% / cover no-repeat, #7f1d1d;
+            }
+            .volver { top: 2rem; left: 2.5rem; }
+            .marca img { width: 5.5rem; height: 5.5rem; }
+            .marca b { font-size: 3.5rem; }
+            .marca small { font-size: 1rem; }
+            .vitrina__txt { display: block; max-width: 30rem; margin: 2rem 0 0; font-size: 1.125rem; line-height: 1.5; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+            .vitrina__txt strong { display: block; margin-bottom: .4rem; font-size: clamp(1.75rem, .9rem + 1.2vw, 2.25rem); line-height: 1; font-weight: 800; font-stretch: 108%; letter-spacing: -.025em; }
+        }
+
+        /* ---------- Mostrador: la tarjeta con el toldo de la tienda ---------- */
+        .mostrador { position: relative; z-index: 2; flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 0 .9rem 2rem; margin-top: -3.25rem; }
+        @media (min-width: 960px) { .mostrador { align-items: center; margin-top: 0; padding: 5rem 2.5rem 3rem; } }
+
+        .tarjeta { position: relative; width: 100%; max-width: 27rem; padding-top: 2.6rem; }
+        /* el toldo: rayas rojas y blancas (como el del logo) con el borde de ondas */
+        .toldo {
+            position: absolute; top: 0; left: -.6rem; right: -.6rem; height: 3.85rem; z-index: 1;
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, .16) 0 .55rem, transparent .55rem, transparent 60%, rgba(127, 29, 29, .12) 100%),
+                repeating-linear-gradient(90deg, var(--red) 0 2.5rem, var(--toldo-b) 2.5rem 5rem) 50% 0;
+            border-radius: 1.1rem 1.1rem 0 0;
+            -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 1.25rem) no-repeat, radial-gradient(circle at 50% 0, #000 1.24rem, transparent 1.26rem) 0 100% / 2.5rem 1.25rem repeat-x;
+                    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 1.25rem) no-repeat, radial-gradient(circle at 50% 0, #000 1.24rem, transparent 1.26rem) 0 100% / 2.5rem 1.25rem repeat-x;
+        }
+        .toldo-sombra { position: absolute; top: 0; left: -.6rem; right: -.6rem; height: 3.85rem; z-index: 1; filter: drop-shadow(0 1.5px 0 rgba(127, 29, 29, .35)) drop-shadow(0 .6rem .6rem rgba(69, 10, 10, .25)); }
+        .toldo-sombra .toldo { left: 0; right: 0; }
+        .tarjeta__in {
+            position: relative; padding: 2.75rem 1.4rem 1.6rem;
+            background: var(--card); border-radius: 0 0 1.75rem 1.75rem;
+            box-shadow: 0 2rem 3rem -2rem rgba(69, 10, 10, .45), 0 0 0 1px rgba(127, 29, 29, .06);
+        }
+        .dark .tarjeta__in { box-shadow: 0 0 0 1px var(--line), 0 2rem 3rem -2rem rgba(0, 0, 0, .9); }
+        @media (min-width: 480px) { .tarjeta__in { padding: 3rem 2.25rem 2rem; } }
+
+        .eti { margin: 0; font-size: .75rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--link); }
+        h1 { margin: .45rem 0 0; font-size: clamp(2rem, 1.4rem + 2.2vw, 2.6rem); line-height: 1; font-weight: 800; font-stretch: 110%; letter-spacing: -.03em; }
+        .intro { margin: .6rem 0 1.5rem; line-height: 1.45; color: var(--muted); }
+
+        .aviso { display: flex; gap: .65rem; margin: 0 0 1.25rem; padding: .85rem 1rem; font-size: .9375rem; font-weight: 700; line-height: 1.35; color: var(--ink); background: var(--soft); border-radius: 1rem 1rem 1rem .3rem; }
+        .aviso::before { content: "!"; flex: none; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; font-size: .8125rem; font-weight: 900; color: #fff; background: var(--red); border-radius: 50%; }
+
+        .campo { margin-bottom: 1rem; }
+        .campo label { display: block; margin: 0 0 .4rem .2rem; font-size: .8125rem; font-weight: 800; }
+        .caja {
+            display: flex; align-items: center; gap: .65rem; height: 3.35rem; padding: 0 .5rem 0 1rem;
+            background: var(--well); border: 2px solid transparent; border-radius: 1.1rem; transition: border-color .15s, background-color .15s;
+        }
+        .caja:focus-within { border-color: var(--red); background: var(--card); }
+        .dark .caja:focus-within { border-color: #f87171; }
+        .caja > svg { flex: none; width: 1.15rem; height: 1.15rem; color: var(--muted); }
+        .caja input { flex: 1; min-width: 0; height: 100%; padding: 0; font: inherit; font-size: 1rem; font-weight: 600; color: var(--ink); background: transparent; border: 0; outline: 0; }
+        .caja input::placeholder { color: var(--muted); font-weight: 400; opacity: .8; }
+        .caja input:-webkit-autofill { -webkit-text-fill-color: var(--ink); -webkit-box-shadow: 0 0 0 100px var(--well) inset; transition: background-color 9999s; }
+        .ojo { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; color: var(--muted); background: transparent; border: 0; border-radius: .8rem; cursor: pointer; }
+        .ojo:hover { color: var(--ink); background: var(--line); }
+        .ojo svg { width: 1.15rem; height: 1.15rem; }
+        .ojo .abierto { display: none; }
+        .ojo[aria-pressed="true"] .abierto { display: block; }
+        .ojo[aria-pressed="true"] .cerrado { display: none; }
+        .ojo:focus-visible { outline: 3px solid var(--red); outline-offset: 1px; }
+
+        .fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin: .25rem 0 1.4rem; }
+        .recordar { position: relative; display: inline-flex; align-items: center; gap: .55rem; font-size: .875rem; font-weight: 700; cursor: pointer; }
+        .recordar input { position: absolute; opacity: 0; pointer-events: none; }
+        .recordar i { position: relative; width: 2.5rem; height: 1.5rem; border-radius: 999px; background: var(--line); transition: background-color .2s; }
+        .recordar i::after { content: ""; position: absolute; left: .2rem; top: .2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+        .recordar input:checked + i { background: var(--red); }
+        .recordar input:checked + i::after { transform: translateX(1rem); }
+        .recordar input:focus-visible + i { outline: 3px solid var(--red); outline-offset: 2px; }
+        .olvido { font-size: .875rem; font-weight: 700; color: var(--link); text-decoration: none; }
+        .olvido:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+        .entrar {
+            display: flex; align-items: center; justify-content: space-between; width: 100%; height: 3.6rem; padding: 0 .5rem 0 1.5rem;
+            font: inherit; font-size: 1.0625rem; font-weight: 800; color: #fff; background: var(--red); border: 0; border-radius: 999px; cursor: pointer;
+            box-shadow: 0 1rem 1.5rem -1rem rgba(185, 28, 28, .95); transition: background-color .15s, transform .15s;
+        }
+        .entrar span { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; color: var(--red); background: #fff; transition: transform .25s; }
+        .entrar span svg { width: 1.15rem; height: 1.15rem; }
+        .entrar:hover { background: var(--red-2); transform: translateY(-1px); }
+        .entrar:hover span { transform: translateX(3px); }
+        .entrar:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+
+        .nuevo { margin: 1.5rem 0 0; padding-top: 1.25rem; text-align: center; border-top: 2px dashed var(--line); }
+        .nuevo p { margin: 0 0 .65rem; font-size: .875rem; color: var(--muted); }
+        .nuevo a {
+            display: inline-flex; align-items: center; gap: .5rem; height: 2.9rem; padding: 0 1.4rem;
+            font-size: .9375rem; font-weight: 800; text-decoration: none; color: var(--ink); border-radius: 999px; box-shadow: inset 0 0 0 2px var(--line);
+            transition: background-color .15s, box-shadow .15s;
+        }
+        .nuevo a:hover { background: var(--well); box-shadow: inset 0 0 0 2px var(--red); }
+        .pie { margin: 1.25rem 0 0; text-align: center; font-size: .8125rem; color: var(--muted); }
+
+        /* ---------- Solo en el registro ---------- */
+        .tarjeta--ancha { max-width: 34rem; }
+        .paso { display: flex; align-items: center; gap: .65rem; margin: 1.5rem 0 .9rem; font-size: .9375rem; font-weight: 800; }
+        .paso:first-of-type { margin-top: .25rem; }
+        .paso b { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; font-size: .8125rem; color: #fff; background: var(--red); border-radius: 50%; }
+        .paso::after { content: ""; flex: 1; height: 2px; background: var(--line); }
+        .rejilla { display: grid; gap: 0 .75rem; grid-template-columns: minmax(0, 1fr); }
+        @media (min-width: 480px) { .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rejilla .ancho { grid-column: 1 / -1; } }
+        .caja input[type="date"] { color-scheme: light; }
+        .dark .caja input[type="date"] { color-scheme: dark; }
+        .fuerza { display: flex; gap: .3rem; margin: .55rem .2rem 0; }
+        .fuerza i { flex: 1; height: .35rem; border-radius: 999px; background: var(--line); transition: background-color .2s; }
+        .fuerza[data-n="1"] i:nth-child(-n+1) { background: #dc2626; }
+        .fuerza[data-n="2"] i:nth-child(-n+2) { background: #d97706; }
+        .fuerza[data-n="3"] i:nth-child(-n+3) { background: #65a30d; }
+        .fuerza[data-n="4"] i { background: #16a34a; }
+        .ayuda { margin: .35rem .2rem 0; font-size: .8125rem; font-weight: 600; color: var(--muted); min-height: 1.2em; }
+        .ayuda.ok { color: #16a34a; }
+        .ayuda.mal { color: var(--link); }
+        .avisos { margin: 0 0 1.25rem; padding: .9rem 1rem .9rem 1.1rem; list-style: none; display: grid; gap: .35rem; font-size: .9375rem; font-weight: 700; background: var(--soft); border-radius: 1rem 1rem 1rem .3rem; }
+        .avisos li { display: flex; gap: .55rem; }
+        .avisos li::before { content: "!"; flex: none; display: grid; place-items: center; width: 1.3rem; height: 1.3rem; font-size: .75rem; font-weight: 900; color: #fff; background: var(--red); border-radius: 50%; }
+        .entrar { margin-top: 1.5rem; }
+
+        /* el enlace de abajo es una etiqueta de precio (como las de categorías) */
+        .nuevo a {
+            position: relative; display: inline-flex; align-items: center; height: 2.9rem; padding: 0 2.5rem 0 1.25rem; box-shadow: none;
+            font-size: .9375rem; font-weight: 800; text-decoration: none; color: #fff; background: var(--red);
+            border-radius: .75rem 0 0 .75rem; clip-path: polygon(0 0, calc(100% - 1.15rem) 0, 100% 50%, calc(100% - 1.15rem) 100%, 0 100%);
+            transition: background-color .15s, transform .2s;
+        }
+        .nuevo a::after { content: ""; position: absolute; right: 1.2rem; top: 50%; width: .5rem; height: .5rem; margin-top: -.25rem; border-radius: 50%; background: var(--card); }
+        .nuevo a:hover { background: var(--red-2); box-shadow: none; transform: rotate(-2deg); }
+        .nuevo a:focus-visible { background: #450a0a; text-decoration: underline; text-underline-offset: 3px; }
+        .fiado { display: block; margin-top: .2rem; font-family: "Caveat", "Segoe Print", cursive; font-size: 1.3rem; font-weight: 700; color: var(--link); transform: rotate(-2deg); }
+        /* ==========================================================
+           Sin scroll: todo cabe en la pantalla
+           ========================================================== */
+        /* el botón de tema va sobre la foto, al lado de «Volver a la tienda» */
+        .tema { position: absolute; top: 1rem; right: 1rem; color: #fff; background: rgba(28, 25, 23, .45); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); }
+        .tema:hover { background: rgba(28, 25, 23, .7); }
+        .vitrina__pie { display: none; }
+
+        /* celular: todo más compacto para que el login quepa sin bajar */
+        @media (max-width: 959px) {
+            .vitrina { min-height: 13.5rem; padding-bottom: 4.5rem; }
+            .marca { gap: .7rem; }
+            .marca img { width: 3.25rem; height: 3.25rem; }
+            .marca b { font-size: 1.75rem; }
+            .marca small { margin-top: .2rem; font-size: .8125rem; }
+            .mostrador { padding-bottom: .75rem; }
+            .tarjeta__in { padding: 2.5rem 1.25rem 1.25rem; }
+            h1 { font-size: 2rem; }
+            .intro { display: none; }
+            .eti + h1 { margin-bottom: 1.1rem; }
+            .campo { margin-bottom: .8rem; }
+            .caja { height: 3.1rem; }
+            .fila { flex-wrap: nowrap; gap: .5rem; margin: .1rem 0 1rem; }
+            .recordar, .olvido { font-size: .8125rem; white-space: nowrap; }
+            .entrar { height: 3.3rem; }
+            .nuevo { display: flex; align-items: center; justify-content: center; gap: .75rem; margin-top: 1.1rem; padding-top: 1rem; }
+            .nuevo p { margin: 0; }
+            .pie { margin-top: .75rem; }
+            .fiado { font-size: 1.15rem; }
+        }
+
+        /* computador: la página mide lo mismo que la pantalla */
+        @media (min-width: 960px) {
+            .marco { height: 100dvh; min-height: 0; }
+            .vitrina { min-height: 0; height: 100dvh; }
+            .tema { top: 2rem; right: 2rem; color: #fff; background: rgba(28, 25, 23, .45); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); }
+            .tema:hover { background: rgba(28, 25, 23, .7); }
+            .mostrador { padding: 1rem 2rem; }
+            .tarjeta { padding-top: 2.35rem; }
+            .toldo-sombra, .toldo-sombra .toldo { height: 3.5rem; }
+            .tarjeta__in { padding: 2.4rem 2.25rem 1.5rem; }
+            h1 { font-size: 2.3rem; }
+            .intro { margin: .4rem 0 1.1rem; }
+            .campo { margin-bottom: .8rem; }
+            .campo label { margin-bottom: .3rem; }
+            .caja { height: 3.05rem; }
+            .fila { margin: .1rem 0 1rem; }
+            .entrar { height: 3.3rem; }
+            .entrar span { width: 2.4rem; height: 2.4rem; }
+            .nuevo { display: flex; align-items: center; justify-content: center; gap: .9rem; margin-top: 1.1rem; padding-top: 1rem; }
+            .nuevo p { margin: 0; }
+            .pie { display: none; }
+            /* la nota del fiado pasa abajo de la foto */
+            .vitrina__pie { display: block; margin: auto 0 0; font-size: .8125rem; font-weight: 600; opacity: .9; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+            .vitrina__pie .fiado { margin-top: .15rem; font-size: 1.6rem; color: #fff; transform: rotate(-2deg); transform-origin: left; }
+        }
+        /* pantallas bajitas (portátil pequeño): un poco más apretado */
+        @media (min-width: 960px) and (max-height: 660px) {
+            .eti { display: none; }
+            h1 { font-size: 2.05rem; }
+            .tarjeta__in { padding-top: 2.1rem; padding-bottom: 1.25rem; }
+            .intro { margin-bottom: .9rem; }
+            .caja { height: 2.85rem; }
+            .campo { margin-bottom: .65rem; }
+            .entrar { height: 3.1rem; }
+            .nuevo { margin-top: .9rem; padding-top: .8rem; }
+        }
+
+        /* ---------- Registro en computador: 3 columnas y el botón al lado del enlace ---------- */
+        @media (max-width: 959px) {
+            .acciones .nuevo { margin-top: 1.1rem; }
+        }
+        @media (min-width: 960px) {
+            .marco { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
+            .vitrina { padding-left: 2.5rem; padding-right: 2.5rem; }
+            .marca b { font-size: 2.8rem; }
+            .marca img { width: 4.75rem; height: 4.75rem; }
+            .tarjeta--ancha { max-width: 46rem; }
+            .intro { display: none; }
+            .eti + h1 { margin-bottom: .6rem; }
+            .paso { margin: .9rem 0 .55rem; font-size: .875rem; }
+            .paso:first-of-type { margin-top: .4rem; }
+            .paso b { width: 1.5rem; height: 1.5rem; font-size: .75rem; }
+            .rejilla { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 .75rem; }
+            .rejilla .campo { grid-column: span 2; }
+            .rejilla .c3 { grid-column: span 3; }
+            .rejilla .c4 { grid-column: span 4; }
+            .campo label { font-size: .75rem; }
+            .fuerza { margin-top: .4rem; }
+            .ayuda { min-height: 0; margin-top: .25rem; font-size: .75rem; }
+            .acciones { display: flex; align-items: center; gap: 1.25rem; margin-top: 1rem; }
+            .acciones .entrar { flex: 1; margin: 0; }
+            .acciones .nuevo { flex: none; margin: 0; padding: 0; border: 0; gap: .65rem; }
+            .avisos { padding: .6rem .9rem; margin-bottom: .75rem; font-size: .875rem; }
+        }
+        @media (min-width: 960px) and (max-height: 660px) {
+            .paso { margin: .6rem 0 .45rem; }
+            .acciones { margin-top: .75rem; }
+        }
+        /* celulares bajitos: un poco más apretado */
+        @media (max-width: 959px) and (max-height: 700px) {
+            .vitrina { min-height: 11rem; padding-top: 3.75rem; padding-bottom: 4.25rem; }
+            .marca img { width: 2.75rem; height: 2.75rem; }
+            .marca b { font-size: 1.5rem; }
+            .marca small { display: none; }
+            .tarjeta { padding-top: 2.2rem; }
+            .toldo-sombra, .toldo-sombra .toldo { height: 3.3rem; }
+            .tarjeta__in { padding-top: 2.1rem; padding-bottom: 1rem; }
+            .eti { display: none; }
+            h1 { font-size: 1.8rem; }
+            .eti + h1, h1 { margin-bottom: .9rem; }
+            .caja { height: 2.9rem; }
+            .campo { margin-bottom: .65rem; }
+            .entrar { height: 3.1rem; }
+            .nuevo { margin-top: .85rem; padding-top: .8rem; }
+            .pie { margin-top: .5rem; font-size: .75rem; }
+            .fiado { font-size: 1.05rem; }
+        }
+        @media (min-width: 960px) and (max-height: 620px) {
+            .caja { height: 2.65rem; }
+            .campo { margin-bottom: .55rem; }
+            .campo label { margin-bottom: .2rem; }
+            .paso { margin: .45rem 0 .35rem; }
+            .entrar { height: 2.95rem; }
+        }
+        .ayuda:empty { display: none; }
+        /* si hay errores, en computador se esconden los títulos de los pasos para que siga sin scroll */
+        @media (min-width: 960px) {
+            .tarjeta:has(.avisos) .paso { display: none; }
+            .tarjeta:has(.avisos) .rejilla + .rejilla { margin-top: .2rem; }
+            .avisos { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+        }
+        /* botón principal: del tamaño de su texto y centrado */
+        .entrar { width: fit-content; min-width: 11rem; margin-inline: auto; gap: 1.1rem; padding: 0 .45rem 0 1.75rem; }
+        .acciones { justify-content: center; }
+        .acciones .entrar { flex: none; margin-inline: 0; }
+        @media (max-width: 959px) {
+            .acciones { display: flex; flex-direction: column; align-items: center; }
+        }
+
+        /* ---------- Celular: la foto llena el espacio que sobra (sin franja vacía abajo) ---------- */
+        @media (max-width: 959px) {
+            .marco { min-height: 100dvh; }
+            .vitrina { flex: 1 0 auto; justify-content: flex-end; }
+            .mostrador { flex: none; padding-bottom: .9rem; }
+        }
+
+        @media (max-width: 959px) and (max-height: 680px) {
+            .tarjeta > .pie { display: none; }
+            .mostrador { padding-bottom: .6rem; }
+        }
+
+        /* ==========================================================
+           Animación al pasar entre login, registro y recuperar:
+           la tarjeta (con su toldo) se agranda o se achica en medio segundo
+           y la foto se acomoda a su nuevo tamaño. Funciona en Chrome, Edge,
+           Brave y Safari. En los demás navegadores la página cambia normal.
+           ========================================================== */
+        @view-transition { navigation: auto; }
+        /* cada parte se anima por separado para que nada salga doble */
+        .vitrina { view-transition-name: foto; }
+        .marca { view-transition-name: marca; }
+        .vitrina__txt { view-transition-name: saludo; }
+        .vitrina__pie { view-transition-name: pie-foto; }
+        .volver { view-transition-name: volver; }
+        .tema { view-transition-name: tema; }
+        .tarjeta { view-transition-name: tarjeta; }
+        .toldo-sombra { view-transition-name: toldo; }
+        ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+
+        /* la foto solo cambia de tamaño */
+        ::view-transition-old(foto) { display: none; }
+        ::view-transition-new(foto) { height: 100%; object-fit: cover; animation: none; }
+
+        /* la tarjeta es una ventana que se abre: el fondo crece y el contenido nuevo aparece encima */
+        ::view-transition-image-pair(tarjeta) { overflow: clip; border-radius: 0 0 1.75rem 1.75rem; background: linear-gradient(transparent 2.4rem, var(--card) 2.4rem); }
+        ::view-transition-old(tarjeta),
+        ::view-transition-new(tarjeta) { height: 100%; object-fit: none; object-position: 0 0; }
+        ::view-transition-old(tarjeta) { animation: .15s ease-in both vt-sale; }
+        ::view-transition-new(tarjeta) { animation: .3s .22s cubic-bezier(.22, .8, .3, 1) both vt-entra; }
+
+        /* el toldo se estira con la tarjeta */
+        ::view-transition-image-pair(toldo) { overflow: clip; }
+        ::view-transition-old(toldo),
+        ::view-transition-new(toldo) { height: 100%; object-fit: none; object-position: 50% 0; }
+
+        /* el saludo cambia de texto sin encimarse */
+        ::view-transition-old(saludo) { animation: .15s ease-in both vt-sale; }
+        ::view-transition-new(saludo) { animation: .3s .2s ease-out both vt-entra; }
+
+        ::view-transition-old(root),
+        ::view-transition-new(root) { animation-duration: .3s; }
+        @keyframes vt-sale { to { opacity: 0; } }
+        @keyframes vt-entra { from { opacity: 0; transform: translateY(.5rem); } }
+        @media (prefers-reduced-motion: reduce) {
+            ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+        }
+        /* celular: el registro va en 2 pasos para que no haya scroll */
+        .etapa-nav, .etapa-atras { display: none; }
+        @media (max-width: 959px) {
+            .js-etapas .etapa:not(.activa) { display: none; }
+            .js-etapas .etapa { animation: etapa .25s ease-out; }
+            @keyframes etapa { from { opacity: 0; transform: translateX(.75rem); } }
+            .js-etapas .etapa-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+            .etapa-nav__n { font-size: .8125rem; font-weight: 800; color: var(--muted); }
+            .etapa-nav__sig { display: inline-flex; align-items: center; gap: .5rem; height: 3.1rem; padding: 0 1.5rem; font: inherit; font-size: 1rem; font-weight: 800; color: #fff; background: var(--red); border: 0; border-radius: 999px; cursor: pointer; }
+            .etapa-nav__sig i { font-style: normal; }
+            .js-etapas.en-2 .etapa-nav { display: none; }
+            .js-etapas:not(.en-2) .acciones { display: none; }
+            .js-etapas.en-2 .etapa-atras { display: inline-block; margin: .25rem 0 .1rem; padding: 0; font: inherit; font-size: .875rem; font-weight: 800; color: var(--link); background: none; border: 0; cursor: pointer; }
+            .js-etapas .paso:first-of-type { margin-top: .25rem; }
+            .intro { display: none; }
+        }
+        @media (max-width: 959px) {
+            .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .6rem; }
+            .rejilla .ancho, .rejilla .c4, .rejilla .campo:has(#username) { grid-column: 1 / -1; }
+            .campo { margin-bottom: .7rem; }
+            .campo label { font-size: .75rem; margin-bottom: .3rem; }
+            .caja { height: 2.95rem; padding-left: .8rem; gap: .5rem; }
+            .caja input { font-size: .9375rem; }
+            .vitrina { min-height: 11rem; padding-top: 3.9rem; padding-bottom: 4.1rem; }
+            .marca img { width: 2.8rem; height: 2.8rem; }
+            .marca b { font-size: 1.55rem; }
+            .eti { display: none; }
+            h1 { font-size: 1.75rem; margin-bottom: .2rem; }
+            .tarjeta__in { padding: 2.3rem 1.05rem 1rem; }
+            .paso { margin: .7rem 0 .6rem; font-size: .875rem; }
+            .fuerza { margin-top: .35rem; }
+            .ayuda { min-height: 0; margin-top: .2rem; font-size: .75rem; }
+            .acciones .nuevo { margin-top: .8rem; padding-top: .7rem; }
+            .acciones .entrar { height: 3.1rem; }
+            .pie { margin-top: .4rem; }
+        }
+        @media (max-width: 959px) and (max-height: 700px) {
+            .vitrina { min-height: 9.5rem; padding-top: 3.6rem; }
+            .marca small { display: none; }
+            .caja { height: 2.75rem; }
+            .campo { margin-bottom: .55rem; }
+            .pie { display: none; }
+        }
+        @media (max-width: 959px) {
+            .js-etapas.en-2 .acciones { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .6rem; }
+            .js-etapas.en-2 .acciones .nuevo { display: none; }
+            .js-etapas.en-2 .etapa-atras { margin: 0; }
+            .js-etapas.en-2 ~ .nuevo, .tarjeta:has(.en-2) ~ .pie { display: none; }
+            .etapa-nav__ya { margin-right: auto; margin-left: .75rem; font-size: .8125rem; font-weight: 800; color: var(--link); }
+            .js-etapas .etapa-nav { margin-top: .6rem; }
+        }
+        @media (max-width: 959px) {
+            .tarjeta:has(.avisos) .paso { display: none; }
+            .tarjeta:has(.avisos) h1 { font-size: 1.5rem; margin-bottom: .5rem; }
+            .avisos { margin-bottom: .7rem; padding: .55rem .8rem; gap: .25rem; font-size: .8125rem; }
+            .avisos li::before { width: 1.1rem; height: 1.1rem; font-size: .65rem; }
+        }
+        @media (max-width: 959px) and (max-height: 700px) {
+            .tarjeta:has(.avisos) h1 { display: none; }
+        }
+        /* celular: botones del paso a paso centrados */
+        @media (max-width: 959px) {
+            .js-etapas .etapa-nav { flex-direction: column; align-items: center; justify-content: center; gap: .55rem; margin-top: .8rem; }
+            .js-etapas .etapa-nav__sig { width: fit-content; min-width: 12rem; justify-content: center; }
+            .etapa-nav__pie { margin: 0; font-size: .8125rem; color: var(--muted); text-align: center; }
+            .etapa-nav__pie .etapa-nav__n { font-size: inherit; }
+            .etapa-nav__ya { margin: 0; }
+            .js-etapas.en-2 .acciones { flex-direction: column; align-items: center; justify-content: center; gap: .45rem; }
+            .js-etapas.en-2 .acciones .entrar { order: 1; }
+            .js-etapas.en-2 .etapa-atras { order: 2; padding: .35rem .8rem; font-size: .8125rem; color: var(--muted); }
+            .js-etapas.en-2 .etapa-atras:hover { color: var(--link); }
+        }
+        @media (max-width: 959px) {
+            .js-etapas.en-2 .acciones { gap: .2rem; margin-top: .45rem; }
+            .js-etapas.en-2 .etapa-atras { padding: .2rem .8rem; }
+        }
+        @media (max-width: 959px) and (max-height: 680px) {
+            .vitrina { min-height: 8.5rem; padding-bottom: 3.9rem; }
+            .js-etapas.en-2 .campo { margin-bottom: .45rem; }
+            .js-etapas.en-2 .paso { margin: .4rem 0 .45rem; }
+        }
+        @media (max-width: 959px) and (max-height: 680px) {
+            .fuerza { margin-top: .25rem; }
+            .ayuda { margin-top: .1rem; font-size: .6875rem; line-height: 1.15; }
+            .tarjeta__in { padding-bottom: .8rem; }
+        }
+    </style>
 </head>
-<body class="h-full bg-brand-darkbg text-slate-900 dark:text-slate-100 selection:bg-brand-red selection:text-white overflow-x-hidden">
-
-    <!-- IMAGEN DE FONDO A PANTALLA COMPLETA -->
-    <div class="fixed inset-0 w-full h-full z-0 overflow-hidden pointer-events-none">
-        <div class="w-full h-full bg-cover bg-center opacity-95 dark:opacity-80 transition-opacity duration-500"
-            style="background-image: url('{% get_media_prefix %}fondo_tienda.jpeg');">
-        </div>
-        <div class="absolute inset-0 bg-slate-950/25 dark:bg-brand-darkbg/75 transition-colors duration-500"></div>
-    </div>
-
-    <!-- En móvil: una sola pantalla (100dvh) sin scroll. En desktop: layout normal -->
-    <div class="relative h-[100dvh] lg:h-auto lg:min-h-screen w-full flex flex-col lg:flex-row lg:items-stretch overflow-hidden lg:overflow-visible z-10">
-        
-        <!-- BOTÓN DE CAMBIO DE TEMA -->
-        <div class="absolute top-2.5 right-3 lg:top-4 lg:right-4 z-50">
-            <button
-                id="themeToggleBtn"
-                onclick="toggleTheme()"
-                type="button"
-                class="inline-flex items-center gap-2 px-3 py-2 lg:px-4 lg:py-2.5 rounded-full text-xs lg:text-sm font-extrabold border border-slate-300 dark:border-slate-800 bg-white/90 dark:bg-brand-darknav text-brand-red dark:text-red-400 hover:bg-white dark:hover:bg-slate-800 backdrop-blur-md shadow-lg transition-all"
-            >
-                <i id="themeIcon" class="fa-solid fa-moon"></i>
-                <span id="themeText" class="hidden sm:inline">Modo Oscuro</span>
-            </button>
-        </div>
-
-        <!-- COLUMNA IZQUIERDA (en móvil: logo + texto ordenado) -->
-        <div class="relative w-full lg:w-1/2 shrink-0 lg:sticky lg:top-0 lg:h-screen px-5 pt-3 pb-4 lg:p-14 flex flex-col justify-between gap-3 lg:gap-6">
-
-            <!-- Sombreado degradado -->
-            <div class="absolute inset-0 -z-10 bg-gradient-to-b lg:bg-gradient-to-r from-black/80 via-black/60 to-transparent lg:from-black/75 lg:via-black/55 lg:to-transparent pointer-events-none"></div>
-
-            <!-- LOGO -->
-            <div class="flex items-center gap-2.5 lg:gap-3">
-                <div class="w-9 h-9 lg:w-12 lg:h-12 rounded-xl lg:rounded-2xl bg-brand-red overflow-hidden flex items-center justify-center shadow-lg shadow-brand-red/40">
-                    <img src="{% get_media_prefix %}logo.png" alt="Logo" class="w-full h-full object-cover">
-                </div>
-                <span class="text-xl lg:text-3xl font-extrabold text-white tracking-tight [text-shadow:0_2px_12px_rgba(0,0,0,0.85)]">MiTienda<span class="text-brand-red">.</span></span>
-            </div>
-
-            <!-- TEXTO DE BIENVENIDA (ordenado en bloques) -->
-            <div class="lg:max-w-lg">
-                <span class="inline-flex items-center gap-2 px-3 py-1 lg:px-3.5 lg:py-1.5 rounded-full bg-black/60 border border-white/20 text-[11px] lg:text-sm font-extrabold text-red-400 uppercase tracking-widest mb-3 lg:mb-4 backdrop-blur-md">
-                    <span class="w-2 h-2 lg:w-2.5 lg:h-2.5 rounded-full bg-brand-red animate-pulse"></span>
-                    Únete Hoy
-                </span>
-
-                <h2 class="text-[2rem] sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.1] lg:leading-tight mb-3 lg:mb-5 tracking-tight [text-shadow:0_3px_16px_rgba(0,0,0,0.9)]">
-                    Descubre todo<br class="lg:hidden">
-                    lo que tenemos<br class="lg:hidden">
-                    para&nbsp;<span class="text-brand-red whitespace-nowrap">ti</span>
-                </h2>
-
-                <p class="text-[15px] sm:text-lg font-semibold text-slate-100 leading-snug lg:leading-relaxed max-w-[19rem] sm:max-w-md mb-0 lg:mb-8 [text-shadow:0_2px_10px_rgba(0,0,0,0.9)]">
-                    Crea tu cuenta en segundos para acceder a funciones exclusivas y ver los productos de la tienda.
-                </p>
-
-                <a href="{% url 'informacion_tienda' %}" class="hidden lg:inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/30 text-sm font-extrabold text-white shadow-md transition-all">
-                    <i class="fa-solid fa-arrow-left text-xs"></i>
-                    Volver a la tienda
-                </a>
-            </div>
-
-            <div class="hidden lg:block text-sm font-bold text-slate-100 [text-shadow:0_2px_8px_rgba(0,0,0,0.9)]">
-                &copy; {% now "Y" %} MiTienda Inc.
-            </div>
-        </div>
-
-        <!-- COLUMNA DERECHA: FORMULARIO -->
-        <div class="w-full lg:w-1/2 flex-1 min-h-0 px-3 py-1 lg:px-12 lg:py-8 flex items-center justify-center">
-            
-            <div class="w-full max-w-xl max-h-full overflow-y-auto p-4 lg:p-8 rounded-2xl lg:rounded-3xl bg-white/95 dark:bg-brand-darkcard/95 backdrop-blur-xl border border-slate-200 dark:border-slate-800 shadow-2xl space-y-3 lg:space-y-5 transition-colors duration-500">
-                
-                <!-- ENCABEZADO -->
-                <div>
-                    <h1 class="text-xl lg:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-tight transition-colors duration-300">
-                        Crear una <span class="text-brand-red">cuenta</span>
-                    </h1>
-                    <p class="hidden lg:block text-base font-semibold text-slate-600 dark:text-slate-300 mt-2 transition-colors duration-300">
-                        Ingresa tus datos a continuación para registrarte
-                    </p>
-                </div>
-
-                {% if errors %}
-                <div class="p-3 lg:p-4 rounded-xl lg:rounded-2xl bg-red-500/10 border border-brand-red/40 text-red-700 dark:text-red-300 text-xs lg:text-sm flex items-start gap-2.5">
-                    <i class="fa-solid fa-circle-exclamation text-brand-red dark:text-red-400 text-sm lg:text-base mt-0.5"></i>
-                    <div>
-                        <p class="font-extrabold mb-1">Corrige los siguientes errores:</p>
-                        <ul class="list-disc list-inside space-y-0.5 lg:space-y-1 text-red-800 dark:text-red-200 font-medium">
-                            {% for error in errors %}
-                                <li>{{ error }}</li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                </div>
-                {% endif %}
-
-                <form method="POST" action="{% url 'registro' %}" class="space-y-2.5 lg:space-y-5">
-                    {% csrf_token %}
-
-                    <!-- FILA: NOMBRE Y APELLIDO -->
-                    <div class="grid grid-cols-2 gap-2.5 lg:gap-4">
-                        <div>
-                            <label for="first_name" class="block text-[10px] lg:text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1 lg:mb-2 pl-1">
-                                Nombre
-                            </label>
-                            <div class="relative flex items-center">
-                                <input
-                                    type="text"
-                                    id="first_name"
-                                    name="first_name"
-                                    value="{{ datos.first_name|default:'' }}"
-                                    placeholder="Juan"
-                                    autocomplete="given-name"
-                                    required
-                                    class="w-full h-10 lg:h-12 px-3 lg:px-4 lg:pr-11 rounded-xl lg:rounded-2xl bg-white dark:bg-brand-darknav border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm lg:text-base font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/20 shadow-sm transition-colors duration-300"
-                                >
-                                <i class="hidden lg:block fa-solid fa-id-card absolute right-4 text-slate-400 dark:text-slate-500 text-sm pointer-events-none"></i>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="last_name" class="block text-[10px] lg:text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1 lg:mb-2 pl-1">
-                                Apellido
-                            </label>
-                            <div class="relative flex items-center">
-                                <input
-                                    type="text"
-                                    id="last_name"
-                                    name="last_name"
-                                    value="{{ datos.last_name|default:'' }}"
-                                    placeholder="Pérez"
-                                    autocomplete="family-name"
-                                    required
-                                    class="w-full h-10 lg:h-12 px-3 lg:px-4 lg:pr-11 rounded-xl lg:rounded-2xl bg-white dark:bg-brand-darknav border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm lg:text-base font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/20 shadow-sm transition-colors duration-300"
-                                >
-                                <i class="hidden lg:block fa-solid fa-id-card absolute right-4 text-slate-400 dark:text-slate-500 text-sm pointer-events-none"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- FILA: DOCUMENTO Y TELÉFONO -->
-                    <div class="grid grid-cols-2 gap-2.5 lg:gap-4">
-                        <div>
-                            <label for="document" class="block text-[10px] lg:text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1 lg:mb-2 pl-1">
-                                Documento
-                            </label>
-                            <div class="relative flex items-center">
-                                <input
-                                    type="text"
-                                    id="document"
-                                    name="document"
-                                    value="{{ datos.document|default:'' }}"
-                                    placeholder="Nº documento"
-                                    autocomplete="off"
-                                    required
-                                    class="w-full h-10 lg:h-12 px-3 lg:px-4 lg:pr-11 rounded-xl lg:rounded-2xl bg-white dark:bg-brand-darknav border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm lg:text-base font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/20 shadow-sm transition-colors duration-300"
-                                >
-                                <i class="hidden lg:block fa-solid fa-id-card absolute right-4 text-slate-400 dark:text-slate-500 text-sm pointer-events-none"></i>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="phone" class="block text-[10px] lg:text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1 lg:mb-2 pl-1">
-                                Teléfono
-                            </label>
-                            <div class="relative flex items-center">
-                                <input
-                                    type="tel"
-                                    id="phone"
-                                    name="phone"
-                                    value="{{ datos.phone|default:'' }}"
-                                    placeholder="3001234567"
-                                    autocomplete="tel"
-                                    required
-                                    class="w-full h-10 lg:h-12 px-3 lg:px-4 lg:pr-11 rounded-xl lg:rounded-2xl bg-white dark:bg-brand-darknav border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm lg:text-base font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/20 shadow-sm transition-colors duration-300"
-                                >
-                                <i class="hidden lg:block fa-solid fa-phone absolute right-4 text-slate-400 dark:text-slate-500 text-sm pointer-events-none"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- FILA: FECHA DE NACIMIENTO Y USUARIO -->
-                    <div class="grid grid-cols-2 gap-2.5 lg:gap-4">
-                        <div>
-                            <label for="fecha_nacimiento" class="block text-[10px] lg:text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1 lg:mb-2 pl-1">
-                                Nacimiento
-                            </label>
-                            <div class="relative flex items-center">
-                                <input
-                                    type="date"
-                                    id="fecha_nacimiento"
-                                    name="fecha_nacimiento"
-                                    value="{{ datos.fecha_nacimiento|default:'' }}"
-                                    autocomplete="bday"
-                                    class="w-full h-10 lg:h-12 px-2 lg:px-4 rounded-xl lg:rounded-2xl bg-white dark:bg-brand-darknav border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-xs lg:text-base font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/20 shadow-sm transition-colors duration-300"
-                                >
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="username" class="block text-[10px] lg:text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1 lg:mb-2 pl-1">
-                                Usuario
-                            </label>
-                            <div class="relative flex items-center">
-                                <input
-                                    type="text"
-                                    id="username"
-                                    name="username"
-                                    value="{{ datos.username|default:'' }}"
-                                    placeholder="juanperez"
-                                    autocomplete="username"
-                                    required
-                                    class="w-full h-10 lg:h-12 px-3 lg:px-4 lg:pr-11 rounded-xl lg:rounded-2xl bg-white dark:bg-brand-darknav border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm lg:text-base font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/20 shadow-sm transition-colors duration-300"
-                                >
-                                <i class="hidden lg:block fa-solid fa-user absolute right-4 text-slate-400 dark:text-slate-500 text-sm pointer-events-none"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- CORREO ELECTRÓNICO -->
-                    <div>
-                        <label for="email" class="block text-[10px] lg:text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1 lg:mb-2 pl-1">
-                            Correo electrónico
-                        </label>
-                        <div class="relative flex items-center">
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                value="{{ datos.email|default:'' }}"
-                                placeholder="correo@ejemplo.com"
-                                autocomplete="email"
-                                required
-                                class="w-full h-10 lg:h-12 px-3 lg:px-4 lg:pr-11 rounded-xl lg:rounded-2xl bg-white dark:bg-brand-darknav border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm lg:text-base font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/20 shadow-sm transition-colors duration-300"
-                            >
-                            <i class="hidden lg:block fa-solid fa-envelope absolute right-4 text-slate-400 dark:text-slate-500 text-sm pointer-events-none"></i>
-                        </div>
-                    </div>
-
-                    <!-- CONTRASEÑA Y CONFIRMACIÓN -->
-                    <div class="grid grid-cols-2 gap-2.5 lg:gap-4">
-                        <div>
-                            <label for="password1" class="block text-[10px] lg:text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1 lg:mb-2 pl-1">
-                                Contraseña
-                            </label>
-                            <div class="relative flex items-center">
-                                <input
-                                    type="password"
-                                    id="password1"
-                                    name="password1"
-                                    placeholder="••••••••"
-                                    autocomplete="new-password"
-                                    required
-                                    class="w-full h-10 lg:h-12 px-3 lg:px-4 lg:pr-11 rounded-xl lg:rounded-2xl bg-white dark:bg-brand-darknav border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm lg:text-base font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/20 shadow-sm transition-colors duration-300"
-                                >
-                                <i class="hidden lg:block fa-solid fa-lock absolute right-4 text-slate-400 dark:text-slate-500 text-sm pointer-events-none"></i>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="password2" class="block text-[10px] lg:text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1 lg:mb-2 pl-1">
-                                Confirmar
-                            </label>
-                            <div class="relative flex items-center">
-                                <input
-                                    type="password"
-                                    id="password2"
-                                    name="password2"
-                                    placeholder="••••••••"
-                                    autocomplete="new-password"
-                                    required
-                                    class="w-full h-10 lg:h-12 px-3 lg:px-4 lg:pr-11 rounded-xl lg:rounded-2xl bg-white dark:bg-brand-darknav border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm lg:text-base font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/20 shadow-sm transition-colors duration-300"
-                                >
-                                <i class="hidden lg:block fa-solid fa-shield-halved absolute right-4 text-slate-400 dark:text-slate-500 text-sm pointer-events-none"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ENLACE Y BOTÓN PRINCIPAL -->
-                    <div class="pt-1 lg:pt-2 space-y-2.5 lg:space-y-4">
-                        <button
-                            type="submit"
-                            class="w-full py-3 lg:py-3.5 bg-brand-red hover:bg-brand-hoverred text-white font-extrabold text-sm lg:text-base uppercase tracking-wider rounded-xl lg:rounded-2xl shadow-lg shadow-brand-red/30 active:scale-[0.99] flex items-center justify-center gap-2.5 transition-all cursor-pointer"
-                        >
-                            <span>Crear Cuenta</span>
-                            <i class="fa-solid fa-arrow-right text-sm"></i>
-                        </button>
-
-                        <div class="text-center">
-                            <span class="text-xs lg:text-sm font-semibold text-slate-600 dark:text-slate-300">¿Ya tienes cuenta?</span>
-                            <a href="{% url 'login' %}" class="text-xs lg:text-sm font-black text-brand-red dark:text-red-400 hover:underline ml-1">
-                                Iniciar Sesión
-                            </a>
-                        </div>
-                    </div>
-
-                </form>
-
-            </div>
-        </div>
-
-        <!-- PIE SOLO MÓVIL: Volver a la tienda + copyright -->
-        <div class="lg:hidden shrink-0 flex items-center justify-between gap-3 px-4 py-2.5">
-            <a href="{% url 'informacion_tienda' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/50 backdrop-blur-md border border-white/30 text-xs font-extrabold text-white shadow-md">
-                <i class="fa-solid fa-arrow-left text-[10px]"></i>
+<body>
+    <div class="marco">
+        <section class="vitrina" aria-label="Tienda Nueva">
+            <a class="volver" href="{% url 'informacion_tienda' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
                 Volver a la tienda
             </a>
-            <span class="text-[11px] font-bold text-slate-100 [text-shadow:0_2px_8px_rgba(0,0,0,0.9)]">
-                &copy; {% now "Y" %} MiTienda Inc.
-            </span>
-        </div>
+            <button type="button" class="tema" id="tema" aria-label="Cambiar entre modo claro y oscuro">
+        <svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>
+        <svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+            <div class="marca">
+                <img src="{% static 'img/logo.png' %}" alt="">
+                <div><b>Tienda Nueva</b><small>Tu tienda de confianza</small></div>
+            </div>
+            <p class="vitrina__txt"><strong>Únete al equipo</strong>Crea tu cuenta en un minuto. Después el administrador te pone en tu grupo.</p>
+            <p class="vitrina__pie">&copy; {% now "Y" %} Tienda Nueva<span class="fiado">Hoy no se fía, mañana sí</span></p>
+        </section>
 
+        <main class="mostrador">
+            <div class="tarjeta tarjeta--ancha">
+                <div class="toldo-sombra" aria-hidden="true"><div class="toldo"></div></div>
+                <div class="tarjeta__in">
+                    <p class="eti">Crear cuenta</p>
+                    <h1>Únete a la tienda</h1>
+                    <p class="intro">Llena tus datos. Los que tienen * son obligatorios.</p>
+
+                    {% if errors %}<ul class="avisos" role="alert">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+                    <form method="POST" action="{% url 'registro' %}" id="formRegistro">
+                        {% csrf_token %}
+                        <div class="etapa" data-etapa="1">
+                        <p class="paso"><b>1</b>Quién eres</p>
+                        <div class="rejilla">
+                            <div class="campo">
+                                <label for="first_name">Nombre</label>
+                                <div class="caja">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
+                                    <input type="text" id="first_name" name="first_name" placeholder="Juan" value="{{ datos.first_name|default:'' }}" autocomplete="given-name">
+                                </div>
+                            </div>
+                            <div class="campo">
+                                <label for="last_name">Apellido</label>
+                                <div class="caja">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
+                                    <input type="text" id="last_name" name="last_name" placeholder="Pérez" value="{{ datos.last_name|default:'' }}" autocomplete="family-name">
+                                </div>
+                            </div>
+                            <div class="campo">
+                                <label for="document">Documento</label>
+                                <div class="caja">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="12" r="2.2"/><path d="M14 10h4M14 14h3"/></svg>
+                                    <input type="text" id="document" name="document" placeholder="N.º de documento" value="{{ datos.document|default:'' }}" inputmode="numeric">
+                                </div>
+                            </div>
+                            <div class="campo c3">
+                                <label for="phone">Teléfono</label>
+                                <div class="caja">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+                                    <input type="tel" id="phone" name="phone" placeholder="300 123 4567" value="{{ datos.phone|default:'' }}" autocomplete="tel">
+                                </div>
+                            </div>
+                            <div class="campo c3 ancho">
+                                <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                                <div class="caja">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                                    <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" placeholder="" value="{{ datos.fecha_nacimiento|default:'' }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        </div>
+                        <div class="etapa" data-etapa="2">
+                        <p class="paso"><b>2</b>Tu cuenta</p>
+                        <div class="rejilla">
+                            <div class="campo">
+                                <label for="username">Usuario *</label>
+                                <div class="caja">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 005 0V12a9 9 0 10-3.5 7.1"/></svg>
+                                    <input type="text" id="username" name="username" placeholder="juanperez" value="{{ datos.username|default:'' }}" autocomplete="username" required>
+                                </div>
+                            </div>
+                            <div class="campo c4">
+                                <label for="email">Correo electrónico *</label>
+                                <div class="caja">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
+                                    <input type="email" id="email" name="email" placeholder="correo@ejemplo.com" value="{{ datos.email|default:'' }}" autocomplete="email" required>
+                                </div>
+                            </div>
+                            <div class="campo c3">
+                                <label for="password1">Contraseña *</label>
+                                <div class="caja">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+                                    <input type="password" id="password1" name="password1" placeholder="Mínimo 8 caracteres" autocomplete="new-password" required>
+                                </div>
+                                <div class="fuerza" id="fuerza" data-n="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                                <p class="ayuda" id="ayudaClave"></p>
+                            </div>
+                            <div class="campo c3">
+                                <label for="password2">Repite la contraseña *</label>
+                                <div class="caja">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+                                    <input type="password" id="password2" name="password2" placeholder="Otra vez" autocomplete="new-password" required>
+                                </div>
+                                <p class="ayuda" id="ayudaIgual"></p>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="etapa-nav">
+                            <button type="button" class="etapa-nav__sig">Siguiente <i aria-hidden="true">→</i></button>
+                            <p class="etapa-nav__pie"><span class="etapa-nav__n">Paso 1 de 2</span> · <a class="etapa-nav__ya" href="{% url 'login' %}">Ya tengo cuenta</a></p>
+                        </div>
+                        <div class="acciones">
+                            <button type="button" class="etapa-atras">← Atrás</button>
+                            <button type="submit" class="entrar">
+                                Crear mi cuenta
+                                <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                            </button>
+                            <div class="nuevo">
+                                <p>¿Ya tienes cuenta?</p>
+                                <a href="{% url 'login' %}">Iniciar sesión</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <p class="pie">&copy; {% now "Y" %} Tienda Nueva<span class="fiado">Hoy no se fía, mañana sí</span></p>
+            </div>
+        </main>
     </div>
 
-    <!-- SCRIPT MODO OSCURO / CLARO -->
     <script>
-        function updateThemeUI() {
-            const isDark = document.documentElement.classList.contains('dark');
-            const icon = document.getElementById('themeIcon');
-            const text = document.getElementById('themeText');
-
-            if (isDark) {
-                icon.className = 'fa-solid fa-sun text-yellow-400';
-                text.textContent = 'Modo Claro';
-            } else {
-                icon.className = 'fa-solid fa-moon text-brand-red';
-                text.textContent = 'Modo Oscuro';
+        document.getElementById('tema').addEventListener('click', function () {
+            var oscuro = !document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', oscuro);
+            document.documentElement.classList.toggle('light', !oscuro);
+            try { localStorage.setItem('theme', oscuro ? 'dark' : 'light'); } catch (e) {}
+        });
+        (function () {
+            var c1 = document.getElementById('password1'), c2 = document.getElementById('password2');
+            var barra = document.getElementById('fuerza'), a1 = document.getElementById('ayudaClave'), a2 = document.getElementById('ayudaIgual');
+            var textos = ['', 'Muy débil', 'Puede mejorar', 'Buena', '¡Muy segura!'];
+            function revisar() {
+                var v = c1.value, n = 0;
+                if (v.length >= 8) n++;
+                if (/[A-Z]/.test(v) && /[a-z]/.test(v)) n++;
+                if (/\d/.test(v)) n++;
+                if (/[^A-Za-z0-9]/.test(v) || v.length >= 12) n++;
+                if (!v) n = 0;
+                barra.setAttribute('data-n', n);
+                a1.textContent = v ? textos[n] : '';
+                if (!c2.value) { a2.textContent = ''; a2.className = 'ayuda'; return; }
+                var igual = c1.value === c2.value;
+                a2.textContent = igual ? 'Las contraseñas coinciden' : 'Todavía no coinciden';
+                a2.className = 'ayuda ' + (igual ? 'ok' : 'mal');
             }
-        }
-
-        function toggleTheme() {
-            const html = document.documentElement;
-            if (html.classList.contains('dark')) {
-                html.classList.remove('dark');
-                html.classList.add('light');
-                localStorage.setItem('theme', 'light');
-            } else {
-                html.classList.remove('light');
-                html.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
+            c1.addEventListener('input', revisar); c2.addEventListener('input', revisar);
+        })();
+        (function () {
+            var form = document.getElementById('formRegistro'), tarjeta = form && form.closest('.tarjeta__in');
+            if (!form) return;
+            var etapas = form.querySelectorAll('.etapa'), n = form.querySelector('.etapa-nav__n');
+            form.classList.add('js-etapas');
+            function ir(k) {
+                etapas.forEach(function (e, j) { e.classList.toggle('activa', j === k); });
+                form.classList.toggle('en-2', k === 1);
+                n.textContent = 'Paso ' + (k + 1) + ' de 2';
             }
-            updateThemeUI();
-        }
-
-        document.addEventListener('DOMContentLoaded', updateThemeUI);
+            // si el servidor devolvió errores, casi siempre son de la cuenta (paso 2)
+            ir(document.querySelector('.avisos') ? 1 : 0);
+            form.querySelector('.etapa-nav__sig').addEventListener('click', function () {
+                var campos = etapas[0].querySelectorAll('input');
+                for (var j = 0; j < campos.length; j++) { if (!campos[j].checkValidity()) { campos[j].reportValidity(); return; } }
+                ir(1);
+            });
+            form.querySelector('.etapa-atras').addEventListener('click', function () { ir(0); });
+            form.addEventListener('invalid', function (e) { var et = e.target.closest('.etapa'); if (et && !et.classList.contains('activa')) ir(et === etapas[0] ? 0 : 1); }, true);
+        })();
     </script>
-
 </body>
 </html>
