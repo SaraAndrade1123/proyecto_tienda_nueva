@@ -1,0 +1,179 @@
+{% extends 'layouts/base.html' %}
+{% load static pesos fotos colores %}
+{% block title %}Stock por revisar - Tienda Nueva{% endblock %}
+{% block content %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+    /* Stock por revisar: solo los productos agotados o con pocas unidades */
+    .sk {
+        --page: #f4f4f5; --board: #fbf6f5; --card: #ffffff; --ink: #1c1917; --muted: #6b645e; --line: #ece4e1; --red: #b91c1c; --soft: #fdeceb;
+        font-family: "Archivo", Verdana, Tahoma, sans-serif; color: var(--ink); background: var(--page);
+    }
+    .dark .sk { --page: #0f0f0f; --board: #151515; --card: #1d1c1b; --ink: #f5f5f4; --muted: #a8a29e; --line: #2e2b29; --red: #ef4444; --soft: #2b1816; }
+    .sk * { box-sizing: border-box; }
+    .sk button, .sk input { font: inherit; color: inherit; }
+    .sk a:focus-visible, .sk button:focus-visible, .sk input:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+    /* Banner con la foto de la tienda, igual que en el catálogo */
+    .sk-hero { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: #b91c1c; padding: 2.25rem 1.25rem 4.75rem; }
+    .sk-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+        background: radial-gradient(circle 2.25rem at 84% 35%, rgba(254, 205, 205, .17) calc(100% - 1px), transparent 100%), radial-gradient(circle 8rem at 96% -3%, rgba(254, 205, 205, .1) calc(100% - 1px), transparent 100%), radial-gradient(circle 9rem at -8% 66%, rgba(127, 29, 29, .55) calc(100% - 1px), transparent 100%); }
+    .sk-hero__foto { position: absolute; left: 0; right: 0; bottom: 0; height: 8.5rem; pointer-events: none;
+        background: linear-gradient(0deg, rgba(127, 29, 29, .12), rgba(185, 28, 28, .45)), url("{% static 'img/tienda.jpg' %}") 50% 40% / cover no-repeat;
+        -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 100%); mask-image: linear-gradient(to top, #000 30%, transparent 100%); }
+    .sk-hero__in { position: relative; z-index: 2; max-width: 64rem; margin: 0 auto; display: flex; align-items: flex-start; gap: .85rem; }
+    .sk-volver { flex: none; margin-top: .15rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; color: #fff; text-decoration: none;
+        background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+    .sk-hero__in > div { min-width: 0; }
+    .sk-eti { margin: 0 0 .2rem; font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+    .sk-hero h1 { margin: 0; font-size: clamp(2.5rem, 1.1rem + 4.2vw, 4rem); font-weight: 800; font-stretch: 110%; line-height: .92; letter-spacing: -.035em; }
+    .sk-sub { margin: .9rem 0 0; max-width: 34rem; font-size: 1.125rem; line-height: 1.45; }
+    @media (min-width: 900px) {
+        .sk-hero { padding: 2.75rem 2.5rem 4.25rem; }
+        .sk-hero__in { min-height: 11.5rem; align-items: center; }
+        .sk-volver { align-self: flex-start; margin-top: 1.6rem; }
+        .sk-hero__foto { left: auto; top: 0; height: auto; width: min(62%, 64rem);
+            background: linear-gradient(90deg, rgba(185, 28, 28, .6) 0%, rgba(127, 29, 29, .22) 55%, rgba(127, 29, 29, .08) 100%), url("{% static 'img/tienda.jpg' %}") 50% 22% / cover no-repeat;
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .5) 30%, #000 65%); mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .5) 30%, #000 65%); }
+    }
+
+    .sk-wrap { position: relative; max-width: 64rem; margin: -2rem auto 0; padding: 0 .75rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+    @media (min-width: 640px) { .sk-wrap { padding: 0 1.5rem 1.5rem; } }
+
+    /* Cifras (son también los filtros) */
+    .sk-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+    .sk-cifra { min-width: 0; padding: .8rem 1rem; color: var(--ink); text-decoration: none; background: var(--card); border-radius: 1.1rem; box-shadow: 0 0 0 1px var(--line); transition: box-shadow .15s; }
+    .sk-cifra:hover { box-shadow: 0 0 0 2px #d6ccc8; }
+    .sk-cifra[aria-current="true"] { box-shadow: 0 0 0 2px var(--red); }
+    .sk-cifra small { display: block; font-size: .72rem; font-weight: 700; color: var(--muted); }
+    .sk-cifra b { font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .sk-cifra--cero b { color: #b91c1c; }
+    .sk-cifra--pocos b { color: #b45309; }
+    .dark .sk-cifra--cero b { color: #f87171; }
+    .dark .sk-cifra--pocos b { color: #fbbf24; }
+
+    .sk-msg { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .7rem 1rem; border-radius: 1rem; font-size: .9rem; font-weight: 600; background: #dcfce7; color: #14532d; }
+    .sk-msg.is-error { background: var(--soft); color: var(--red); }
+    .dark .sk-msg { background: #12301d; color: #bbf7d0; }
+
+    /* Buscar */
+    .sk-buscar { display: flex; align-items: center; gap: .3rem; padding: .3rem; background: var(--card); border-radius: 999px; box-shadow: 0 0 0 2px var(--line); }
+    .sk-buscar:focus-within { box-shadow: 0 0 0 2px var(--red); }
+    .sk-lupa { flex: none; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; color: var(--red); background: var(--soft); }
+    .sk-buscar input { flex: 1; min-width: 0; height: 2.3rem; border: 0; background: none; outline: 0; font-size: 1rem; }
+    .sk-buscar input::placeholder { color: var(--muted); }
+    .sk-buscar button { flex: none; height: 2.3rem; padding: 0 1rem; border: 0; border-radius: 999px; background: #b91c1c; color: #fff !important; font-weight: 800; cursor: pointer; }
+
+    /* Lista */
+    .sk-panel { display: flex; flex-direction: column; gap: .6rem; padding: .9rem; background: var(--board); border-radius: 1.3rem; }
+    .sk-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; padding: 0 .2rem; }
+    .sk-cab h2 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+    .sk-cab p { margin: 0; font-size: .82rem; color: var(--muted); }
+    .sk-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: .6rem; margin: 0; padding: 0; list-style: none; }
+    .sk-item { --h: 0; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7rem; padding: .75rem; background: var(--card); border-radius: 1.1rem; box-shadow: 0 0 0 1px var(--line); }
+    .sk-item.es-cero { box-shadow: 0 0 0 2px #fca5a5; }
+    .dark .sk-item.es-cero { box-shadow: 0 0 0 2px #7f1d1d; }
+    .sk-foto { width: 3.6rem; height: 3.6rem; border-radius: .9rem; overflow: hidden; display: grid; place-items: center;
+        background: hsl(var(--h) 70% 93%); color: hsl(var(--h) 55% 35%); font-weight: 800; font-size: 1.3rem; }
+    .dark .sk-foto { background: hsl(var(--h) 30% 18%); color: hsl(var(--h) 70% 78%); }
+    .sk-foto img { width: 100%; height: 100%; object-fit: cover; }
+    .sk-info { min-width: 0; display: grid; gap: .15rem; align-content: start; }
+    .sk-nombre { font-size: .98rem; font-weight: 800; line-height: 1.25; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+    .sk-nombre:hover { color: var(--red); }
+    .sk-meta { font-size: .78rem; color: var(--muted); }
+    .sk-quedan { justify-self: start; margin-top: .2rem; padding: .15rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 800; background: #fef3c7; color: #92400e; }
+    .es-cero .sk-quedan { background: #fee2e2; color: #991b1b; }
+    .dark .sk-quedan { background: #3f3a17; color: #fde68a; }
+    .dark .es-cero .sk-quedan { background: #3b1414; color: #fca5a5; }
+    .sk-reponer { grid-column: 1 / -1; display: flex; gap: .4rem; margin: 0; padding-top: .6rem; border-top: 1px dashed var(--line); }
+    .sk-reponer label { flex: 1; min-width: 0; display: flex; align-items: center; gap: .4rem; padding: 0 .3rem 0 .75rem; border-radius: 999px; background: var(--page); box-shadow: inset 0 0 0 2px var(--line); font-size: .8rem; font-weight: 700; color: var(--muted); }
+    .sk-reponer label:focus-within { box-shadow: inset 0 0 0 2px var(--red); }
+    .sk-reponer input { width: 100%; min-width: 0; height: 2.3rem; border: 0; background: none; outline: 0; font-size: 1rem; font-weight: 800; color: var(--ink); }
+    .sk .sk-reponer input:focus-visible { outline: none; }
+    .sk-reponer button { flex: none; height: 2.3rem; padding: 0 .9rem; border: 0; border-radius: 999px; background: #b91c1c; color: #fff !important; font-size: .82rem; font-weight: 800; cursor: pointer; }
+    .sk-reponer button:hover { background: #7f1d1d; }
+    .sk-vacio { padding: 2.5rem 1rem; text-align: center; background: var(--card); border-radius: 1.1rem; box-shadow: 0 0 0 1px var(--line); color: var(--muted); }
+    .sk-vacio i { display: block; font-size: 2rem; margin-bottom: .6rem; color: #16a34a; }
+    .sk-vacio b { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: .2rem; }
+
+    @media (max-width: 640px) {
+        .sk-hero { padding: 1.5rem 1.1rem 4.25rem; }
+        .sk-volver { width: 2.1rem; height: 2.1rem; }
+        .sk-hero h1 { font-size: 2.3rem; }
+        .sk-sub { margin-top: .5rem; font-size: 1rem; }
+        .sk-cifra { padding: .55rem .6rem; }
+        .sk-cifra small { font-size: .66rem; }
+        .sk-cifra b { font-size: 1.05rem; }
+    }
+</style>
+
+<div class="sk">
+    <header class="sk-hero">
+        <div class="sk-hero__foto" aria-hidden="true"></div>
+        <div class="sk-hero__in">
+            <a class="sk-volver" href="{% url 'ver_notificaciones' %}" aria-label="Volver a las notificaciones"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+            <div>
+                <p class="sk-eti">Notificaciones · stock</p>
+                <h1>Stock por revisar</h1>
+                <p class="sk-sub">Solo los productos agotados o con {{ pocas_unidades }} unidades o menos. Cuando llegue el pedido, súmalo aquí mismo.</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="sk-wrap">
+        <nav class="sk-cifras" aria-label="Filtrar">
+            <a class="sk-cifra" href="?{% if busqueda %}q={{ busqueda|urlencode }}{% endif %}"{% if not estado %} aria-current="true"{% endif %}><small>Por revisar</small><b>{{ conteo.todos }}</b></a>
+            <a class="sk-cifra sk-cifra--cero" href="?estado=agotados{% if busqueda %}&amp;q={{ busqueda|urlencode }}{% endif %}"{% if estado == 'agotados' %} aria-current="true"{% endif %}><small>Agotados</small><b>{{ conteo.agotados }}</b></a>
+            <a class="sk-cifra sk-cifra--pocos" href="?estado=pocos{% if busqueda %}&amp;q={{ busqueda|urlencode }}{% endif %}"{% if estado == 'pocos' %} aria-current="true"{% endif %}><small>Pocas unidades</small><b>{{ conteo.pocos }}</b></a>
+        </nav>
+
+        {% for m in messages %}
+            <p class="sk-msg{% if m.tags == 'error' %} is-error{% endif %}" role="status"><i class="fa-solid {% if m.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}" aria-hidden="true"></i>{{ m }}</p>
+        {% endfor %}
+
+        <form class="sk-buscar" method="get" role="search">
+            <span class="sk-lupa" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <label class="sr-only" for="sk-q">Buscar un producto</label>
+            <input type="search" id="sk-q" name="q" value="{{ busqueda }}" placeholder="Buscar un producto o una categoría…" autocomplete="off">
+            {% if estado %}<input type="hidden" name="estado" value="{{ estado }}">{% endif %}
+            <button type="submit">Buscar</button>
+        </form>
+
+        <section class="sk-panel" aria-labelledby="sk-t">
+            <div class="sk-cab">
+                <h2 id="sk-t">{% if estado == 'agotados' %}Agotados{% elif estado == 'pocos' %}Con pocas unidades{% else %}Productos{% endif %}</h2>
+                <p>Primero los que están en 0</p>
+            </div>
+
+            {% if productos %}
+                <ul class="sk-lista">
+                    {% for p in productos %}
+                        <li class="sk-item{% if p.existencias <= 0 %} es-cero{% endif %}" style="--h: {{ p.categoria_id|tono }}">
+                            <span class="sk-foto" aria-hidden="true">{% if p.imagen %}<img src="{{ p.imagen|foto:160 }}" alt="" loading="lazy">{% else %}{{ p.nombre|first|upper }}{% endif %}</span>
+                            <div class="sk-info">
+                                <a class="sk-nombre" href="{% url 'detalle_producto' p.id %}">{{ p.nombre }}</a>
+                                <span class="sk-meta">{{ p.categoria.nombre|default:"Sin categoría" }} · ${{ p.precio_unitario|pesos }}</span>
+                                <span class="sk-quedan">{% if p.existencias <= 0 %}Agotado{% else %}Quedan {{ p.existencias }}{% endif %}</span>
+                            </div>
+                            <form class="sk-reponer" method="post" action="{% url 'reponer_stock' p.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <label for="rep-{{ p.id }}">Llegaron <input type="number" id="rep-{{ p.id }}" name="cantidad" min="1" max="10000" inputmode="numeric" placeholder="0" required></label>
+                                <button type="submit"><i class="fa-solid fa-plus" aria-hidden="true"></i> Sumar</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="sk-vacio">
+                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <b>{% if busqueda %}No hay productos con «{{ busqueda }}» por revisar{% else %}Todo el stock está bien{% endif %}</b>
+                    {% if busqueda %}Prueba con otra palabra.{% else %}Ningún producto está agotado ni con pocas unidades.{% endif %}
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

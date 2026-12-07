@@ -310,6 +310,27 @@
         #form-cierre .cj-plata { min-height: 3.2rem; }
         #form-cierre .cj-plata input { height: 3rem; font-size: 1.6rem; }
     }
+
+    /* Dos cajas: subtítulos de cada cuenta y los dos campos lado a lado */
+    .cj-subcaja { margin: .5rem 0 .15rem; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .cj-subcaja:first-of-type { margin-top: 0; }
+    .cj-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; }
+    .cj-dos .cj-campo { min-width: 0; }
+    #form-cierre .cj-dos .cj-plata input { font-size: 1.45rem; }
+    /* Confirmar: el aviso arriba y los botones abajo, a todo lo ancho (así no se aprietan) */
+    .cj-arriba .cj-cerrar__pie { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+    .cj-arriba .cj-ojo { font-size: .875rem; }
+    .cj-arriba .cj-botones { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; }
+    .cj-arriba .cj-botones form:first-child { order: 2; }
+    .cj-arriba .cj-botones .cj-btn { width: 100%; padding: 0 1rem; white-space: normal; text-align: center; line-height: 1.15; }
+    @media (max-width: 479px) { .cj-arriba .cj-botones { grid-template-columns: minmax(0, 1fr); } .cj-arriba .cj-botones form:first-child { order: 0; } }
+    .cj-arriba .cj-conf__t { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); }
+    .cj-conf__cajas { display: grid; gap: .35rem; margin: .4rem 0 0; padding: 0; list-style: none; text-align: left; width: 100%; }
+    .cj-conf__cajas li { padding: .45rem .7rem; border-radius: .8rem; background: rgba(255, 255, 255, .55); font-size: .9rem; }
+    .dark .cj-conf__cajas li { background: rgba(0, 0, 0, .2); }
+    .cj-conf__cajas b { font-weight: 800; }
+    .cj-conf__cajas small { display: block; font-size: .78rem; opacity: .8; }
+    @media (max-width: 859px) { .cj-conf__cajas { grid-column: 1 / -1; } }
 </style>
 
 <div class="cj">
@@ -323,12 +344,12 @@
                     <div>
                     <p class="cj-eti">Cierre · {{ caja.fecha|date:"l j \d\e F" }}</p>
                     <h1>{% if paso == 'confirmar' %}Revisa antes de cerrar{% else %}Cerrar la caja{% endif %}</h1>
-                    <p class="cj-sub">Abierta por {{ caja.abierta_por_nombre|default:"—" }} a las {{ caja.abierta_en|time:"g:i a" }} con ${{ caja.base_inicial|pesos }}.</p>
+                    <p class="cj-sub">Abierta por {{ caja.abierta_por_nombre|default:"—" }} a las {{ caja.abierta_en|time:"g:i a" }}: ${{ caja.base_inicial|pesos }} en ventas y ${{ caja.base_pagos|pesos }} en pagos.</p>
                     </div>
                 </div>
                 <div class="cj-cifra">
-                    <span><span class="cj-cifra__t">Debería haber</span><br><span class="cj-cifra__n" id="hero-esperado">{% if paso == 'confirmar' %}{{ datos.esperado|plata }}{% else %}{{ r.esperado_ahora|plata }}{% endif %}</span></span>
-                    <span class="cj-cifra__v">{% if r.cobros_transferencia %}ya sin las transferencias{% else %}en efectivo{% endif %}</span>
+                    <span><span class="cj-cifra__t">Debería haber</span><br><span class="cj-cifra__n" id="hero-esperado">{{ r.esperado_total|plata }}</span></span>
+                    <span class="cj-cifra__v">ventas {{ r.esperado_ahora|plata }} · pagos {{ r.esperado_pagos|plata }}</span>
                 </div>
             </div>
         </div>
@@ -355,8 +376,11 @@
                         {% elif resultado == 'sobrante' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
                         {% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"></path></svg>{% endif %}
                     </span>
-                    <p class="cj-conf__t">{% if resultado == 'cuadra' %}Cuadra{% elif resultado == 'sobrante' %}Sobrante de ${{ datos.diferencia_abs|pesos }}{% else %}Faltante de ${{ datos.diferencia_abs|pesos }}{% endif %}</p>
-                    <p class="cj-conf__s">Debería haber {{ datos.esperado|plata }} · Contaste ${{ datos.contado|pesos }}</p>
+                    <p class="cj-conf__t">{% if resultado == 'cuadra' %}Las dos cuadran{% else %}Revisa las cajas{% endif %}</p>
+                    <ul class="cj-conf__cajas">
+                        <li class="is-{{ resultado_ventas }}"><b>Caja de ventas</b> {% if resultado_ventas == 'cuadra' %}cuadra{% elif resultado_ventas == 'sobrante' %}sobran ${{ datos.diferencia_abs|pesos }}{% else %}faltan ${{ datos.diferencia_abs|pesos }}{% endif %}<small>Debería haber {{ datos.esperado|plata }} · contaste ${{ datos.contado|pesos }}</small></li>
+                        <li class="is-{{ resultado_pagos }}"><b>Caja de pagos</b> {% if resultado_pagos == 'cuadra' %}cuadra{% elif resultado_pagos == 'sobrante' %}sobran ${{ datos.diferencia_pagos_abs|pesos }}{% else %}faltan ${{ datos.diferencia_pagos_abs|pesos }}{% endif %}<small>Debería haber {{ datos.esperado_pagos|plata }} · contaste ${{ datos.contado_pagos|pesos }}</small></li>
+                    </ul>
                 </div>
                 <article class="cj-card cj-cerrar">
                     <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>¿Cerramos?</h2>
@@ -377,8 +401,9 @@
                             <form method="post">
                                 {% csrf_token %}
                                 <input type="hidden" name="contado" value="{{ datos.contado|stringformat:'d' }}">
+                                <input type="hidden" name="contado_pagos" value="{{ datos.contado_pagos|stringformat:'d' }}">
                                 <textarea name="observacion" hidden>{{ datos.observacion }}</textarea>
-                                <input type="hidden" name="esperado_visto" value="{{ datos.esperado|stringformat:'d' }}">
+                                <input type="hidden" name="esperado_visto" value="{{ datos.esperado|stringformat:'d' }}|{{ datos.esperado_pagos|stringformat:'d' }}">
                                 <input type="hidden" name="confirmado" value="1">
                                 <button class="cj-btn cj-btn--grande" type="submit">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
@@ -388,6 +413,7 @@
                             <form method="post">
                                 {% csrf_token %}
                                 <input type="hidden" name="contado" value="{{ datos.contado|stringformat:'d' }}">
+                                <input type="hidden" name="contado_pagos" value="{{ datos.contado_pagos|stringformat:'d' }}">
                                 <textarea name="observacion" hidden>{{ datos.observacion }}</textarea>
                                 <input type="hidden" name="corregir" value="1">
                                 <button class="cj-btn cj-btn--linea cj-btn--grande" type="submit">Cambiar la observación</button>
@@ -400,16 +426,24 @@
                 <div class="cj-grid2 cj-par">
                     <article class="cj-card">
                         <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M8 6h8M8 10h8M8 14h2M14 14h2M8 18h2M14 18h2"></path></svg></span>La cuenta</h2>
+                        <p class="cj-subcaja">Caja de ventas</p>
                         <dl class="cj-cuenta">
                             <div><i></i><dt>Base al abrir</dt><dd>${{ r.base_inicial|pesos }}</dd></div>
                             <div><i>+</i><dt>Ventas del día<small>{{ r.ventas_cantidad }} venta{{ r.ventas_cantidad|pluralize }} · {{ r.ventas_unidades }} unidad{{ r.ventas_unidades|pluralize:"es" }}</small></dt><dd>${{ r.ventas_total|pesos }}</dd></div>
                             {% if datos.transferencias_total %}
                                 <div><i>−</i><dt>Entró por transferencia<small>cobros del carrito</small></dt><dd>${{ datos.transferencias_total|pesos }}</dd></div>
                             {% endif %}
-                            <div><i>−</i><dt>Pagos a proveedores<small>{{ r.pagos_proveedor_cantidad }} pago{{ r.pagos_proveedor_cantidad|pluralize }}</small></dt><dd>${{ r.pagos_proveedor_total|pesos }}</dd></div>
                             <div class="cj-total"><i>=</i><dt>Debería haber</dt><dd>{{ datos.esperado|plata }}</dd></div>
                             <div class="is-contado"><i></i><dt>Contaste</dt><dd>${{ datos.contado|pesos }}</dd></div>
-                            <div class="cj-dif cj-dif--{{ resultado }}"><i>{% if datos.diferencia > 0 %}+{% elif datos.diferencia < 0 %}−{% else %}={% endif %}</i><dt>Diferencia<small>{% if resultado == 'cuadra' %}Cuadra{% elif resultado == 'sobrante' %}Sobrante{% else %}Faltante{% endif %}</small></dt><dd>${{ datos.diferencia_abs|pesos }}</dd></div>
+                            <div class="cj-dif cj-dif--{{ resultado_ventas }}"><i>{% if datos.diferencia > 0 %}+{% elif datos.diferencia < 0 %}−{% else %}={% endif %}</i><dt>Diferencia<small>{% if resultado_ventas == 'cuadra' %}Cuadra{% elif resultado_ventas == 'sobrante' %}Sobrante{% else %}Faltante{% endif %}</small></dt><dd>${{ datos.diferencia_abs|pesos }}</dd></div>
+                        </dl>
+                        <p class="cj-subcaja">Caja de pagos</p>
+                        <dl class="cj-cuenta">
+                            <div><i></i><dt>Base al abrir</dt><dd>${{ r.base_pagos|pesos }}</dd></div>
+                            <div><i>−</i><dt>Pagos del día<small>{% for t in r.pagos_por_tipo %}{% if not forloop.first %} · {% endif %}{{ t.nombre }} ${{ t.total|pesos }}{% empty %}ninguno{% endfor %}</small></dt><dd>${{ r.pagos_proveedor_total|pesos }}</dd></div>
+                            <div class="cj-total"><i>=</i><dt>Debería haber</dt><dd>{{ datos.esperado_pagos|plata }}</dd></div>
+                            <div class="is-contado"><i></i><dt>Contaste</dt><dd>${{ datos.contado_pagos|pesos }}</dd></div>
+                            <div class="cj-dif cj-dif--{{ resultado_pagos }}"><i>{% if datos.diferencia_pagos > 0 %}+{% elif datos.diferencia_pagos < 0 %}−{% else %}={% endif %}</i><dt>Diferencia<small>{% if resultado_pagos == 'cuadra' %}Cuadra{% elif resultado_pagos == 'sobrante' %}Sobrante{% else %}Faltante{% endif %}</small></dt><dd>${{ datos.diferencia_pagos_abs|pesos }}</dd></div>
                         </dl>
                     </article>
 
@@ -430,14 +464,20 @@
                     <div class="cj-col">
                         <article class="cj-card">
                             <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M8 6h8M8 10h8M8 14h2M14 14h2M8 18h2M14 18h2"></path></svg></span>Lo que dice el sistema</h2>
+                            <p class="cj-subcaja">Caja de ventas</p>
                             <dl class="cj-cuenta">
                                 <div><i></i><dt>Base al abrir</dt><dd>${{ r.base_inicial|pesos }}</dd></div>
                                 <div><i>+</i><dt>Ventas del día<small>{{ r.ventas_cantidad }} venta{{ r.ventas_cantidad|pluralize }} · {{ r.ventas_unidades }} unidad{{ r.ventas_unidades|pluralize:"es" }}</small></dt><dd>${{ r.ventas_total|pesos }}</dd></div>
-                                <div><i>−</i><dt>Pagos a proveedores<small>{{ r.pagos_proveedor_cantidad }} pago{{ r.pagos_proveedor_cantidad|pluralize }}{% for p in pagos|slice:":3" %}{% if forloop.first %}: {% else %}, {% endif %}{{ p.proveedor_nombre }}{% endfor %}{% if pagos|length > 3 %}…{% endif %}</small></dt><dd>${{ r.pagos_proveedor_total|pesos }}</dd></div>
                                 {% if r.cobros_cantidad %}
                                     <div><i>−</i><dt>Cobrado por transferencia<small>{{ r.cobros_cantidad }} cobro{{ r.cobros_cantidad|pluralize }} con el carrito · ${{ r.cobros_efectivo|pesos }} en efectivo</small></dt><dd>${{ r.cobros_transferencia|pesos }}</dd></div>
                                 {% endif %}
                                 <div class="cj-total"><i>=</i><dt>Debería haber</dt><dd id="linea-esperado">{{ r.esperado_ahora|plata }}</dd></div>
+                            </dl>
+                            <p class="cj-subcaja">Caja de pagos</p>
+                            <dl class="cj-cuenta">
+                                <div><i></i><dt>Base al abrir</dt><dd>${{ r.base_pagos|pesos }}</dd></div>
+                                <div><i>−</i><dt>Pagos del día<small>{{ r.pagos_proveedor_cantidad }} pago{{ r.pagos_proveedor_cantidad|pluralize }}{% for t in r.pagos_por_tipo %}{% if forloop.first %}: {% else %} · {% endif %}{{ t.nombre }} ${{ t.total|pesos }}{% endfor %}</small></dt><dd>${{ r.pagos_proveedor_total|pesos }}</dd></div>
+                                <div class="cj-total"><i>=</i><dt>Debería haber</dt><dd>{{ r.esperado_pagos|plata }}</dd></div>
                             </dl>
                         </article>
 
@@ -453,9 +493,9 @@
                     </div>
 
                     <form class="cj-card" method="post" novalidate id="form-cierre"
-                          data-base="{{ r.esperado_ahora|stringformat:'d' }}" data-ventas="{{ r.ventas_total|stringformat:'d' }}">
+                          data-base="{{ r.esperado_ahora|stringformat:'d' }}" data-base-pagos="{{ r.esperado_pagos|stringformat:'d' }}" data-ventas="{{ r.ventas_total|stringformat:'d' }}">
                         {% csrf_token %}
-                        <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg></span>Ahora cuenta el dinero</h2>
+                        <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg></span>Cuenta el dinero de cada caja</h2>
 
                         {% if r.cobros_transferencia or r.sin_cobro_cantidad %}
                             <p class="cj-listo">
@@ -464,9 +504,10 @@
                             </p>
                         {% endif %}
 
+                        <div class="cj-dos">
                         {% if contado_fijo is not None %}
                             <div class="cj-campo">
-                                <span class="cj-lab">Dinero contado en la caja</span>
+                                <span class="cj-lab">Caja de ventas</span>
                                 <div class="cj-fijo" title="Ya quedó escrito, no se puede cambiar">
                                     <b aria-hidden="true">$</b><span>{{ contado_fijo|pesos }}</span>
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
@@ -476,11 +517,29 @@
                             </div>
                         {% else %}
                             <div class="cj-campo{% if form.contado.errors %} is-error{% endif %}">
-                                <label for="{{ form.contado.id_for_label }}">{{ form.contado.label }} <small class="cj-lsub">solo billetes y monedas</small></label>
+                                <label for="{{ form.contado.id_for_label }}">Caja de ventas</label>
                                 <div class="cj-plata"><b aria-hidden="true">$</b>{{ form.contado }}</div>
                                 {% for e in form.contado.errors %}<p class="cj-err">{{ e }}</p>{% endfor %}
                             </div>
                         {% endif %}
+                        {% if contado_pagos_fijo is not None %}
+                            <div class="cj-campo">
+                                <span class="cj-lab">Caja de pagos</span>
+                                <div class="cj-fijo" title="Ya quedó escrito, no se puede cambiar">
+                                    <b aria-hidden="true">$</b><span>{{ contado_pagos_fijo|pesos }}</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                </div>
+                                <p class="cj-help">Ya quedó escrito y no se puede cambiar.</p>
+                                <input type="hidden" name="contado_pagos" id="id_contado_pagos" value="{{ contado_pagos_fijo|stringformat:'d' }}">
+                            </div>
+                        {% else %}
+                            <div class="cj-campo{% if form.contado_pagos.errors %} is-error{% endif %}">
+                                <label for="{{ form.contado_pagos.id_for_label }}">Caja de pagos</label>
+                                <div class="cj-plata"><b aria-hidden="true">$</b>{{ form.contado_pagos }}</div>
+                                {% for e in form.contado_pagos.errors %}<p class="cj-err">{{ e }}</p>{% endfor %}
+                            </div>
+                        {% endif %}
+                        </div>
 
                         <div class="cj-vivo" id="vivo" aria-live="polite" hidden>
                             <span class="cj-vivo__t" id="vivo-t"></span>
@@ -518,33 +577,42 @@
     var form = document.getElementById('form-cierre');
     if (!form) return;
     var base = parseInt(form.dataset.base, 10) || 0;
+    var basePagos = parseInt(form.dataset.basePagos, 10) || 0;
     var contado = document.getElementById('id_contado');
+    var contadoPagos = document.getElementById('id_contado_pagos');
     var obs = document.getElementById('campo-obs');
     var vivo = document.getElementById('vivo');
 
+    // Cómo va cada caja mientras se escribe
+    function texto(nombre, dif) {
+        return nombre + ': ' + (dif === 0 ? 'cuadra' : (dif > 0 ? 'sobran ' : 'faltan ') + pesos(Math.abs(dif)));
+    }
     function calcular() {
-        var esperado = base;
-
-        if (digitos(contado.value) === '') {
+        var hayV = digitos(contado.value) !== '', hayP = digitos(contadoPagos.value) !== '';
+        if (!hayV && !hayP) {
             vivo.hidden = true;
             obs.classList.remove('is-oblig');
             return;
         }
-        var c = parseInt(digitos(contado.value), 10) || 0;
-        var dif = c - esperado;
+        var partes = [], difs = [];
+        if (hayV) { var dv = (parseInt(digitos(contado.value), 10) || 0) - base; difs.push(dv); partes.push(texto('Ventas', dv)); }
+        if (hayP) { var dp = (parseInt(digitos(contadoPagos.value), 10) || 0) - basePagos; difs.push(dp); partes.push(texto('Pagos', dp)); }
+        var todoCuadra = difs.every(function (d) { return d === 0; });
+        var suma = difs.reduce(function (a, b) { return a + b; }, 0);
         vivo.hidden = false;
-        vivo.className = 'cj-vivo ' + (dif === 0 ? 'is-cuadra' : dif > 0 ? 'is-sobrante' : 'is-faltante');
-        document.getElementById('vivo-t').textContent = dif === 0 ? 'Cuadra' : (dif > 0 ? 'Sobrante de ' : 'Faltante de ') + pesos(Math.abs(dif));
-        document.getElementById('vivo-d').textContent = 'Debería haber ' + pesos(esperado) + ' y contaste ' + pesos(c) + '.';
-        obs.classList.toggle('is-oblig', dif !== 0);
+        vivo.className = 'cj-vivo ' + (todoCuadra ? 'is-cuadra' : suma > 0 ? 'is-sobrante' : 'is-faltante');
+        document.getElementById('vivo-t').textContent = todoCuadra ? (hayV && hayP ? 'Las dos cuadran' : 'Cuadra') : 'No cuadra';
+        document.getElementById('vivo-d').textContent = partes.join(' · ');
+        obs.classList.toggle('is-oblig', !todoCuadra);
     }
 
-    if (contado.type !== 'hidden') {          // si ya quedó escrito, no se toca
-        if (contado.value) formatear(contado);
-        contado.addEventListener('input', function () { formatear(contado); calcular(); });
-    }
-    else if (obs.classList.contains('is-error')) {   // solo falta la observación: el cursor va directo ahí
-        var nota = obs.querySelector('textarea');
+    [contado, contadoPagos].forEach(function (campo) {
+        if (campo.type === 'hidden') return;          // si ya quedó escrito, no se toca
+        if (campo.value) formatear(campo);
+        campo.addEventListener('input', function () { formatear(campo); calcular(); });
+    });
+    if (contado.type === 'hidden' && contadoPagos.type === 'hidden' && obs.classList.contains('is-error')) {
+        var nota = obs.querySelector('textarea');      // solo falta la observación: el cursor va directo ahí
         if (nota) nota.focus();
     }
     calcular();

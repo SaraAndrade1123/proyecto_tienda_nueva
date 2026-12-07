@@ -204,6 +204,14 @@
         .cj-card { padding: .6rem 0; border-top: 1px solid #999; border-radius: 0; break-inside: avoid; }
         .cj-ventas summary { display: none; }
     }
+    .cj-subcaja { margin: .5rem 0 .15rem; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .cj-subcaja:first-of-type { margin-top: 0; }
+    .cj-tipo { display: inline-block; padding: 0 .4rem; border-radius: .4rem; font-size: .7rem; font-weight: 800; color: var(--link); background: var(--bad-soft, #fdeceb); }
+    .cj-tipo--servicio { color: #1d4ed8; background: #dbeafe; }
+    .cj-tipo--nomina { color: #7e22ce; background: #f3e8ff; }
+    .cj-tipo--otro { color: var(--muted); background: var(--board); }
+    .dark .cj-tipo--servicio { color: #93c5fd; background: #172554; }
+    .dark .cj-tipo--nomina { color: #d8b4fe; background: #3b0764; }
 </style>
 
 <div class="cj">
@@ -232,9 +240,14 @@
             <div class="cj-cab">
                 <div>
                     <p class="cj-eti">Cierre · {{ caja.fecha|date:"l j \d\e F \d\e Y" }}</p>
-                    <h1>{% if caja.resultado == 'cuadra' %}La caja cuadró{% elif caja.resultado == 'sobrante' %}Sobraron ${{ caja.diferencia_abs|pesos }}{% else %}Faltaron ${{ caja.diferencia_abs|pesos }}{% endif %}</h1>
+                    <h1>{% if caja.tiene_caja_pagos %}{% if caja.resultado_general == 'cuadra' %}Las dos cajas cuadraron{% else %}No cuadró todo{% endif %}{% else %}{% if caja.resultado == 'cuadra' %}La caja cuadró{% elif caja.resultado == 'sobrante' %}Sobraron ${{ caja.diferencia_abs|pesos }}{% else %}Faltaron ${{ caja.diferencia_abs|pesos }}{% endif %}{% endif %}</h1>
                     <div class="cj-chips">
-                        <span class="cj-chip cj-chip--{{ caja.resultado }}">{{ caja.get_resultado_display }}</span>
+                        {% if caja.tiene_caja_pagos %}
+                            <span class="cj-chip cj-chip--{{ caja.resultado }}">Ventas: {{ caja.get_resultado_display }}</span>
+                            <span class="cj-chip cj-chip--{{ caja.resultado_pagos }}">Pagos: {{ caja.get_resultado_pagos_display }}</span>
+                        {% else %}
+                            <span class="cj-chip cj-chip--{{ caja.resultado }}">{{ caja.get_resultado_display }}</span>
+                        {% endif %}
                         <span class="cj-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Cerró {{ caja.cerrada_por_nombre|default:"—" }} · {{ caja.cerrada_en|time:"g:i a" }}</span>
                         {% if caja.veces_reabierta %}
                             <span class="cj-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v4h4"></path></svg>Se abrió otra vez{% if caja.veces_reabierta > 1 %} ({{ caja.veces_reabierta }} veces){% endif %}</span>
@@ -242,8 +255,13 @@
                     </div>
                 </div>
                 <div class="cj-cifra">
-                    <span><span class="cj-cifra__t">Se contó</span><br><span class="cj-cifra__n">${{ caja.contado|pesos }}</span></span>
-                    <span class="cj-cifra__v">debería haber {{ caja.esperado|plata }}</span>
+                    {% if caja.tiene_caja_pagos %}
+                        <span><span class="cj-cifra__t">Se contó en total</span><br><span class="cj-cifra__n">${{ caja.contado|add:caja.contado_pagos|pesos }}</span></span>
+                        <span class="cj-cifra__v">ventas ${{ caja.contado|pesos }} · pagos ${{ caja.contado_pagos|pesos }}</span>
+                    {% else %}
+                        <span><span class="cj-cifra__t">Se contó</span><br><span class="cj-cifra__n">${{ caja.contado|pesos }}</span></span>
+                        <span class="cj-cifra__v">debería haber {{ caja.esperado|plata }}</span>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -266,15 +284,28 @@
                 <div class="cj-col">
                     <article class="cj-card">
                         <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M8 6h8M8 10h8M8 14h2M14 14h2M8 18h2M14 18h2"></path></svg></span>La cuenta</h2>
+                        {% if caja.tiene_caja_pagos %}<p class="cj-subcaja">Caja de ventas</p>{% endif %}
                         <dl class="cj-cuenta">
                             <div><i></i><dt>Base al abrir</dt><dd>${{ caja.base_inicial|pesos }}</dd></div>
                             <div><i>+</i><dt>Ventas<small>{{ caja.ventas_cantidad }} venta{{ caja.ventas_cantidad|pluralize }} · {{ caja.ventas_unidades }} unidad{{ caja.ventas_unidades|pluralize:"es" }}</small></dt><dd>${{ caja.ventas_total|pesos }}</dd></div>
                             <div><i>−</i><dt>Entró por transferencia{% if cobros.n %}<small>{{ cobros.n }} cobro{{ cobros.n|pluralize }} con el carrito: ${{ cobros.transferencia|default:0|pesos }} por transferencia</small>{% endif %}</dt><dd>${{ caja.transferencias|pesos }}</dd></div>
-                            <div><i>−</i><dt>Pagos a proveedores<small>{{ caja.pagos_proveedor_cantidad }} pago{{ caja.pagos_proveedor_cantidad|pluralize }}</small></dt><dd>${{ caja.pagos_proveedor_total|pesos }}</dd></div>
+                            {% if not caja.tiene_caja_pagos %}
+                                <div><i>−</i><dt>Pagos a proveedores<small>{{ caja.pagos_proveedor_cantidad }} pago{{ caja.pagos_proveedor_cantidad|pluralize }}</small></dt><dd>${{ caja.pagos_proveedor_total|pesos }}</dd></div>
+                            {% endif %}
                             <div class="cj-total"><i>=</i><dt>Debería haber</dt><dd>{{ caja.esperado|plata }}</dd></div>
                             <div><i></i><dt>Se contó</dt><dd>${{ caja.contado|pesos }}</dd></div>
                             <div class="cj-dif cj-dif--{{ caja.resultado }}"><i>{% if caja.diferencia > 0 %}+{% elif caja.diferencia < 0 %}−{% else %}={% endif %}</i><dt>Diferencia<small>{{ caja.get_resultado_display }}</small></dt><dd>${{ caja.diferencia_abs|pesos }}</dd></div>
                         </dl>
+                        {% if caja.tiene_caja_pagos %}
+                            <p class="cj-subcaja">Caja de pagos</p>
+                            <dl class="cj-cuenta">
+                                <div><i></i><dt>Base al abrir</dt><dd>${{ caja.base_pagos|pesos }}</dd></div>
+                                <div><i>−</i><dt>Pagos<small>{{ caja.pagos_proveedor_cantidad }} pago{{ caja.pagos_proveedor_cantidad|pluralize }}: proveedores, servicios y nómina</small></dt><dd>${{ caja.pagos_proveedor_total|pesos }}</dd></div>
+                                <div class="cj-total"><i>=</i><dt>Debería haber</dt><dd>{{ caja.esperado_pagos|plata }}</dd></div>
+                                <div><i></i><dt>Se contó</dt><dd>${{ caja.contado_pagos|pesos }}</dd></div>
+                                <div class="cj-dif cj-dif--{{ caja.resultado_pagos }}"><i>{% if caja.diferencia_pagos > 0 %}+{% elif caja.diferencia_pagos < 0 %}−{% else %}={% endif %}</i><dt>Diferencia<small>{{ caja.get_resultado_pagos_display }}</small></dt><dd>${{ caja.diferencia_pagos_abs|pesos }}</dd></div>
+                            </dl>
+                        {% endif %}
                     </article>
 
                     {% if caja.observacion %}
@@ -324,13 +355,13 @@
 
                 <div class="cj-col">
                     <article class="cj-card">
-                        <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><path d="M16 8h4l3 3v5h-7z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span>Pagos a proveedores<small>${{ caja.pagos_proveedor_total|pesos }}</small></h2>
+                        <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><path d="M16 8h4l3 3v5h-7z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span>Pagos<small>${{ caja.pagos_proveedor_total|pesos }}</small></h2>
                         {% if pagos %}
                             <table class="cj-tabla">
                                 <tbody>
                                     {% for p in pagos %}
                                         <tr>
-                                            <td><b>{{ p.proveedor_nombre }}</b>{% if p.concepto %}<br><span style="color:var(--muted);font-size:.875rem">{{ p.concepto }}</span>{% endif %}</td>
+                                            <td><b>{{ p.proveedor_nombre }}</b> <span class="cj-tipo cj-tipo--{{ p.tipo }}">{{ p.get_tipo_display }}</span>{% if p.concepto %}<br><span style="color:var(--muted);font-size:.875rem">{{ p.concepto }}</span>{% endif %}</td>
                                             <td class="num">${{ p.valor|pesos }}</td>
                                         </tr>
                                     {% endfor %}

@@ -154,7 +154,7 @@
     @media (max-width: 559px) {
         .cj-fila { grid-template-columns: 3.25rem minmax(0, 1fr); padding: .7rem .8rem .8rem .7rem; }
         .cj-dia { width: 3.25rem; height: 3.25rem; grid-row: 1 / span 2; }
-        .cj-fila__r { grid-column: 1 / -1; grid-row: auto; display: flex; align-items: center; justify-content: space-between; padding-top: .55rem; border-top: 1px dashed var(--line); }
+        .cj-fila__r { grid-column: 1 / -1; grid-row: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .6rem; padding-top: .55rem; border-top: 1px dashed var(--line); }
     }
 
     /* Paginación */
@@ -236,7 +236,7 @@
                 <ul class="cj-lista">
                     {% for c in cajas %}
                         <li>
-                            <a class="cj-fila cj-fila--{{ c.resultado }}" href="{% url 'detalle_caja' c.id %}">
+                            <a class="cj-fila cj-fila--{{ c.resultado_general }}" href="{% url 'detalle_caja' c.id %}">
                                 <span class="cj-dia" aria-hidden="true"><b>{{ c.fecha|date:"j" }}</b><small>{{ c.fecha|date:"M" }}</small></span>
                                 <div class="cj-fila__q">
                                     <p class="cj-fila__d">{{ c.fecha|date:"l j \d\e F Y" }}</p>
@@ -244,8 +244,12 @@
                                 </div>
                                 <p class="cj-fila__p">Cerró {{ c.cerrada_por_nombre|default:"—" }} · {{ c.cerrada_en|time:"g:i a" }}{% if c.observacion %} · <svg class="cj-obs-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Tiene observación"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>{% endif %}</p>
                                 <div class="cj-fila__r">
-                                    <span class="cj-fila__c">Contado <b>${{ c.contado|pesos }}</b></span>
+                                    <span class="cj-fila__c">{% if c.tiene_caja_pagos %}Ventas{% else %}Contado{% endif %} <b>${{ c.contado|pesos }}</b></span>
                                     <span class="cj-res cj-res--{{ c.resultado }}">{% if c.resultado == 'cuadra' %}Cuadró{% elif c.resultado == 'sobrante' %}+${{ c.diferencia_abs|pesos }} sobrante{% else %}−${{ c.diferencia_abs|pesos }} faltante{% endif %}</span>
+                                    {% if c.tiene_caja_pagos %}
+                                        <span class="cj-fila__c">Pagos <b>${{ c.contado_pagos|pesos }}</b></span>
+                                        <span class="cj-res cj-res--{{ c.resultado_pagos }}">{% if c.resultado_pagos == 'cuadra' %}Cuadró{% elif c.resultado_pagos == 'sobrante' %}+${{ c.diferencia_pagos_abs|pesos }} sobrante{% else %}−${{ c.diferencia_pagos_abs|pesos }} faltante{% endif %}</span>
+                                    {% endif %}
                                 </div>
                             </a>
                         </li>

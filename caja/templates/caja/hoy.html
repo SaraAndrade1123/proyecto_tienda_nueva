@@ -364,6 +364,12 @@
         .cj--pantalla .cj-abrir__btn { grid-area: b; min-height: 0; padding: 0 1.6rem; }
     }
 
+    /* Dos cajas al abrir: ventas y pagos lado a lado */
+    .cj-cajas2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; }
+    .cj-cajas2__una { display: grid; gap: .3rem; min-width: 0; }
+    .cj-cajas2 .cj-display input { font-size: clamp(1.4rem, 1.2rem + .8vw, 1.9rem); }
+    .cj-display--pagos .cj-display__fila b { color: #fcd34d; }
+
     /* ---------- Cuadros de resumen ---------- */
     /* 4 cuadros iguales: base, pagos, consumos y salidas (2 × 2 en el celular) */
     .cj-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
@@ -379,7 +385,13 @@
     .cj-tile__n { font-size: clamp(1.2rem, 1.05rem + .5vw, 1.5rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     .cj-tile__d { font-size: .8125rem; line-height: 1.3; color: var(--muted); }
     .cj-tile__ir { position: absolute; top: .9rem; right: .85rem; width: .95rem; height: .95rem; color: var(--muted); opacity: .55; transition: transform .15s, opacity .15s, color .15s; }
-    a.cj-tile { transition: transform .15s, box-shadow .15s; }
+    button.cj-tile { font: inherit; text-align: left; cursor: pointer; }
+    .cj-tile__n.is-neg { color: var(--bad); }
+    .cj-tile__d u { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    a.cj-tile, button.cj-tile { transition: transform .15s, box-shadow .15s; }
+    button.cj-tile:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--line), 0 .6rem 1.4rem -1rem rgba(28, 25, 23, .45); }
+    button.cj-tile:hover .cj-tile__ir { opacity: 1; color: var(--link); }
+    button.cj-tile:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
     a.cj-tile:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--line), 0 .6rem 1.4rem -1rem rgba(28, 25, 23, .45); }
     a.cj-tile:hover .cj-tile__ir { opacity: 1; color: var(--link); transform: translate(2px, -2px); }
     @media (max-width: 419px) { .cj-tile__mas { display: none; } .cj-tile { padding: .75rem .8rem .8rem; } }
@@ -559,7 +571,28 @@
     }
     .cj-hoja__x:hover { color: #fff; background: #b91c1c; }
     .cj-hoja__x svg { width: .85rem; height: .85rem; }
-    .cj-hoja__campo { display: grid; gap: .3rem; }
+    .cj-hoja__campo { display: grid; gap: .3rem; min-width: 0; }
+    .cj-hoja__dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; }
+    /* Pagos: tipo de pago en botones */
+    .cj-pagos-sub { margin: -.3rem 0 .6rem; font-size: .8125rem; color: var(--muted); }
+    .cj-pagos-sub b { color: var(--ink); }
+    .cj-tipos { margin: 0 0 .75rem; padding: 0; border: 0; min-width: 0; }
+    .cj-tipos legend { padding: 0; margin-bottom: .35rem; font-size: .875rem; font-weight: 800; }
+    @media (max-width: 439px) { .cj-tipos__op span { font-size: .72rem; padding: 0 .1rem; letter-spacing: -.01em; } }
+    .cj-tipos__fila { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
+    .cj-tipos__op { position: relative; }
+    .cj-tipos__op input { position: absolute; opacity: 0; pointer-events: none; }
+    .cj-tipos__op span { display: grid; place-items: center; height: 2.4rem; padding: 0 .3rem; border-radius: .8rem; font-size: .8125rem; font-weight: 800;
+        color: var(--ink); background: var(--page); box-shadow: inset 0 0 0 2px var(--line); cursor: pointer; transition: background-color .15s, color .15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cj-tipos__op input:checked + span { color: #fff; background: #b91c1c; box-shadow: none; }
+    .cj-tipos__op input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
+    .cj-tipo { display: inline-block; padding: 0 .4rem; border-radius: .4rem; font-size: .7rem; font-weight: 800; color: var(--link); background: var(--bad-soft); }
+    .cj-tipo--servicio { color: #1d4ed8; background: #dbeafe; }
+    .cj-tipo--nomina { color: #7e22ce; background: #f3e8ff; }
+    .cj-tipo--otro { color: var(--muted); background: var(--board); }
+    .dark .cj-tipo--servicio { color: #93c5fd; background: #172554; }
+    .dark .cj-tipo--nomina { color: #d8b4fe; background: #3b0764; }
+    .cj-res__nums small { display: block; font-size: .75rem; font-weight: 600; opacity: .75; }
     .cj-hoja__campo label { font-size: .8125rem; font-weight: 800; }
     .cj-hoja__campo label span { font-weight: 600; color: var(--muted); }
     .cj-hoja__plata {
@@ -745,23 +778,35 @@
                         <div class="cj-abrir__cab">
                             <span class="cj-abrir__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg></span>
                             <div>
-                                <h2>{{ form.base_inicial.label }}</h2>
-                                <p class="cj-ayuda">Cuenta billetes y monedas antes de la primera venta. Si está vacía, escribe 0.</p>
+                                <h2>¿Con cuánto empieza cada caja?</h2>
+                                <p class="cj-ayuda">Cuenta billetes y monedas de cada una antes de la primera venta. Si está vacía, escribe 0.</p>
                             </div>
                         </div>
 
                         {# El monto se escribe en una «pantallita» como la de una caja registradora #}
-                        <label class="cj-display{% if form.base_inicial.errors %} is-error{% endif %}" for="{{ form.base_inicial.id_for_label }}">
-                            <span class="cj-display__eti"><i aria-hidden="true"></i>Base en efectivo · máx. ${{ base_maxima|pesos }}</span>
-                            <span class="cj-display__fila"><b aria-hidden="true">$</b>{{ form.base_inicial }}<small aria-hidden="true">COP</small></span>
-                        </label>
-                        {% for e in form.base_inicial.errors %}<p class="cj-err">{{ e }}</p>{% endfor %}
-                        <p class="cj-err" id="err-tope" hidden>La base no puede pasar de ${{ base_maxima|pesos }}.</p>
+                        <div class="cj-cajas2">
+                            <div class="cj-cajas2__una">
+                                <label class="cj-display{% if form.base_inicial.errors %} is-error{% endif %}" for="{{ form.base_inicial.id_for_label }}">
+                                    <span class="cj-display__eti"><i aria-hidden="true"></i>Caja de ventas</span>
+                                    <span class="cj-display__fila"><b aria-hidden="true">$</b>{{ form.base_inicial }}</span>
+                                </label>
+                                {% for e in form.base_inicial.errors %}<p class="cj-err">{{ e }}</p>{% endfor %}
+                                <p class="cj-err" id="err-tope-id_base_inicial" hidden>La caja de ventas no puede pasar de ${{ base_maxima|pesos }}.</p>
+                            </div>
+                            <div class="cj-cajas2__una">
+                                <label class="cj-display cj-display--pagos{% if form.base_pagos.errors %} is-error{% endif %}" for="{{ form.base_pagos.id_for_label }}">
+                                    <span class="cj-display__eti"><i aria-hidden="true"></i>Caja de pagos</span>
+                                    <span class="cj-display__fila"><b aria-hidden="true">$</b>{{ form.base_pagos }}</span>
+                                </label>
+                                {% for e in form.base_pagos.errors %}<p class="cj-err">{{ e }}</p>{% endfor %}
+                                <p class="cj-err" id="err-tope-id_base_pagos" hidden>No puede pasar de ${{ base_pagos_maxima|pesos }}.</p>
+                            </div>
+                        </div>
 
                         {% if ultima and ultima.contado is not None and ultima.contado <= base_maxima %}
                             <button type="button" class="cj-sug" data-poner="{{ ultima.contado }}">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v4h4"></path><path d="M12 8v4l3 2"></path></svg>
-                                <span><span class="cj-sug__largo">Usar lo del último cierre</span><span class="cj-sug__corto">Último cierre</span></span>
+                                <span><span class="cj-sug__largo">Ventas: usar lo del último cierre</span><span class="cj-sug__corto">Ventas: último cierre</span></span>
                                 <b>${{ ultima.contado|pesos }}</b>
                             </button>
                         {% endif %}
@@ -785,9 +830,9 @@
                         <article class="cj-card cj-como">
                             <h2>Así funciona el día</h2>
                             <ol class="cj-linea">
-                                <li class="is-ahora"><span class="cj-linea__n">1</span><div><strong>Abre la caja <small>Estás aquí</small></strong><em>Con el dinero que hay al empezar.</em></div></li>
-                                <li><span class="cj-linea__n">2</span><div><strong>Vende normal</strong><em>Ventas, consumos y salidas se suman solos. Aquí solo anotas los pagos a proveedores.</em></div></li>
-                                <li><span class="cj-linea__n">3</span><div><strong>Cuenta y cierra</strong><em>Al final del día cuentas el dinero y el sistema te dice si cuadra.</em></div></li>
+                                <li class="is-ahora"><span class="cj-linea__n">1</span><div><strong>Abre la caja <small>Estás aquí</small></strong><em>Con el dinero de cada caja al empezar.</em></div></li>
+                                <li><span class="cj-linea__n">2</span><div><strong>Vende y paga</strong><em>Lo vendido entra a la caja de ventas. Los pagos a proveedores, servicios y nómina salen de la caja de pagos.</em></div></li>
+                                <li><span class="cj-linea__n">3</span><div><strong>Cuenta y cierra</strong><em>Al final cuentas cada caja y el sistema te dice si cuadran.</em></div></li>
                             </ol>
                         </article>
                     </div>
@@ -797,15 +842,16 @@
             {% elif caja.esta_abierta %}
                 {# ================= CAJA ABIERTA ================= #}
                 <div class="cj-tiles">
-                    <div class="cj-tile">
-                        <span class="cj-tile__cab"><span class="cj-tile__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg></span><span class="cj-tile__t">Base</span></span>
+                    <button type="button" class="cj-tile" id="abrir-bases" aria-haspopup="dialog" aria-controls="bases" title="Cambiar las bases">
+                        <span class="cj-tile__cab"><span class="cj-tile__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg></span><span class="cj-tile__t">Caja de ventas</span></span>
                         <span class="cj-tile__n">${{ caja.base_inicial|pesos }}</span>
-                        <span class="cj-tile__d">en efectivo al abrir</span>
-                    </div>
+                        <span class="cj-tile__d">base al abrir · <u>cambiar</u></span>
+                        <svg class="cj-tile__ir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+                    </button>
                     <a class="cj-tile" href="#pagos">
-                        <span class="cj-tile__cab"><span class="cj-tile__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><path d="M16 8h4l3 3v5h-7z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span><span class="cj-tile__t">Pagos<span class="cj-tile__mas"> a proveedores</span></span></span>
-                        <span class="cj-tile__n">${{ r.pagos_proveedor_total|pesos }}</span>
-                        <span class="cj-tile__d">{{ r.pagos_proveedor_cantidad }} pago{{ r.pagos_proveedor_cantidad|pluralize }}</span>
+                        <span class="cj-tile__cab"><span class="cj-tile__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9h18M8 14h3"></path></svg></span><span class="cj-tile__t">Caja de pagos</span></span>
+                        <span class="cj-tile__n{% if r.esperado_pagos < 0 %} is-neg{% endif %}">{{ r.esperado_pagos|plata }}</span>
+                        <span class="cj-tile__d">de ${{ caja.base_pagos|pesos }} · {{ r.pagos_proveedor_cantidad }} pago{{ r.pagos_proveedor_cantidad|pluralize }}</span>
                         <svg class="cj-tile__ir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
                     </a>
                     <a class="cj-tile" href="{% url 'ver_consumo' %}">
@@ -874,13 +920,14 @@
 
                     <div class="cj-col cj-col--celu">
                         <article class="cj-card cj-orden-2" id="pagos">
-                            <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><path d="M16 8h4l3 3v5h-7z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span>Pagos a proveedores<small class="cj-cuantos">{{ pagos|length }}</small></h2>
+                            <h2><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><path d="M16 8h4l3 3v5h-7z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span>Pagos<small class="cj-cuantos">{{ pagos|length }}</small></h2>
+                            <p class="cj-pagos-sub">Salen de la caja de pagos · quedan <b>{{ r.esperado_pagos|plata }}</b></p>
                             {% if pagos %}
                                 <ul class="cj-lista">
                                     {% for p in pagos %}
                                         <li>
                                             <span class="cj-lista__n">{{ p.proveedor_nombre }}</span>
-                                            <span class="cj-lista__d">{{ p.creado_en|time:"g:i a" }}{% if p.concepto %} · {{ p.concepto }}{% endif %}</span>
+                                            <span class="cj-lista__d"><span class="cj-tipo cj-tipo--{{ p.tipo }}">{{ p.get_tipo_display }}</span> {{ p.creado_en|time:"g:i a" }}{% if p.concepto %} · {{ p.concepto }}{% endif %}</span>
                                             <span class="cj-lista__v">
                                                 ${{ p.valor|pesos }}
                                                 <details class="cj-quitar">
@@ -896,17 +943,26 @@
                                     {% endfor %}
                                 </ul>
                             {% else %}
-                                <p class="cj-vacio"><span class="cj-vacio__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><path d="M16 8h4l3 3v5h-7z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span>Hoy no se le ha pagado a ningún proveedor.</p>
+                                <p class="cj-vacio"><span class="cj-vacio__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><path d="M16 8h4l3 3v5h-7z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></span>Hoy no se ha anotado ningún pago.</p>
                             {% endif %}
 
                             <details class="cj-desp"{% if abrir_pago %} open{% endif %}>
                                 <summary>
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-                                    <span class="cj-desp__abrir">Anotar un pago<span class="cj-desp__mas"> a proveedor</span></span><span class="cj-desp__cerrar">Cancelar</span>
+                                    <span class="cj-desp__abrir">Anotar un pago</span><span class="cj-desp__cerrar">Cancelar</span>
                                 </summary>
                             <form class="cj-pago" method="post" action="{% url 'registrar_pago' caja.id %}" novalidate id="form-pago" data-enfocar="{{ abrir_pago|yesno:'1,0' }}">
                                 {% csrf_token %}
-                                <div class="cj-campo{% if pago_form.proveedor.errors %} is-error{% endif %}">
+                                <fieldset class="cj-tipos">
+                                    <legend class="cj-lab">¿Qué se pagó?</legend>
+                                    <div class="cj-tipos__fila">
+                                        {% for clave, nombre in pago_form.fields.tipo.choices %}
+                                            <label class="cj-tipos__op"><input type="radio" name="tipo" value="{{ clave }}" data-ayuda="{{ ayuda_nombre|get_item:clave }}"{% if tipo_pago == clave %} checked{% endif %}><span>{{ nombre }}</span></label>
+                                        {% endfor %}
+                                    </div>
+                                    {% for e in pago_form.tipo.errors %}<p class="cj-err">{{ e }}</p>{% endfor %}
+                                </fieldset>
+                                <div class="cj-campo{% if pago_form.proveedor.errors %} is-error{% endif %}" id="campo-prov"{% if tipo_pago != 'proveedor' %} hidden{% endif %}>
                                     <label class="cj-lab" for="id_proveedor">Proveedor</label>
                                     <div class="cj-drop" data-drop>
                                         <select name="proveedor" id="id_proveedor">
@@ -919,9 +975,9 @@
                                     </div>
                                     {% for e in pago_form.proveedor.errors %}<p class="cj-err">{{ e }}</p>{% endfor %}
                                 </div>
-                                <div class="cj-campo{% if pago_form.otro_nombre.errors %} is-error{% endif %}" id="campo-otro"{% if pago_form.data.proveedor != "otro" %} hidden{% endif %}>
-                                    <label for="id_otro_nombre">{{ pago_form.otro_nombre.label }}</label>
-                                    <input type="text" name="otro_nombre" id="id_otro_nombre" maxlength="200" value="{{ pago_form.data.otro_nombre|default:'' }}" placeholder="Ej: Distribuidora del barrio">
+                                <div class="cj-campo{% if pago_form.otro_nombre.errors %} is-error{% endif %}" id="campo-otro"{% if tipo_pago == 'proveedor' and pago_form.data.proveedor != "otro" %} hidden{% endif %}>
+                                    <label for="id_otro_nombre" id="lab-otro">{% if tipo_pago == 'servicio' %}¿Qué servicio?{% elif tipo_pago == 'nomina' %}¿A quién?{% elif tipo_pago == 'otro' %}¿Qué se pagó?{% else %}{{ pago_form.otro_nombre.label }}{% endif %}</label>
+                                    <input type="text" name="otro_nombre" id="id_otro_nombre" maxlength="200" value="{{ pago_form.data.otro_nombre|default:'' }}" placeholder="{{ ayuda_nombre|get_item:tipo_pago }}">
                                     {% for e in pago_form.otro_nombre.errors %}<p class="cj-err">{{ e }}</p>{% endfor %}
                                 </div>
                                 <div class="cj-fila2">
@@ -932,11 +988,11 @@
                                     </div>
                                     <div class="cj-campo">
                                         <label for="id_concepto">Concepto <span style="font-weight:600;color:var(--muted)">(opcional)</span></label>
-                                        <input type="text" name="concepto" id="id_concepto" maxlength="200" value="{{ pago_form.data.concepto|default:'' }}" placeholder="Ej: pedido de gaseosas">
+                                        <input type="text" name="concepto" id="id_concepto" maxlength="200" value="{{ pago_form.data.concepto|default:'' }}" placeholder="Ej: pedido de gaseosas, quincena">
                                     </div>
                                 </div>
                                 {% if not proveedores %}
-                                    <p class="cj-nota" style="margin:0 0 .9rem">{% if proveedores_inactivos %}Hay {{ proveedores_inactivos }} proveedor{{ proveedores_inactivos|pluralize:"es" }} pero está{{ proveedores_inactivos|pluralize:"n" }} inactivo{{ proveedores_inactivos|pluralize }}: actívalo{{ proveedores_inactivos|pluralize }} en <a href="{% url 'proveedores' %}" style="color:var(--link);font-weight:700">Proveedores</a> o elige «Otro».{% else %}No hay proveedores registrados. Elige «Otro» o <a href="{% url 'nuevo_proveedor' %}" style="color:var(--link);font-weight:700">registra uno</a>.{% endif %}</p>
+                                    <p class="cj-nota" id="nota-prov" style="margin:0 0 .9rem"{% if tipo_pago != 'proveedor' %} hidden{% endif %}>{% if proveedores_inactivos %}Hay {{ proveedores_inactivos }} proveedor{{ proveedores_inactivos|pluralize:"es" }} pero está{{ proveedores_inactivos|pluralize:"n" }} inactivo{{ proveedores_inactivos|pluralize }}: actívalo{{ proveedores_inactivos|pluralize }} en <a href="{% url 'proveedores' %}" style="color:var(--link);font-weight:700">Proveedores</a> o elige «Otro».{% else %}No hay proveedores registrados. Elige «Otro» o <a href="{% url 'nuevo_proveedor' %}" style="color:var(--link);font-weight:700">registra uno</a>.{% endif %}</p>
                                 {% endif %}
                                 <button class="cj-btn" type="submit" style="width:100%">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
@@ -949,6 +1005,38 @@
                     </div>
                 </div>
 
+                {# Cambiar las bases de las dos cajas mientras está abierta #}
+                <dialog class="cj-hoja" id="bases" aria-labelledby="bases-titulo" data-abrir="{{ abrir_bases|yesno:'1,0' }}">
+                    <form class="cj-hoja__in" method="post" action="{% url 'editar_bases_caja' caja.id %}" novalidate>
+                        {% csrf_token %}
+                        <header class="cj-hoja__cab">
+                            <span class="cj-hoja__ic"><i class="fa-solid fa-pen" aria-hidden="true"></i></span>
+                            <h2 id="bases-titulo">Cambiar las bases</h2>
+                            <button type="button" class="cj-hoja__x" data-cerrar aria-label="Cancelar">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                            </button>
+                        </header>
+                        <p class="cj-nota" style="margin:0">Con cuánto empezó cada caja. Las ventas y los pagos del día no cambian.</p>
+                        <div class="cj-hoja__dos">
+                            <div class="cj-hoja__campo{% if bases_form.base_inicial.errors %} is-error{% endif %}">
+                                <label for="bases-ventas">Caja de ventas</label>
+                                <div class="cj-hoja__plata"><b aria-hidden="true">$</b><input type="text" name="base_inicial" id="bases-ventas" inputmode="numeric" autocomplete="off" placeholder="0" data-pesos value="{{ bases_form.base_inicial.value|default_if_none:'' }}"></div>
+                                {% for e in bases_form.base_inicial.errors %}<p class="cj-err">{{ e }}</p>{% endfor %}
+                            </div>
+                            <div class="cj-hoja__campo{% if bases_form.base_pagos.errors %} is-error{% endif %}">
+                                <label for="bases-pagos">Caja de pagos</label>
+                                <div class="cj-hoja__plata"><b aria-hidden="true">$</b><input type="text" name="base_pagos" id="bases-pagos" inputmode="numeric" autocomplete="off" placeholder="0" data-pesos value="{{ bases_form.base_pagos.value|default_if_none:'' }}"></div>
+                                {% for e in bases_form.base_pagos.errors %}<p class="cj-err">{{ e }}</p>{% endfor %}
+                            </div>
+                        </div>
+                        {% if r.pagos_proveedor_total %}<p class="cj-hoja__info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg><span>Ya se pagaron <b>${{ r.pagos_proveedor_total|pesos }}</b>: la caja de pagos no puede empezar con menos.</span></p>{% endif %}
+                        <button class="cj-btn cj-hoja__ir" type="submit">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                            Guardar las bases
+                        </button>
+                    </form>
+                </dialog>
+
                 {# Botón redondo abajo a la derecha: abre la ventana para cerrar la caja #}
                 <button type="button" class="cj-fab" id="abrir-cierre" aria-haspopup="dialog" aria-controls="cierre" aria-label="Cerrar la caja" data-url="{% url 'cerrar_caja' caja.id %}">
                     <i class="fa-solid fa-cash-register" aria-hidden="true"></i>
@@ -960,17 +1048,23 @@
                         {% csrf_token %}
                         <header class="cj-hoja__cab">
                             <span class="cj-hoja__ic"><i class="fa-solid fa-cash-register" aria-hidden="true"></i></span>
-                            <h2 id="cierre-titulo">Cerrar la caja</h2>
+                            <h2 id="cierre-titulo">Cuenta las dos cajas</h2>
                             <button type="button" class="cj-hoja__x" id="cerrar-hoja" aria-label="Cancelar">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
                             </button>
                         </header>
 
-                        <div class="cj-hoja__campo" id="campo-contado">
-                            <label for="cierre-contado">¿Cuánto efectivo hay en la caja?</label>
-                            <div class="cj-hoja__plata"><b aria-hidden="true">$</b><input type="text" name="contado" id="cierre-contado" inputmode="numeric" autocomplete="off" placeholder="0" data-pesos></div>
-                            <p class="cj-err" id="err-contado" hidden>Escribe cuánto contaste (puede ser 0).</p>
+                        <div class="cj-hoja__dos">
+                            <div class="cj-hoja__campo" id="campo-contado">
+                                <label for="cierre-contado">Caja de ventas</label>
+                                <div class="cj-hoja__plata"><b aria-hidden="true">$</b><input type="text" name="contado" id="cierre-contado" inputmode="numeric" autocomplete="off" placeholder="0" data-pesos></div>
+                            </div>
+                            <div class="cj-hoja__campo" id="campo-contado-pagos">
+                                <label for="cierre-contado-pagos">Caja de pagos{% if not caja.base_pagos and not r.pagos_proveedor_total %} <span>(vacía)</span>{% endif %}</label>
+                                <div class="cj-hoja__plata"><b aria-hidden="true">$</b><input type="text" name="contado_pagos" id="cierre-contado-pagos" inputmode="numeric" autocomplete="off" placeholder="0" data-pesos data-pide="{% if caja.base_pagos or r.pagos_proveedor_total %}1{% else %}0{% endif %}"></div>
+                            </div>
                         </div>
+                        <p class="cj-err" id="err-contado" hidden>Escribe cuánto contaste en las dos cajas (puede ser 0).</p>
 
                         {% if r.cobros_transferencia %}
                             <p class="cj-hoja__info">
@@ -993,22 +1087,22 @@
 
             {% else %}
                 {# ================= CAJA DE HOY YA CERRADA ================= #}
-                <div class="cj-res cj-res--{{ caja.resultado }}">
+                <div class="cj-res cj-res--{{ caja.resultado_general }}">
                     <div class="cj-res__cab">
                         <span class="cj-res__ic" aria-hidden="true">
-                            {% if caja.resultado == 'cuadra' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
-                            {% elif caja.resultado == 'sobrante' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+                            {% if caja.resultado_general == 'cuadra' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+                            {% elif caja.resultado_general == 'sobrante' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
                             {% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"></path></svg>{% endif %}
                         </span>
                         <div>
-                            <p class="cj-res__t">{% if caja.resultado == 'cuadra' %}La caja cuadró{% elif caja.resultado == 'sobrante' %}Sobraron ${{ caja.diferencia_abs|pesos }}{% else %}Faltaron ${{ caja.diferencia_abs|pesos }}{% endif %}</p>
+                            <p class="cj-res__t">{% if caja.resultado_general == 'cuadra' %}{% if caja.tiene_caja_pagos %}Las dos cajas cuadraron{% else %}La caja cuadró{% endif %}{% else %}Ventas: {% if caja.resultado == 'cuadra' %}cuadró{% elif caja.resultado == 'sobrante' %}sobraron ${{ caja.diferencia_abs|pesos }}{% else %}faltaron ${{ caja.diferencia_abs|pesos }}{% endif %}{% if caja.tiene_caja_pagos %} · Pagos: {% if caja.resultado_pagos == 'cuadra' %}cuadró{% elif caja.resultado_pagos == 'sobrante' %}sobraron ${{ caja.diferencia_pagos_abs|pesos }}{% else %}faltaron ${{ caja.diferencia_pagos_abs|pesos }}{% endif %}{% endif %}{% endif %}</p>
                             <p class="cj-res__s">Cerrada por {{ caja.cerrada_por_nombre|default:"—" }} a las {{ caja.cerrada_en|time:"g:i a" }}</p>
                         </div>
                     </div>
                     <div class="cj-res__nums">
                         <div><span>Vendido</span><b>${{ caja.ventas_total|pesos }}</b></div>
-                        <div><span>Debería haber</span><b>{{ caja.esperado|plata }}</b></div>
-                        <div><span>Se contó</span><b>${{ caja.contado|pesos }}</b></div>
+                        <div><span>Caja de ventas</span><b>${{ caja.contado|pesos }}</b><small>de {{ caja.esperado|plata }}</small></div>
+                        {% if caja.tiene_caja_pagos %}<div><span>Caja de pagos</span><b>${{ caja.contado_pagos|pesos }}</b><small>de {{ caja.esperado_pagos|plata }}</small></div>{% endif %}
                     </div>
                     <div class="cj-acc">
                         <a class="cj-btn" href="{% url 'detalle_caja' caja.id %}">Ver el detalle del cierre</a>
@@ -1033,7 +1127,7 @@
                     </summary>
                     <form method="post" action="{% url 'reabrir_caja' caja.id %}" class="cj-reabrir__form">
                         {% csrf_token %}
-                        <p>Se borra el conteo de las {{ caja.cerrada_en|time:"g:i a" }} y al cerrar otra vez hay que contar el dinero de nuevo. Las ventas, los cobros y los pagos del día no se pierden.</p>
+                        <p>Las dos cajas vuelven al valor que tenían antes de cerrar (su base más lo que entró o salió hoy). Se borra solo el conteo de las {{ caja.cerrada_en|time:"g:i a" }}: al cerrar otra vez hay que contar las dos cajas de nuevo. Las ventas, los cobros y los pagos del día no se pierden.</p>
                         <div class="cj-hoja__campo">
                             <label for="reabrir-motivo">¿Por qué la abres otra vez? <span>(opcional)</span></label>
                             <input type="text" name="motivo" id="reabrir-motivo" maxlength="120" autocomplete="off" placeholder="Ej: llegó un cliente">
@@ -1086,7 +1180,7 @@
         var tope = parseInt(input.getAttribute('data-max'), 10);
         var pasa = !isNaN(tope) && (parseInt(input.value.replace(/\D/g, ''), 10) || 0) > tope;
         display.classList.toggle('is-tope', pasa);
-        var aviso = document.getElementById('err-tope');
+        var aviso = document.getElementById('err-tope-' + input.id);
         if (aviso) aviso.hidden = !pasa;
     }
     document.querySelectorAll('.cj [data-pesos]').forEach(function (input) {
@@ -1141,6 +1235,7 @@
     var fab = document.getElementById('abrir-cierre');
     if (hoja && fab && typeof hoja.showModal === 'function') {
         var contado = document.getElementById('cierre-contado');
+        var contadoPagos = document.getElementById('cierre-contado-pagos');
         var errContado = document.getElementById('err-contado');
         fab.addEventListener('click', function () {
             hoja.showModal();
@@ -1149,16 +1244,21 @@
         document.getElementById('cerrar-hoja').addEventListener('click', function () { hoja.close(); });
         hoja.addEventListener('click', function (e) { if (e.target === hoja) hoja.close(); });   // tocar afuera cierra
         hoja.addEventListener('close', function () { fab.focus({ preventScroll: true }); });
-        contado.addEventListener('input', function () {
-            errContado.hidden = true;
-            contado.closest('.cj-hoja__campo').classList.remove('is-error');
+        [contado, contadoPagos].forEach(function (campo) {
+            campo.addEventListener('input', function () {
+                errContado.hidden = true;
+                campo.closest('.cj-hoja__campo').classList.remove('is-error');
+            });
         });
         document.getElementById('form-cierre-rapido').addEventListener('submit', function (e) {
-            if (contado.value.trim() === '') {
+            var vacios = [contado, contadoPagos].filter(function (campo) {
+                return campo.value.trim() === '' && (campo === contado || campo.dataset.pide === '1');
+            });
+            if (vacios.length) {
                 e.preventDefault();
                 errContado.hidden = false;
-                contado.closest('.cj-hoja__campo').classList.add('is-error');
-                contado.focus();
+                vacios.forEach(function (campo) { campo.closest('.cj-hoja__campo').classList.add('is-error'); });
+                vacios[0].focus();
             }
         });
     } else if (fab) {
@@ -1272,15 +1372,45 @@
         pintar();
     });
 
-    // «Otro»: aparece el campo para escribir el nombre
+    // Tipo de pago y «Otro»: proveedor -> lista de proveedores; servicio, nómina u otro -> se escribe el nombre
     var selProv = document.getElementById('id_proveedor');
     var campoOtro = document.getElementById('campo-otro');
-    if (selProv && campoOtro) {
-        selProv.addEventListener('change', function () {
-            var esOtro = selProv.value === 'otro';
-            campoOtro.hidden = !esOtro;
-            if (esOtro) document.getElementById('id_otro_nombre').focus();
-        });
+    var campoProv = document.getElementById('campo-prov');
+    var notaProv = document.getElementById('nota-prov');
+    var labOtro = document.getElementById('lab-otro');
+    var inOtro = document.getElementById('id_otro_nombre');
+    var titulos = { proveedor: '¿A quién se le pagó?', servicio: '¿Qué servicio?', nomina: '¿A quién?', otro: '¿Qué se pagó?' };
+    function tipoActual() {
+        var marcado = document.querySelector('input[name="tipo"]:checked');
+        return marcado ? marcado.value : 'proveedor';
+    }
+    function pintarTipo(enfocar) {
+        if (!campoOtro) return;
+        var tipo = tipoActual();
+        var esProv = tipo === 'proveedor';
+        if (campoProv) campoProv.hidden = !esProv;
+        if (notaProv) notaProv.hidden = !esProv;
+        var mostrarNombre = !esProv || (selProv && selProv.value === 'otro');
+        campoOtro.hidden = !mostrarNombre;
+        labOtro.textContent = titulos[tipo] || titulos.proveedor;
+        var marcado = document.querySelector('input[name="tipo"]:checked');
+        if (marcado && marcado.dataset.ayuda) inOtro.placeholder = marcado.dataset.ayuda;
+        if (enfocar && mostrarNombre) inOtro.focus();
+    }
+    document.querySelectorAll('input[name="tipo"]').forEach(function (radio) {
+        radio.addEventListener('change', function () { pintarTipo(true); });
+    });
+    if (selProv) selProv.addEventListener('change', function () { pintarTipo(selProv.value === 'otro'); });
+
+    // Ventana para cambiar las bases
+    var bases = document.getElementById('bases');
+    var btnBases = document.getElementById('abrir-bases');
+    if (bases && btnBases && typeof bases.showModal === 'function') {
+        btnBases.addEventListener('click', function () { bases.showModal(); document.getElementById('bases-ventas').focus(); });
+        bases.querySelector('[data-cerrar]').addEventListener('click', function () { bases.close(); });
+        bases.addEventListener('click', function (e) { if (e.target === bases) bases.close(); });
+        bases.addEventListener('close', function () { btnBases.focus({ preventScroll: true }); });
+        if (bases.dataset.abrir === '1') bases.showModal();
     }
 
     // Si el pago tuvo errores, se baja directo al formulario
