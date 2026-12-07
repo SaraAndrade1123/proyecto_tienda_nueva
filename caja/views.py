@@ -12,12 +12,14 @@ from django.db import DatabaseError, IntegrityError, transaction
 from django.db.models import Count, F, Sum
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
 
 from gestor_inventario.models import Proveedor
+from gestor_inventario.notificaciones import avisar
 from productos.models import Producto, Transaccion
 from productos.views import solo_superusuario   # mismo permiso que el resto: solo administrador
 from . import resumen as calc
@@ -626,6 +628,11 @@ def cobrar_carrito(request):
         mensaje += f' Vuelto: {_pesos(vuelto)}.'
     if not caja_abierta:
         mensaje += ' Ojo: la caja de hoy no está abierta.'
+
+    # Queda en las notificaciones: cuánto se vendió y qué
+    lo_vendido = ', '.join(f'{pedido[pid]} {productos[pid].nombre}' for pid in sorted(pedido))
+    avisar(request.user, f'Venta de {_pesos(total)}: {lo_vendido}.', tipo='venta', enlace=reverse('caja_hoy'))
+
     return JsonResponse({
         'ok': True,
         'mensaje': mensaje,

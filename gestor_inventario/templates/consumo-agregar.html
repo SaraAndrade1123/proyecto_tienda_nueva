@@ -1,470 +1,523 @@
 {% extends 'layouts/base.html' %}
-{% block title %}Nuevo Consumo - Tienda Nueva{% endblock %}
+{% load static colores fotos %}
+{% block title %}Nuevo consumo - Tienda Nueva{% endblock %}
 {% block content %}
-
-<!-- Flatpickr -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
-    /* =========================================
-       ESTILOS DEL CALENDARIO (FLATPICKR)
-       ========================================= */
-    
-    .flatpickr-calendar {
-        max-width: calc(100vw - 2rem) !important;
-        border-radius: 1.5rem !important; /* Bordes redondos */
-        padding-bottom: 64px !important; /* Espacio para el footer */
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
-        overflow: hidden !important; /* Crucial para que no se salgan las esquinas */
+    /* Nuevo consumo: se tocan los productos y van a la canasta, que se esconde en el lateral.
+       La página mide lo mismo que la pantalla: solo la lista de productos se mueve por dentro. */
+    .cs, .cs * { box-sizing: border-box; }
+    .cs, .cs-fuera {
+        --page: #f4f4f5; --board: #fbf6f5; --card: #ffffff; --ink: #1c1917; --muted: #6b645e; --line: #ece4e1;
+        --red: #b91c1c; --soft: #fdeceb;
+        font-family: "Archivo", Verdana, Tahoma, sans-serif; color: var(--ink);
     }
+    .cs {
+        background: var(--page);
+        height: calc(100dvh - 4rem); min-height: 30rem; display: flex; flex-direction: column;
+    }
+    .dark .cs, .dark .cs-fuera { --page: #0f0f0f; --board: #151515; --card: #1d1c1b; --ink: #f5f5f4; --muted: #a8a29e; --line: #2e2b29; --red: #ef4444; --soft: #2b1816; }
+    .cs button { font: inherit; color: inherit; }
+    .cs [hidden] { display: none !important; }
+    .cs a:focus-visible, .cs button:focus-visible, .cs-panel button:focus-visible, .cs-panel a:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 
-    /* Ocultar la flecha del globo para que quede como tarjeta flotante */
-    .flatpickr-calendar.arrowTop:before, .flatpickr-calendar.arrowTop:after,
-    .flatpickr-calendar.arrowBottom:before, .flatpickr-calendar.arrowBottom:after {
-        display: none !important;
-    }
+    /* Banner bajito */
+    .cs-hero { flex: none; position: relative; overflow: hidden; color: #fff; background-color: #b91c1c; background-image: linear-gradient(180deg, rgba(45, 7, 7, .88) 0%, rgba(60, 9, 9, .74) 50%, rgba(69, 10, 10, .55) 100%), url("{% static 'img/tienda.jpg' %}"); background-size: cover; background-position: 50% 35%; padding: .7rem 1.25rem .8rem; }
+    .cs-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(circle 1.6rem at 72% 40%, rgba(254, 205, 205, .17) calc(100% - 1px), transparent 100%), radial-gradient(circle 6rem at 99% -30%, rgba(254, 205, 205, .1) calc(100% - 1px), transparent 100%), radial-gradient(circle 5rem at -3% 130%, rgba(127, 29, 29, .55) calc(100% - 1px), transparent 100%); }
+    @media (min-width: 900px) { .cs-hero { background-image: linear-gradient(90deg, rgba(45, 7, 7, .92) 0%, rgba(60, 9, 9, .72) 45%, rgba(69, 10, 10, .3) 100%), url("{% static 'img/tienda.jpg' %}"); background-position: 50% 30%; } }
+    .cs-hero__in { position: relative; max-width: 76rem; margin: 0 auto; display: flex; align-items: center; gap: .9rem; }
+    .cs-volver { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; color: #fff; text-decoration: none;
+        background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); transition: background-color .15s; }
+    .cs-volver:hover { background: rgba(255, 255, 255, .28); }
+    .cs-hero h1 { margin: 0; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem); font-weight: 800; font-stretch: 110%; line-height: 1; letter-spacing: -.03em; }
+    .cs-hero p { margin: .2rem 0 0; font-size: .85rem; opacity: .92; }
+    .cs-hist { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: .5rem; height: 2.5rem; padding: 0 1rem; border-radius: 999px; color: #fff; font-size: .88rem; font-weight: 800; text-decoration: none;
+        background: rgba(69, 10, 10, .3); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .3); transition: background-color .15s; }
+    .cs-hist:hover { background: rgba(255, 255, 255, .16); }
 
-    /* Redondear la cabecera interna (mes y año) */
-    .flatpickr-months {
-        border-top-left-radius: 1.5rem !important;
-        border-top-right-radius: 1.5rem !important;
-        overflow: hidden;
-    }
+    .cs-wrap { flex: 1; min-height: 0; width: 100%; max-width: 76rem; margin: 0 auto; padding: .65rem .75rem .7rem; display: flex; flex-direction: column; }
+    .cs-board { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .7rem; padding: .8rem; background: var(--board); border-radius: 1.6rem; }
+    .cs-lbl { margin-bottom: .35rem; font-size: .8rem; font-weight: 800; letter-spacing: .02em; }
 
-    /* --- MODO CLARO --- */
-    .flatpickr-calendar {
-        background: #ffffff !important;
-        border: 1px solid #e4e4e7 !important; /* zinc-200 */
-    }
-    .flatpickr-day { color: #3f3f46 !important; /* zinc-700 */ }
-    .flatpickr-months .flatpickr-month, .flatpickr-current-month .flatpickr-monthDropdown-months, .flatpickr-weekdays, span.flatpickr-weekday {
-        background: #ffffff !important;
-        color: #71717a !important; /* zinc-500 */
-    }
-    .flatpickr-day:hover { background: #f4f4f5 !important; /* zinc-100 */ }
-    
-    /* Día de hoy (Borde sutil) */
-    .flatpickr-day.today {
-        border-color: #a1a1aa !important; /* zinc-400 */
-        color: #3f3f46 !important;
-    }
-    
-    /* Día seleccionado (Rojo) */
-    .flatpickr-day.selected, .flatpickr-day.selected:focus, .flatpickr-day.selected:hover {
-        background: #dc2626 !important; /* red-600 */
-        border-color: #dc2626 !important;
-        color: #ffffff !important;
-    }
+    /* Quién y cuándo */
+    .cs-arriba { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: .9rem; align-items: end; }
+    .cs-gente { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr)); gap: .4rem; }
+    .cs-per { display: flex; align-items: center; gap: .45rem; padding: .3rem .55rem .3rem .3rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); cursor: pointer; font-size: .82rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
+    /* cada persona con su color, igual en el historial */
+    .cs-per { --h: 0; }
+    [data-persona="Hogar"] { --h: 0; } [data-persona="Carlos"] { --h: 210; } [data-persona="Marina"] { --h: 320; } [data-persona="Fernando"] { --h: 140; } [data-persona="Oscar"] { --h: 35; } [data-persona="Sara"] { --h: 265; }
+    .cs-per span { flex: none; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; font-weight: 800; font-size: .8rem;
+        background: hsl(var(--h) 70% 90%); color: hsl(var(--h) 55% 32%); }
+    .dark .cs-per span { background: hsl(var(--h) 30% 22%); color: hsl(var(--h) 70% 78%); }
+    .cs-per[aria-checked="true"] { border-color: var(--red); background: var(--soft); }
+    .cs-ctrl { width: 100%; display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: .35rem .8rem; text-align: left; cursor: pointer;
+        background: var(--card); border: 2px solid var(--line); border-radius: .9rem; }
+    .cs-ctrl[aria-expanded="true"] { border-color: var(--red); }
+    .cs-ctrl .cs-flecha { margin-left: auto; color: var(--muted); font-size: .8rem; }
 
-    /* Fechas futuras deshabilitadas (MODO CLARO) */
-    .flatpickr-day.flatpickr-disabled {
-        color: #d4d4d8 !important; /* zinc-300 - Muy tenue */
-        background: transparent !important;
-        cursor: not-allowed;
-    }
-    .flatpickr-day.flatpickr-disabled:hover {
-        background: transparent !important;
-        color: #d4d4d8 !important;
-    }
+    /* Buscador y categoría, igual que el catálogo */
+    .cs-filtro { flex: none; display: flex; align-items: center; gap: .3rem; padding: .3rem; background: var(--card); border-radius: 999px; box-shadow: 0 0 0 2px var(--line); }
+    .cs-filtro:focus-within { box-shadow: 0 0 0 2px var(--red); }
+    .cs-lupa { flex: none; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; color: var(--red); background: var(--soft); }
+    .cs-filtro input { flex: 1; min-width: 0; height: 2.3rem; border: 0; background: none; outline: 0; font: inherit; font-size: 1rem; color: var(--ink); }
+    .cs-filtro input::placeholder { color: var(--muted); }
+    .cs-catbtn { flex: none; display: flex; align-items: center; gap: .5rem; max-width: 15rem; height: 2.3rem; padding: 0 .9rem; border: 0; border-left: 1px solid var(--line); background: none; font-size: .88rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .cs-catbtn span { overflow: hidden; text-overflow: ellipsis; }
+    .cs-catbtn i { color: var(--muted); font-size: .75rem; }
+    .cs-quitar { flex: none; border: 0; background: none; padding: 0 .7rem; font-size: .8rem; font-weight: 800; color: var(--red); cursor: pointer; }
 
-    /* --- MODO OSCURO --- */
-    .dark .flatpickr-calendar {
-        background: #18181b !important; /* zinc-900 */
-        border: 1px solid #27272a !important; /* zinc-800 */
-    }
-    .dark .flatpickr-day { color: #f4f4f5 !important; /* zinc-100 */ }
-    .dark .flatpickr-months .flatpickr-month, .dark .flatpickr-current-month .flatpickr-monthDropdown-months, .dark .flatpickr-weekdays, .dark span.flatpickr-weekday {
-        background: #18181b !important;
-        color: #a1a1aa !important; /* zinc-400 */
-    }
-    .dark .flatpickr-day:hover { background: #3f3f46 !important; /* zinc-700 */ }
-    .dark .flatpickr-day.prevMonthDay, .dark .flatpickr-day.nextMonthDay { color: #52525b !important; /* zinc-600 */ }
-    
-    /* Día de hoy en modo oscuro */
-    .dark .flatpickr-day.today {
-        border-color: #52525b !important; /* zinc-600 */
-        color: #f4f4f5 !important;
-    }
+    /* Listas que se abren (categoría) */
+    .cs-pop { position: fixed; z-index: 60; display: none; min-width: 14rem; max-height: 18rem; overflow-y: auto; padding: .4rem; background: var(--card); border-radius: 1rem;
+        box-shadow: 0 1rem 2.4rem -.6rem rgba(0, 0, 0, .35), 0 0 0 1px var(--line); }
+    .cs-pop.abierto { display: block; animation: cs-sube .16s ease-out; }
+    @keyframes cs-sube { from { opacity: 0; transform: translateY(-.3rem); } }
+    .cs-op { width: 100%; display: flex; align-items: center; gap: .55rem; padding: .5rem .6rem; border: 0; border-radius: .7rem; background: none; text-align: left; cursor: pointer; font-size: .9rem; font-weight: 600; }
+    .cs-op:hover, .cs-op:focus-visible { background: var(--page); outline: 0; }
+    .cs-op[aria-selected="true"] { background: var(--soft); font-weight: 800; }
+    .cs-op i { width: .7rem; height: .7rem; border-radius: 50%; background: hsl(var(--h) 65% 60%); }
 
-    /* Fechas futuras deshabilitadas (MODO OSCURO) */
-    .dark .flatpickr-day.flatpickr-disabled {
-        color: #3f3f46 !important; /* zinc-700 - Muy tenue */
-        background: transparent !important;
-    }
-    .dark .flatpickr-day.flatpickr-disabled:hover {
-        background: transparent !important;
-        color: #3f3f46 !important;
-    }
+    /* Productos */
+    .cs-prods { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .55rem; align-content: start; padding: .15rem .15rem .5rem; }
+    .cs-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .7rem .5rem .65rem; text-align: center; cursor: pointer;
+        background: var(--card); border: 2px solid var(--line); border-radius: 1rem; transition: border-color .15s, transform .1s; }
+    .cs-tile:hover { border-color: #d6ccc8; }
+    .dark .cs-tile:hover { border-color: #44403c; }
+    .cs-tile:active { transform: scale(.97); }
+    .cs-tile[disabled] { opacity: .55; cursor: default; }
+    .cs-foto { flex: none; width: 3rem; height: 3rem; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-weight: 800; font-size: 1.15rem;
+        background: hsl(var(--h) 70% 92%); color: hsl(var(--h) 55% 35%); }
+    .dark .cs-foto { background: hsl(var(--h) 30% 20%); color: hsl(var(--h) 70% 78%); }
+    .cs-foto img { width: 100%; height: 100%; object-fit: cover; }
+    .cs-tile b { font-size: .84rem; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .cs-tile small { font-size: .72rem; color: var(--muted); }
+    .cs-tile em { font-style: normal; font-size: .82rem; font-weight: 800; color: var(--red); }
+    .cs-tile.en { border-color: var(--red); background: var(--soft); }
+    .cs-tile.en::after { content: attr(data-lleva); position: absolute; top: .4rem; right: .4rem; min-width: 1.35rem; height: 1.35rem; padding: 0 .3rem; border-radius: 999px;
+        background: #b91c1c; color: #fff; font-size: .74rem; font-weight: 800; display: grid; place-items: center; }
+    .cs-vacio { grid-column: 1 / -1; padding: 2rem 1rem; text-align: center; color: var(--muted); font-size: .9rem; }
+    .cs-vacio b { display: block; color: var(--ink); font-size: 1rem; margin-bottom: .2rem; }
 
-    /* =========================================
-       FOOTER DEL CALENDARIO (FECHA + BOTÓN)
-       ========================================= */
-    .flatpickr-footer {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        padding: 12px 16px;
-        background: #ffffff;
-        border-top: 1px solid #e4e4e7;
-        border-radius: 0 0 1.5rem 1.5rem; /* Coincide con el borde inferior */
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    .dark .flatpickr-footer {
-        background: #18181b;
-        border-top: 1px solid #27272a;
-    }
+    /* Botón de la canasta (siempre a la vista) */
+    .cs-canbtn { position: fixed; z-index: 45; right: 1.25rem; bottom: 1.25rem; display: flex; align-items: center; gap: .7rem; height: 3.4rem; padding: 0 1.2rem 0 .5rem; border: 0; border-radius: 999px; cursor: pointer;
+        color: #fff; background: #b91c1c; box-shadow: 0 0 0 .3rem rgba(185, 28, 28, .18), 0 .9rem 1.8rem -.6rem rgba(127, 29, 29, .7); font-weight: 800; transition: transform .15s, background-color .15s; }
+    .cs-canbtn:hover { background: #991b1b; }
+    .cs-canbtn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .cs-canbtn__ic { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: rgba(255, 255, 255, .18); font-size: 1.1rem; }
+    .cs-canbtn__n { position: absolute; top: -.3rem; right: -.35rem; min-width: 1.3rem; height: 1.3rem; padding: 0 .3rem; border-radius: 999px; background: #fff; color: #b91c1c; font-size: .72rem; display: grid; place-items: center; }
+    .cs-canbtn__t { display: grid; text-align: left; line-height: 1.1; }
+    .cs-canbtn__t small { font-size: .7rem; font-weight: 600; opacity: .85; }
+    .cs-canbtn__t b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+    .cs-canbtn.salta { animation: cs-salta .35s ease-out; }
+    @keyframes cs-salta { 40% { transform: scale(1.08); } }
 
-    /* Texto de vista previa */
-    .flatpickr-preview {
-        font-size: 0.875rem;
-        font-weight: 600;
-        color: #71717a; /* zinc-500 */
-        text-transform: capitalize;
-    }
-    .dark .flatpickr-preview { color: #a1a1aa; /* zinc-400 */ }
+    /* Canasta en el lateral */
+    .cs-panel { position: fixed; z-index: 70; top: 0; right: 0; bottom: 0; width: min(25rem, 100vw); display: flex; flex-direction: column; gap: .7rem; padding: 1rem;
+        color: var(--ink); background: var(--card); box-shadow: -1.5rem 0 3rem -1.5rem rgba(0, 0, 0, .5); transform: translateX(105%); visibility: hidden;
+        transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s .28s; font-family: "Archivo", Verdana, Tahoma, sans-serif; }
+    .cs-panel.abierto { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+    .cs-velo { position: fixed; z-index: 65; inset: 0; background: rgba(15, 15, 15, .45); opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+    .cs-velo.abierto { opacity: 1; visibility: visible; transition: opacity .25s; }
+    html:has(.cs-panel.abierto) { overflow: hidden; }
+    .cs-panel__cab { display: flex; align-items: center; gap: .6rem; }
+    .cs-panel__cab h2 { flex: 1; margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .cs-panel__cab h2 i { color: var(--red); margin-right: .3rem; }
+    .cs-x { flex: none; width: 2.3rem; height: 2.3rem; border: 0; border-radius: 50%; background: var(--page); cursor: pointer; }
+    .cs-resumen { font-size: .85rem; color: var(--muted); }
+    .cs-resumen b { color: var(--ink); }
+    .cs-items { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -.2rem; padding: 0 .2rem; }
+    .cs-item { display: flex; align-items: center; gap: .55rem; padding: .5rem 0; border-bottom: 1px dashed var(--line); }
+    .cs-item .cs-foto { width: 2.3rem; height: 2.3rem; font-size: .9rem; }
+    .cs-item__t { flex: 1; min-width: 0; }
+    .cs-item__t b { display: block; font-size: .9rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cs-item__t span { display: block; font-size: .74rem; color: var(--muted); }
+    .cs-cant { flex: none; display: flex; align-items: center; gap: .1rem; padding: .15rem; border-radius: .7rem; background: var(--page); }
+    .cs-cant button { width: 1.9rem; height: 1.9rem; border: 0; border-radius: .55rem; background: var(--soft); color: var(--red); font-weight: 800; cursor: pointer; }
+    .cs-cant button:disabled { opacity: .35; cursor: default; }
+    .cs-cant output { min-width: 1.7rem; text-align: center; font-weight: 800; font-size: .92rem; }
+    .cs-sub { flex: none; min-width: 4.5rem; text-align: right; font-weight: 800; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    .cs-quitar1 { flex: none; width: 1.8rem; height: 1.8rem; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+    .cs-quitar1:hover { color: var(--red); background: var(--soft); }
+    .cs-nada { padding: 2.5rem 1rem; text-align: center; color: var(--muted); }
+    .cs-nada i { display: block; font-size: 2rem; margin-bottom: .5rem; opacity: .5; }
+    .cs-total { flex: none; display: flex; justify-content: space-between; align-items: baseline; padding: .65rem .85rem; border-radius: .9rem; background: var(--board); font-weight: 800; }
+    .cs-total b { font-size: 1.5rem; color: var(--red); font-variant-numeric: tabular-nums; }
+    .cs-error { flex: none; padding: .55rem .8rem; border-radius: .8rem; background: var(--soft); color: var(--red); font-size: .85rem; font-weight: 700; }
+    .cs-btns { flex: none; display: flex; gap: .5rem; }
+    .cs-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 2.85rem; padding: 0 1.2rem; border-radius: 999px; border: 2px solid #b91c1c;
+        background: #b91c1c; color: #fff !important; font-weight: 800; font-size: .95rem; cursor: pointer; text-decoration: none; white-space: nowrap; }
+    .cs-btn:hover { background: #7f1d1d; border-color: #7f1d1d; }
+    .cs-btn:disabled { opacity: .6; cursor: default; }
+    .cs-btn--linea { background: transparent; color: var(--ink) !important; border-color: var(--line); }
+    .cs-btn--linea:hover { background: var(--page); border-color: var(--line); }
+    .cs-btns .cs-btn:last-child { flex: 1; }
 
-    /* Botón de Aceptar */
-    .flatpickr-ok-btn {
-        padding: 0.4rem 1.5rem;
-        background: #dc2626;
-        color: #ffffff;
-        font-weight: bold;
-        font-size: 0.875rem;
-        border-radius: 0.75rem;
-        transition: background 0.2s;
-        cursor: pointer;
+    /* Calendario */
+    .cs-cal { position: fixed; z-index: 75; width: 17.5rem; display: none; padding: .75rem; background: var(--card); color: var(--ink); border-radius: 1.1rem;
+        box-shadow: 0 1rem 2.4rem -.6rem rgba(0, 0, 0, .35), 0 0 0 1px var(--line); font-family: "Archivo", Verdana, Tahoma, sans-serif; }
+    .cs-cal.abierto { display: block; animation: cs-sube .16s ease-out; }
+    .cs-cal__cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: .45rem; font-weight: 800; }
+    .cs-cal__cab button { width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: var(--page); cursor: pointer; }
+    .cs-cal__cab button:disabled { opacity: .3; cursor: default; }
+    .cs-cal__g { display: grid; grid-template-columns: repeat(7, 1fr); gap: .15rem; text-align: center; }
+    .cs-cal__g span { padding: .2rem 0; font-size: .68rem; font-weight: 800; color: var(--muted); }
+    .cs-cal__g button { aspect-ratio: 1; border: 0; border-radius: 50%; background: none; font-size: .82rem; font-weight: 600; cursor: pointer; }
+    .cs-cal__g button:hover { background: var(--soft); }
+    .cs-cal__g button.es-hoy { box-shadow: inset 0 0 0 2px var(--red); }
+    .cs-cal__g button[aria-pressed="true"] { background: #b91c1c; color: #fff; font-weight: 800; }
+    .cs-cal__g button:disabled { opacity: .3; cursor: default; background: none; }
+    .cs-cal__pie { display: flex; gap: .4rem; margin-top: .5rem; }
+    .cs-cal__pie button { flex: 1; padding: .45rem; border: 0; border-radius: 999px; font-size: .78rem; font-weight: 800; background: var(--soft); color: var(--red); cursor: pointer; }
+
+    /* Celular */
+    @media (max-width: 767px) {
+        .cs-hero { padding: .55rem .9rem .65rem; }
+        .cs-hero p { display: none; }
+        .cs-volver { width: 2.1rem; height: 2.1rem; }
+        .cs-hist { height: 2.2rem; padding: 0 .8rem; font-size: .8rem; }
+        .cs-wrap { padding: .55rem .55rem 0; }
+        .cs-board { gap: .55rem; padding: .65rem .65rem 0; border-radius: 1.3rem 1.3rem 0 0; }
+        .cs-arriba { grid-template-columns: 1fr; gap: .5rem; }
+        .cs-gente { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
+        .cs-per { font-size: .76rem; padding: .2rem .45rem .2rem .2rem; }
+        .cs-per span { width: 1.55rem; height: 1.55rem; font-size: .72rem; }
+        .cs-fecha .cs-lbl { display: none; }
+        .cs-catbtn { max-width: 9rem; padding: 0 .6rem; font-size: .8rem; }
+        .cs-prods { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; padding-bottom: 5rem; }
+        .cs-tile { padding: .55rem .4rem .5rem; }
+        .cs-foto { width: 2.6rem; height: 2.6rem; }
+        /* en el celular la canasta es una barra abajo a lo ancho */
+        .cs-canbtn { left: .75rem; right: .75rem; bottom: .75rem; justify-content: flex-start; }
+        .cs-canbtn::after { content: "Ver canasta"; margin-left: auto; font-size: .9rem; }
+        .cs-item .cs-foto { display: none; }
     }
-    .flatpickr-ok-btn:hover { background: #b91c1c; }
+    @media (max-width: 767px) and (max-height: 680px) { .cs-lbl { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .cs *, .cs-panel, .cs-velo, .cs-cal, .cs-pop { animation: none !important; transition: none !important; } }
 </style>
 
-<div class="min-h-screen w-full bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 py-8 px-4 sm:px-6 lg:px-10">
-    <div class="w-full max-w-4xl mx-auto space-y-6">
-
-        <!-- ENCABEZADO -->
-        <div class="relative overflow-hidden bg-red-600 rounded-3xl shadow-xl shadow-red-900/20 p-6 sm:p-8">
-            <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-white/10"></div>
-            <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-                <div>
-                    <div class="flex items-center gap-2 text-red-100 mb-2">
-                        <a href="{% url 'ver_consumo' %}" class="hover:text-white transition-colors flex items-center gap-1 text-xs font-bold uppercase tracking-widest">
-                            <i class="fa-solid fa-arrow-left"></i> Volver a consumos
-                        </a>
-                    </div>
-                    <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Nuevo consumo</h1>
-                    <p class="text-red-100 text-sm mt-1">Registra los productos retirados de la tienda.</p>
-                </div>
-                <div class="w-14 h-14 shrink-0 rounded-2xl bg-white/10 flex items-center justify-center text-white">
-                    <i class="fa-solid fa-cart-plus text-2xl"></i>
-                </div>
+<div class="cs" id="cs" data-hoy="{{ hoy|date:'Y-m-d' }}">
+    <header class="cs-hero">
+        <div class="cs-hero__in">
+            <a class="cs-volver" href="{% url 'ver_consumo' %}" aria-label="Volver a consumos"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+            <div>
+                <h1>Nuevo consumo</h1>
+                <p>Lo que la casa saca de la tienda. Se descuenta del inventario.</p>
             </div>
+            <a class="cs-hist" href="{% url 'ver_consumo' %}"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Historial</a>
         </div>
+    </header>
 
-        <form id="formConsumo" class="space-y-5">
+    <div class="cs-wrap">
+        <section class="cs-board">
             {% csrf_token %}
-
-            <!-- SECCIÓN 1: PERSONA Y FECHA -->
-            <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl shadow-sm p-6">
-                <div class="flex items-center gap-3 mb-5">
-                    <div class="w-8 h-8 rounded-full bg-red-100 dark:bg-red-950 flex items-center justify-center text-red-600 dark:text-red-400 font-black">1</div>
-                    <h2 class="text-lg font-black">Datos del consumo</h2>
+            <div class="cs-arriba">
+                <div>
+                    <div class="cs-lbl" id="lbl-persona">¿Quién se lo lleva?</div>
+                    <div class="cs-gente" role="radiogroup" aria-labelledby="lbl-persona">
+                        {% for valor, texto in personas_choices %}
+                            <button type="button" class="cs-per" role="radio" aria-checked="{% if forloop.first %}true{% else %}false{% endif %}" data-valor="{{ valor }}" data-persona="{{ valor }}">
+                                <span>{% if valor == 'Hogar' %}<i class="fa-solid fa-house" aria-hidden="true"></i>{% else %}{{ texto|slice:":1" }}{% endif %}</span>{{ texto }}
+                            </button>
+                        {% endfor %}
+                    </div>
                 </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-black uppercase tracking-wider text-zinc-500 mb-2">Persona</label>
-                        <div class="relative">
-                            <select id="persona_id" required class="w-full h-12 px-4 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl text-sm font-medium outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/10 appearance-none cursor-pointer">
-                                <option value="">Selecciona una persona...</option>
-                                {% for valor, texto in personas_choices %}
-                                    <option value="{{ valor }}">{{ texto }}</option>
-                                {% endfor %}
-                            </select>
-                            <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none text-xs"></i>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-black uppercase tracking-wider text-zinc-500 mb-2">Fecha</label>
-                        <div class="relative" id="date-input-container">
-                            <i class="fa-solid fa-calendar-days absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none"></i>
-                            <input type="text" id="fecha" required readonly placeholder="Selecciona una fecha..." class="w-full h-12 pl-11 pr-10 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl text-sm outline-none focus:border-red-500 cursor-pointer">
-                            <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none text-xs"></i>
-                        </div>
-                    </div>
+                <div class="cs-fecha">
+                    <div class="cs-lbl" id="lbl-fecha">Fecha</div>
+                    <button type="button" class="cs-ctrl" id="btn-fecha" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="lbl-fecha btn-fecha">
+                        <i class="fa-regular fa-calendar" style="color: var(--red)" aria-hidden="true"></i>
+                        <span><b id="fecha-txt" style="font-size: .92rem">Hoy</b> <span id="fecha-sub" style="color: var(--muted); font-size: .8rem"></span></span>
+                        <i class="fa-solid fa-chevron-down cs-flecha" aria-hidden="true"></i>
+                    </button>
                 </div>
             </div>
 
-            <!-- SECCIÓN 2: PRODUCTOS -->
-            <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl shadow-sm p-6">
-                <div class="flex items-center gap-3 mb-5">
-                    <div class="w-8 h-8 rounded-full bg-red-100 dark:bg-red-950 flex items-center justify-center text-red-600 dark:text-red-400 font-black">2</div>
-                    <h2 class="text-lg font-black">Productos retirados</h2>
-                </div>
-
-                <!-- Buscador -->
-                <div class="mb-6 relative">
-                    <label class="block text-xs font-black uppercase tracking-wider text-zinc-500 mb-2">Buscar producto</label>
-                    <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400"></i>
-                        <input type="text" id="buscadorProducto" autocomplete="off" placeholder="Escribe el nombre del producto..." class="w-full h-12 pl-11 pr-4 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl text-sm outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/10">
-                    </div>
-                    <!-- Dropdown de resultados -->
-                    <div id="resultadosProducto" class="hidden absolute z-20 mt-2 w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-2xl max-h-72 overflow-y-auto"></div>
-                </div>
-
-                <div class="bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-zinc-100 dark:bg-zinc-800 text-zinc-500 text-[10px] uppercase tracking-wider">
-                                <th class="p-4 font-black">Producto</th>
-                                <th class="p-4 font-black text-center w-32">Cant.</th>
-                                <th class="p-4 font-black text-right w-24">Precio</th>
-                                <th class="p-4 font-black text-right w-24">Subtotal</th>
-                                <th class="w-12"></th>
-                            </tr>
-                        </thead>
-                        <tbody id="listaItems" class="divide-y divide-zinc-200 dark:divide-zinc-800">
-                            <tr id="filaVacia">
-                                <td colspan="5" class="text-center py-10 text-zinc-400">
-                                    <i class="fa-solid fa-cart-shopping text-3xl mb-2 opacity-50"></i>
-                                    <p class="text-sm">Aún no has agregado productos.</p>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <div class="p-5 border-t-2 border-dashed border-zinc-200 dark:border-zinc-700 flex justify-between items-center bg-white dark:bg-zinc-900">
-                        <span class="text-sm font-bold text-zinc-500 uppercase tracking-wider">Total</span>
-                        <span id="totalGeneral" class="text-2xl font-black text-red-600 dark:text-red-400">$0</span>
-                    </div>
-                </div>
+            <div class="cs-filtro" role="search">
+                <span class="cs-lupa" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <label class="sr-only" for="buscar">Buscar productos por nombre</label>
+                <input type="search" id="buscar" placeholder="Buscar producto…" autocomplete="off">
+                <button type="button" class="cs-quitar" id="quitar" hidden>Quitar</button>
+                {% if categorias %}
+                    <button type="button" class="cs-catbtn" id="btn-cat" aria-haspopup="listbox" aria-expanded="false"><span id="cat-txt">Todas las categorías</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                {% endif %}
             </div>
 
-            <!-- BOTONES -->
-            <div class="flex flex-col-reverse sm:flex-row gap-3">
-                <a href="{% url 'ver_consumo' %}" class="flex-1 h-12 flex items-center justify-center bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-2xl font-bold text-sm transition-all">
-                    Cancelar
-                </a>
-                <button type="submit" id="btnGuardar" class="flex-1 h-12 flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-bold text-sm shadow-md shadow-red-600/20 transition-all disabled:opacity-70 disabled:cursor-not-allowed">
-                    <i class="fa-solid fa-check"></i> <span>Guardar consumo</span>
-                </button>
+            <div class="cs-prods" id="prods" aria-label="Productos: toca uno para agregarlo a la canasta">
+                {% for p in productos %}
+                    <button type="button" class="cs-tile" data-id="{{ p.pk }}" data-nombre="{{ p.nombre }}" data-cat="{{ p.categoria_id|default:'' }}"
+                            data-precio="{{ p.precio_unitario|floatformat:0 }}" data-n="{{ p.existencias }}" style="--h: {{ p.categoria_id|tono }}"
+                            aria-label="Agregar {{ p.nombre }}">
+                        <span class="cs-foto">{% if p.imagen %}<img src="{{ p.imagen|foto:160 }}" alt="" loading="lazy" decoding="async">{% else %}{{ p.nombre|slice:":1"|upper }}{% endif %}</span>
+                        <b>{{ p.nombre }}</b>
+                        <small>Quedan {{ p.existencias }}</small>
+                        <em class="js-precio">${{ p.precio_unitario|floatformat:0 }}</em>
+                    </button>
+                {% empty %}
+                    <p class="cs-vacio"><b>No hay productos para sacar</b>Todos están suspendidos o sin unidades.</p>
+                {% endfor %}
+                <p class="cs-vacio" id="sin-filtro" hidden><b>No encontramos productos con ese filtro</b>Prueba con otra palabra o con otra categoría.</p>
             </div>
-        </form>
+        </section>
     </div>
 </div>
 
+<!-- Botón de la canasta -->
+<button type="button" class="cs-canbtn cs-fuera" id="btn-canasta" aria-controls="panel" aria-expanded="false">
+    <span class="cs-canbtn__ic"><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i><span class="cs-canbtn__n" id="can-n">0</span></span>
+    <span class="cs-canbtn__t"><small>Canasta</small><b id="can-total">$0</b></span>
+</button>
+
+<!-- Canasta en el lateral -->
+<div class="cs-velo" id="velo"></div>
+<aside class="cs-panel cs-fuera" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-t">
+    <div class="cs-panel__cab">
+        <h2 id="panel-t"><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>La canasta</h2>
+        <button type="button" class="cs-x" id="cerrar-panel" aria-label="Cerrar la canasta"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <p class="cs-resumen" id="resumen"></p>
+    <div class="cs-items" id="items"></div>
+    <div class="cs-total"><span id="total-t">Total</span><b id="total">$0</b></div>
+    <p class="cs-error" id="error" role="alert" hidden></p>
+    <div class="cs-btns">
+        <a class="cs-btn cs-btn--linea" href="{% url 'ver_consumo' %}">Cancelar</a>
+        <button type="button" class="cs-btn" id="guardar"><i class="fa-solid fa-check" aria-hidden="true"></i>Guardar consumo</button>
+    </div>
+</aside>
+
+<div class="cs-pop cs-fuera" id="pop-cat" role="listbox" aria-label="Categoría">
+    <button type="button" class="cs-op" role="option" data-cat="" aria-selected="true">Todas las categorías</button>
+    {% for c in categorias %}
+        <button type="button" class="cs-op" role="option" data-cat="{{ c.pk }}" aria-selected="false" style="--h: {{ c.pk|tono }}"><i></i>{{ c.nombre }}</button>
+    {% endfor %}
+</div>
+<div class="cs-cal cs-fuera" id="cal" role="dialog" aria-label="Elegir la fecha del consumo"></div>
+
 <script>
-(function() {
-    const items = [];
-    const buscador = document.getElementById('buscadorProducto');
-    const resultados = document.getElementById('resultadosProducto');
-    const listaItems = document.getElementById('listaItems');
-    const totalGeneral = document.getElementById('totalGeneral');
-    const btnGuardar = document.getElementById('btnGuardar');
-    const fechaInput = document.getElementById('fecha');
-    const dateContainer = document.getElementById('date-input-container');
+(function () {
+    var raiz = document.getElementById('cs');
+    if (!raiz) return;
+    var $ = function (id) { return document.getElementById(id); };
+    var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    var DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+    function pesos(n) { return '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+    function fechaDe(iso) { var p = (iso || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null; }
+    function isoDe(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    var hoy = fechaDe(raiz.dataset.hoy) || new Date(); hoy.setHours(0, 0, 0, 0);
+    var tiles = Array.prototype.slice.call(document.querySelectorAll('.cs-tile'));
+    tiles.forEach(function (t) { t.querySelector('.js-precio').textContent = pesos(+t.dataset.precio); });
 
-    // --- INICIALIZACIÓN DEL CALENDARIO (FLATPICKR) ---
-    const fp = flatpickr("#fecha", {
-        locale: "es",
-        dateFormat: "Y-m-d",
-        maxDate: "today", // Deshabilita fechas futuras
-        defaultDate: "today",
-        disableMobile: true,
-        clickOpens: false, // Desactivamos la apertura por defecto para controlarla nosotros
-        closeOnSelect: false, // Evita que se cierre al hacer clic en un día
-        onChange: function(selectedDates, dateStr, instance) {
-            const preview = document.getElementById('date-preview');
-            if (preview && selectedDates.length > 0) {
-                preview.textContent = instance.formatDate(selectedDates[0], "d M, Y");
-            }
-        },
-        onReady: function(selectedDates, dateStr, instance) {
-            // 1. Crear el contenedor del footer
-            const footer = document.createElement("div");
-            footer.className = "flatpickr-footer";
+    /* ---------- estado ---------- */
+    var persona = (document.querySelector('.cs-per[aria-checked="true"]') || {}).dataset;
+    persona = persona ? persona.valor : '';
+    var fecha = new Date(hoy);
+    var canasta = [];          // { id, nombre, precio, max, cant, tile }
 
-            // 2. Crear el texto de vista previa (Izquierda)
-            const preview = document.createElement("span");
-            preview.className = "flatpickr-preview";
-            preview.id = "date-preview";
-            if (selectedDates.length > 0) {
-                preview.textContent = instance.formatDate(selectedDates[0], "d M, Y");
-            }
-
-            // 3. Crear el botón de Aceptar (Derecha)
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "flatpickr-ok-btn";
-            btn.textContent = "Aceptar";
-            btn.onclick = function() {
-                instance.close(); // Cierra el calendario al confirmar
-            };
-
-            // 4. Armar el footer
-            footer.appendChild(preview);
-            footer.appendChild(btn);
-            instance.calendarContainer.appendChild(footer);
-        }
+    /* ---------- persona ---------- */
+    document.querySelectorAll('.cs-per').forEach(function (b) {
+        b.addEventListener('click', function () {
+            persona = b.dataset.valor;
+            document.querySelectorAll('.cs-per').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
+            pintar();
+        });
     });
 
-    // Hacer que el contenedor completo del input abra/cierre el calendario
-    dateContainer.addEventListener('click', function() {
-        fp.toggle();
+    /* ---------- listas que se abren (categoría y calendario) ---------- */
+    var abierto = null;
+    function cerrarPop() { if (!abierto) return; abierto.pop.classList.remove('abierto'); abierto.btn.setAttribute('aria-expanded', 'false'); abierto = null; }
+    function abrirPop(btn, pop, ancho) {
+        if (abierto && abierto.pop === pop) { cerrarPop(); return; }
+        cerrarPop();
+        pop.classList.add('abierto');
+        btn.setAttribute('aria-expanded', 'true');
+        abierto = { btn: btn, pop: pop };
+        ubicar();
+        var f = pop.querySelector('[aria-selected="true"], [aria-pressed="true"]') || pop.querySelector('button');
+        if (f) f.focus({ preventScroll: true });
+    }
+    function ubicar() {
+        // se acomoda donde quepa sin salirse de la pantalla
+        if (!abierto) return;
+        var r = abierto.btn.getBoundingClientRect(), p = abierto.pop, alto = p.offsetHeight, ancho = p.offsetWidth;
+        var top = r.bottom + 6;
+        if (top + alto > innerHeight - 8) top = r.top - alto - 6;
+        if (top < 8) top = Math.max(8, innerHeight - alto - 8);
+        p.style.top = top + 'px';
+        p.style.left = Math.min(Math.max(8, r.right - ancho), innerWidth - ancho - 8) + 'px';
+    }
+    document.addEventListener('click', function (e) {
+        if (abierto && !abierto.pop.contains(e.target) && !abierto.btn.contains(e.target)) cerrarPop();
     });
+    window.addEventListener('resize', cerrarPop);
+    window.addEventListener('scroll', ubicar, true);
 
-    // Toasts Elegantes
-    function mostrarAlerta(mensaje, tipo = 'error') {
-        const toast = document.createElement('div');
-        toast.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[100] px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-bold transition-all duration-300 transform -translate-y-20 opacity-0 ${
-            tipo === 'error' ? 'bg-red-600 text-white' : 'bg-green-600 text-white'
-        }`;
-        toast.innerHTML = `<i class="fa-solid ${tipo === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'} text-lg"></i><span>${mensaje}</span>`;
-        document.body.appendChild(toast);
-        setTimeout(() => toast.classList.remove('-translate-y-20', 'opacity-0'), 10);
-        setTimeout(() => {
-            toast.classList.add('-translate-y-20', 'opacity-0');
-            setTimeout(() => toast.remove(), 300);
-        }, 3500);
+    /* ---------- filtro: nombre + categoría ---------- */
+    var buscar = $('buscar'), quitar = $('quitar'), categoria = '';
+    function sinTildes(t) { return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+    function filtrar() {
+        var q = sinTildes(buscar.value.trim()), hay = 0;
+        tiles.forEach(function (t) {
+            var si = (!q || sinTildes(t.dataset.nombre).indexOf(q) >= 0) && (!categoria || t.dataset.cat === categoria);
+            t.hidden = !si; if (si) hay++;
+        });
+        $('sin-filtro').hidden = hay > 0 || !tiles.length;
+        quitar.hidden = !q && !categoria;
+    }
+    buscar.addEventListener('input', filtrar);
+    quitar.addEventListener('click', function () { buscar.value = ''; ponerCat(''); buscar.focus(); });
+    var btnCat = $('btn-cat'), popCat = $('pop-cat');
+    function ponerCat(c) {
+        categoria = c;
+        popCat.querySelectorAll('.cs-op').forEach(function (o) { o.setAttribute('aria-selected', String(o.dataset.cat === c)); });
+        if (btnCat) $('cat-txt').textContent = popCat.querySelector('[data-cat="' + c + '"]').textContent.trim();
+        filtrar();
+    }
+    if (btnCat) {
+        btnCat.addEventListener('click', function () { abrirPop(btnCat, popCat); });
+        popCat.addEventListener('click', function (e) { var o = e.target.closest('.cs-op'); if (o) { ponerCat(o.dataset.cat); cerrarPop(); btnCat.focus(); } });
+        popCat.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+            e.preventDefault();
+            var ops = Array.prototype.slice.call(popCat.querySelectorAll('.cs-op')), i = ops.indexOf(document.activeElement);
+            ops[Math.max(0, Math.min(ops.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
+        });
     }
 
-    // Buscador dinámico
-    let timeout;
-    buscador.addEventListener('input', () => {
-        clearTimeout(timeout);
-        const q = buscador.value.trim();
-        if (q.length < 1) { resultados.classList.add('hidden'); return; }
-
-        timeout = setTimeout(async () => {
-            try {
-                const res = await fetch(`{% url 'api_buscar_productos' %}?q=${encodeURIComponent(q)}`);
-                const data = await res.json();
-                if (!data.productos || data.productos.length === 0) {
-                    resultados.innerHTML = `<div class="p-4 text-sm text-zinc-500">Sin resultados</div>`;
-                } else {
-                    resultados.innerHTML = data.productos.map(p => `
-                        <button type="button" onclick='agregarItem(${JSON.stringify(p)})' class="w-full text-left px-4 py-3 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors flex items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 last:border-0">
-                            <span class="text-sm font-bold truncate">${p.nombre}</span>
-                            <span class="text-xs font-black text-red-600 dark:text-red-400">$${Number(p.precio).toLocaleString()}</span>
-                        </button>
-                    `).join('');
-                }
-                resultados.classList.remove('hidden');
-            } catch (err) { console.error(err); }
-        }, 250);
-    });
-
-    document.addEventListener('click', e => {
-        if (!buscador.contains(e.target) && !resultados.contains(e.target)) resultados.classList.add('hidden');
-    });
-
-    // Funciones de la tabla
-    window.agregarItem = (prod) => {
-        const existe = items.find(i => i.producto_id === prod.id);
-        if (existe) existe.cantidad += 1;
-        else items.push({ producto_id: prod.id, nombre: prod.nombre, precio: Number(prod.precio), cantidad: 1 });
-        buscador.value = '';
-        resultados.classList.add('hidden');
-        renderItems();
-    };
-
-    window.cambiarCantidad = (idx, delta) => {
-        items[idx].cantidad = Math.max(1, items[idx].cantidad + delta);
-        renderItems();
-    };
-
-    window.setCantidad = (idx, val) => {
-        const n = parseInt(val, 10);
-        items[idx].cantidad = (isNaN(n) || n < 1) ? 1 : n;
-        renderItems();
-    };
-
-    window.eliminarItem = (idx) => {
-        items.splice(idx, 1);
-        renderItems();
-    };
-
-    function renderItems() {
-        if (items.length === 0) {
-            listaItems.innerHTML = `
-                <tr>
-                    <td colspan="5" class="text-center py-10 text-zinc-400">
-                        <i class="fa-solid fa-cart-shopping text-3xl mb-2 opacity-50"></i>
-                        <p class="text-sm">Aún no has agregado productos.</p>
-                    </td>
-                </tr>`;
-            totalGeneral.textContent = '$0';
-            return;
-        }
-
-        let total = 0;
-        listaItems.innerHTML = items.map((item, idx) => {
-            const subtotal = item.precio * item.cantidad;
-            total += subtotal;
-            return `
-                <tr class="hover:bg-white dark:hover:bg-zinc-800/50 transition-colors">
-                    <td class="p-4 font-bold text-sm">${item.nombre}</td>
-                    <td class="p-4 text-center">
-                        <div class="inline-flex items-center bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl overflow-hidden shadow-sm">
-                            <button type="button" onclick="cambiarCantidad(${idx}, -1)" class="w-8 h-8 flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600"><i class="fa-solid fa-minus text-[10px]"></i></button>
-                            <input type="number" min="1" value="${item.cantidad}" onchange="setCantidad(${idx}, this.value)" class="w-10 h-8 text-center bg-transparent text-sm font-bold outline-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none m-0">
-                            <button type="button" onclick="cambiarCantidad(${idx}, 1)" class="w-8 h-8 flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600"><i class="fa-solid fa-plus text-[10px]"></i></button>
-                        </div>
-                    </td>
-                    <td class="p-4 text-right text-xs text-zinc-500">$${item.precio.toLocaleString()}</td>
-                    <td class="p-4 text-right font-black text-sm">$${subtotal.toLocaleString()}</td>
-                    <td class="p-4 text-right">
-                        <button type="button" onclick="eliminarItem(${idx})" class="w-8 h-8 inline-flex items-center justify-center text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors">
-                            <i class="fa-solid fa-trash text-xs"></i>
-                        </button>
-                    </td>
-                </tr>
-            `;
-        }).join('');
-        totalGeneral.textContent = '$' + total.toLocaleString();
+    /* ---------- fecha ---------- */
+    var btnFecha = $('btn-fecha'), cal = $('cal'), vista = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+    function mostrarFecha() {
+        var ayer = new Date(hoy); ayer.setDate(hoy.getDate() - 1);
+        var corto = DIAS[fecha.getDay()] + ' ' + fecha.getDate() + ' ' + MESES[fecha.getMonth()].slice(0, 3);
+        $('fecha-txt').textContent = +fecha === +hoy ? 'Hoy' : +fecha === +ayer ? 'Ayer' : corto;
+        $('fecha-sub').textContent = +fecha === +hoy || +fecha === +ayer ? corto : '';
     }
+    function pintarCal() {
+        var y = vista.getFullYear(), m = vista.getMonth();
+        var html = '<div class="cs-cal__cab"><button type="button" data-mes="-1" aria-label="Mes anterior"><i class="fa-solid fa-chevron-left"></i></button>'
+            + '<span>' + MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1) + ' ' + y + '</span>'
+            + '<button type="button" data-mes="1" aria-label="Mes siguiente"' + (y === hoy.getFullYear() && m === hoy.getMonth() ? ' disabled' : '') + '><i class="fa-solid fa-chevron-right"></i></button></div>'
+            + '<div class="cs-cal__g"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>';
+        for (var v = (new Date(y, m, 1).getDay() + 6) % 7; v > 0; v--) html += '<i></i>';
+        for (var d = 1, dias = new Date(y, m + 1, 0).getDate(); d <= dias; d++) {
+            var f = new Date(y, m, d);
+            html += '<button type="button" data-dia="' + isoDe(f) + '"' + (+f === +hoy ? ' class="es-hoy"' : '')
+                + ' aria-pressed="' + (+f === +fecha) + '"' + (f > hoy ? ' disabled' : '') + ' aria-label="' + d + ' de ' + MESES[m] + '">' + d + '</button>';
+        }
+        cal.innerHTML = html + '</div><div class="cs-cal__pie"><button type="button" data-rapido="0">Hoy</button><button type="button" data-rapido="1">Ayer</button></div>';
+    }
+    function ponerFecha(d) { fecha = d; mostrarFecha(); pintar(); cerrarPop(); btnFecha.focus(); }
+    btnFecha.addEventListener('click', function () { vista = new Date(fecha.getFullYear(), fecha.getMonth(), 1); pintarCal(); abrirPop(btnFecha, cal); });
+    cal.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b || b.disabled) return;
+        if (b.dataset.mes) { vista.setMonth(vista.getMonth() + +b.dataset.mes); pintarCal(); ubicar(); return; }
+        if (b.dataset.dia) { ponerFecha(fechaDe(b.dataset.dia)); return; }
+        if (b.dataset.rapido) { var d = new Date(hoy); d.setDate(d.getDate() - +b.dataset.rapido); ponerFecha(d); }
+    });
+    mostrarFecha();
 
-    // Guardar
-    document.getElementById('formConsumo').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const persona_id = document.getElementById('persona_id').value;
-        const fecha = fechaInput.value;
+    /* ---------- canasta ---------- */
+    var btnCan = $('btn-canasta'), panel = $('panel'), velo = $('velo');
+    function abrirCanasta() {
+        cerrarPop();
+        panel.classList.add('abierto'); velo.classList.add('abierto');
+        btnCan.setAttribute('aria-expanded', 'true');
+        setTimeout(function () { $('cerrar-panel').focus(); }, 60);
+    }
+    function cerrarCanasta() {
+        panel.classList.remove('abierto'); velo.classList.remove('abierto');
+        btnCan.setAttribute('aria-expanded', 'false');
+        btnCan.focus({ preventScroll: true });
+    }
+    btnCan.addEventListener('click', abrirCanasta);
+    $('cerrar-panel').addEventListener('click', cerrarCanasta);
+    velo.addEventListener('click', cerrarCanasta);
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if (abierto) { var b = abierto.btn; cerrarPop(); b.focus(); }
+        else if (panel.classList.contains('abierto')) cerrarCanasta();
+    });
 
-        if (!persona_id) { mostrarAlerta('Debes seleccionar una persona.'); return; }
-        if (!fecha) { mostrarAlerta('Debes seleccionar una fecha.'); return; }
-        if (items.length === 0) { mostrarAlerta('Debes agregar al menos un producto.'); return; }
+    function agregar(tile) {
+        var item = canasta.find(function (i) { return i.id === tile.dataset.id; });
+        var max = +tile.dataset.n;
+        if (item) { if (item.cant < max) item.cant++; }
+        else canasta.push({ id: tile.dataset.id, nombre: tile.dataset.nombre, precio: +tile.dataset.precio, max: max, cant: 1, tile: tile });
+        $('error').hidden = true;
+        btnCan.classList.remove('salta'); void btnCan.offsetWidth; btnCan.classList.add('salta');
+        pintar();
+    }
+    tiles.forEach(function (t) { t.addEventListener('click', function () { agregar(t); }); });
 
-        btnGuardar.disabled = true;
-        btnGuardar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
-
-        try {
-            const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-            const res = await fetch("{% url 'agregar_consumo' %}", {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
-                body: JSON.stringify({
-                    persona_id: persona_id,
-                    fecha: fecha,
-                    items: items.map(i => ({ producto_id: i.producto_id, cantidad: i.cantidad })),
-                }),
+    function pintar() {
+        var total = 0, unidades = 0;
+        tiles.forEach(function (t) { t.classList.remove('en'); t.removeAttribute('data-lleva'); });
+        var cont = $('items');
+        cont.textContent = '';
+        canasta.forEach(function (i) {
+            total += i.precio * i.cant; unidades += i.cant;
+            i.tile.classList.add('en'); i.tile.setAttribute('data-lleva', i.cant);
+            var fila = document.createElement('div');
+            fila.className = 'cs-item';
+            fila.style.setProperty('--h', i.tile.style.getPropertyValue('--h'));
+            var foto = i.tile.querySelector('.cs-foto').cloneNode(true);
+            var t = document.createElement('div'); t.className = 'cs-item__t';
+            var b = document.createElement('b'); b.textContent = i.nombre;
+            var s = document.createElement('span'); s.textContent = pesos(i.precio) + ' c/u · quedan ' + i.max;
+            t.appendChild(b); t.appendChild(s);
+            var c = document.createElement('div'); c.className = 'cs-cant';
+            c.innerHTML = '<button type="button" data-a="-1" aria-label="Uno menos">−</button><output></output><button type="button" data-a="1" aria-label="Uno más">+</button>';
+            c.querySelector('output').textContent = i.cant;
+            c.querySelector('[data-a="1"]').disabled = i.cant >= i.max;
+            c.addEventListener('click', function (e) {
+                var a = e.target.closest('button'); if (!a) return;
+                i.cant += +a.dataset.a;
+                if (i.cant <= 0) canasta.splice(canasta.indexOf(i), 1);
+                pintar();
             });
-            const data = await res.json();
-            if (data.ok) {
-                window.location.href = data.redirect || "{% url 'ver_consumo' %}";
-            } else {
-                mostrarAlerta(data.error || 'Error al guardar');
-                btnGuardar.disabled = false;
-                btnGuardar.innerHTML = '<i class="fa-solid fa-check"></i> <span>Guardar consumo</span>';
-            }
-        } catch (err) {
-            mostrarAlerta('Error de conexión.');
-            btnGuardar.disabled = false;
-            btnGuardar.innerHTML = '<i class="fa-solid fa-check"></i> <span>Guardar consumo</span>';
+            var sub = document.createElement('span'); sub.className = 'cs-sub'; sub.textContent = pesos(i.precio * i.cant);
+            var x = document.createElement('button'); x.type = 'button'; x.className = 'cs-quitar1'; x.setAttribute('aria-label', 'Quitar ' + i.nombre);
+            x.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+            x.addEventListener('click', function () { canasta.splice(canasta.indexOf(i), 1); pintar(); });
+            fila.appendChild(foto); fila.appendChild(t); fila.appendChild(c); fila.appendChild(sub); fila.appendChild(x);
+            cont.appendChild(fila);
+        });
+        if (!canasta.length) cont.innerHTML = '<div class="cs-nada"><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>La canasta está vacía.<br>Toca los productos para agregarlos.</div>';
+        $('can-n').textContent = unidades;
+        $('can-total').textContent = pesos(total);
+        $('total').textContent = pesos(total);
+        $('total-t').textContent = unidades ? 'Total · ' + unidades + (unidades === 1 ? ' producto' : ' productos') : 'Total';
+        $('resumen').innerHTML = '';
+        var r1 = document.createElement('b'); r1.textContent = persona || 'Sin persona';
+        $('resumen').appendChild(document.createTextNode('Para '));
+        $('resumen').appendChild(r1);
+        $('resumen').appendChild(document.createTextNode(' · ' + $('fecha-txt').textContent + ($('fecha-sub').textContent ? ', ' + $('fecha-sub').textContent : '')));
+        $('guardar').disabled = !canasta.length;
+    }
+    pintar();
+
+    /* ---------- guardar (una sola vez) ---------- */
+    var guardando = false;
+    $('guardar').addEventListener('click', async function () {
+        if (guardando || !canasta.length) return;
+        var err = $('error');
+        if (!persona) { err.textContent = 'Elige quién se lo lleva.'; err.hidden = false; return; }
+        guardando = true;
+        var b = $('guardar'), antes = b.innerHTML;
+        b.disabled = true; b.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>Guardando…';
+        try {
+            var res = await fetch(window.location.pathname, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value },
+                body: JSON.stringify({ persona_id: persona, fecha: isoDe(fecha), items: canasta.map(function (i) { return { producto_id: +i.id, cantidad: i.cant }; }) })
+            });
+            var datos = await res.json().catch(function () { return {}; });
+            if (res.ok && datos.ok) { window.location.href = datos.redirect; return; }
+            err.textContent = datos.error || 'No se pudo guardar. Intenta otra vez.';
+        } catch (e) {
+            err.textContent = 'No hay conexión. Revisa el internet e intenta otra vez.';
         }
+        err.hidden = false; guardando = false; b.disabled = false; b.innerHTML = antes;
     });
 })();
 </script>

@@ -1,4 +1,5 @@
 {% extends 'layouts/base.html' %}
+{% load colores fotos %}
 
 {% block title %}Registrar salida - Tienda Nueva{% endblock %}
 
@@ -7,139 +8,266 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
+    /* Registrar salida: "hoja de baja". En el PC la hoja de la izquierda se va llenando con lo que se elige.
+       Todo cabe en la pantalla sin scroll (PC y celular). */
     .sal, .sal * { box-sizing: border-box; }
     .sal {
-        --page: #ffffff; --board: #fbf6f5; --card: #ffffff; --ink: #1c1917; --muted: #6b645e; --line: #ece4e1;
-        --red: #b91c1c; --red-deep: #7f1d1d; --soft: #fdeceb; --ok: #15803d; --ok-soft: #e4f4e8; --no: #57534e; --no-soft: #efebe9;
+        --page: #f4f4f5; --board: #fbf6f5; --card: #ffffff; --ink: #1c1917; --muted: #6b645e; --line: #ece4e1;
+        --red: #b91c1c; --soft: #fdeceb; --ok: #15803d; --ok-soft: #e4f4e8; --no: #57534e; --no-soft: #efebe9;
         font-family: "Archivo", Verdana, Tahoma, sans-serif; color: var(--ink); background: var(--page);
+        min-height: calc(100dvh - 4rem); display: flex; flex-direction: column;
     }
     .dark .sal {
         --page: #0f0f0f; --board: #151515; --card: #1d1c1b; --ink: #f5f5f4; --muted: #a8a29e; --line: #2e2b29;
-        --red: #ef4444; --red-deep: #fca5a5; --soft: #2b1816; --ok: #4ade80; --ok-soft: #14281b; --no: #d6d3d1; --no-soft: #292524;
+        --red: #ef4444; --soft: #2b1816; --ok: #4ade80; --ok-soft: #14281b; --no: #d6d3d1; --no-soft: #292524;
     }
-    .sal-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .sal button { font: inherit; color: inherit; }
+    .sal-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-    /* Banner */
-    .sal-hero { position: relative; overflow: hidden; color: #fff; background: #b91c1c; padding: 1.75rem 1.25rem 2rem; }
+    /* Banner bajito */
+    .sal-hero { flex: none; position: relative; overflow: hidden; color: #fff; background: #b91c1c; padding: .7rem 1.25rem .8rem; }
     .sal-hero::before {
         content: ""; position: absolute; inset: 0; pointer-events: none;
         background:
-            radial-gradient(circle 2.25rem at 86% 30%, rgba(254, 205, 205, .17) calc(100% - 1px), transparent 100%),
-            radial-gradient(circle 7rem at 98% -10%, rgba(254, 205, 205, .1) calc(100% - 1px), transparent 100%),
-            radial-gradient(circle 8rem at -6% 110%, rgba(127, 29, 29, .55) calc(100% - 1px), transparent 100%);
+            radial-gradient(circle 1.6rem at 86% 40%, rgba(254, 205, 205, .17) calc(100% - 1px), transparent 100%),
+            radial-gradient(circle 6rem at 99% -30%, rgba(254, 205, 205, .1) calc(100% - 1px), transparent 100%),
+            radial-gradient(circle 5rem at -3% 130%, rgba(127, 29, 29, .55) calc(100% - 1px), transparent 100%);
     }
-    .sal-hero__in { position: relative; max-width: 72rem; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
-    .sal-hero h1 { margin: 0; font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3rem); font-weight: 800; font-stretch: 110%; line-height: 1; letter-spacing: -.03em; }
-    .sal-hero p { margin: .5rem 0 0; max-width: 40ch; font-size: 1rem; line-height: 1.4; opacity: .95; }
-    .sal-volver { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: .75rem; color: #fff; font-size: .875rem; font-weight: 700; text-decoration: none; opacity: .9; }
-    .sal-volver:hover { opacity: 1; text-decoration: underline; }
+    .sal-hero__in { position: relative; max-width: 72rem; margin: 0 auto; display: flex; align-items: center; gap: .9rem; }
+    .sal-volver { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; color: #fff; text-decoration: none;
+        background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); transition: background-color .15s; }
+    .sal-volver:hover { background: rgba(255, 255, 255, .28); }
+    .sal-hero h1 { margin: 0; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem); font-weight: 800; font-stretch: 110%; line-height: 1; letter-spacing: -.03em; }
+    .sal-hero p { margin: .2rem 0 0; font-size: .85rem; opacity: .92; }
 
-    /* Botones */
-    .sal-btn {
-        display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-        height: 2.75rem; padding: 0 1.25rem; border: 2px solid var(--red); border-radius: 999px;
-        font: inherit; font-size: .9375rem; font-weight: 800; text-decoration: none; cursor: pointer;
-        color: #fff; background: var(--red); transition: background-color .15s, border-color .15s, color .15s;
-    }
-    .sal-btn:hover { background: #7f1d1d; border-color: #7f1d1d; }
-    .sal-btn--claro { color: #7f1d1d; background: #fff; border-color: #fff; box-shadow: 0 .75rem 1.25rem -.75rem rgba(69, 10, 10, .75); }
-    .sal-btn--claro:hover { color: #fff; background: #450a0a; border-color: #450a0a; }
-    .sal-btn--linea { color: var(--ink); background: transparent; border-color: var(--line); }
-    .sal-btn--linea:hover { color: #fff; background: var(--red); border-color: var(--red); }
-    .sal-btn:focus-visible, .sal a:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+    .sal-wrap { flex: 1; width: 100%; max-width: 72rem; margin: 0 auto; padding: .65rem .75rem .7rem; display: flex; flex-direction: column; }
+    .sal-board { flex: 1; display: flex; flex-direction: column; padding: .8rem; background: var(--board); border-radius: 1.6rem; }
 
-    /* Tablero */
-    .sal-wrap { max-width: 72rem; margin: 0 auto; padding: 1.25rem .75rem 3rem; }
-    @media (min-width: 640px) { .sal-wrap { padding: 1.75rem 1.5rem 3.5rem; } }
-    .sal-board { padding: 1.25rem .875rem; background: var(--board); border-radius: 1.75rem; }
-    @media (min-width: 640px) { .sal-board { padding: 1.75rem; border-radius: 2.25rem; } }
-
-    /* Mensajes */
-    .sal-msgs { display: grid; gap: .5rem; margin-bottom: 1rem; }
-    .sal-msg { padding: .8rem 1rem; border-radius: 1rem; font-size: .9375rem; font-weight: 600; line-height: 1.4; background: var(--soft); }
-    .sal-msg.is-success { background: var(--ok-soft); }
+    .sal-msgs { display: grid; gap: .4rem; margin-bottom: .6rem; }
+    .sal-msg { padding: .55rem .9rem; border-radius: .9rem; font-size: .875rem; font-weight: 600; line-height: 1.35; background: var(--soft); }
+    .sal-msg a { color: inherit; font-weight: 800; }
 
     /* Campos */
-    .sal-campo { display: grid; gap: .4rem; min-width: 0; }
-    .sal-campo > label, .sal-label { font-size: .8125rem; font-weight: 800; letter-spacing: .02em; }
-    .sal-input, .sal select, .sal textarea, .sal input[type="text"], .sal input[type="date"], .sal input[type="file"] {
-        width: 100%; min-width: 0; padding: .7rem .9rem; font: inherit; font-size: 1rem; color: var(--ink);
-        background: var(--card); border: 2px solid var(--line); border-radius: .9rem; outline: 0; color-scheme: light;
-    }
-    .dark .sal select, .dark .sal input { color-scheme: dark; }
-    .sal select option { color: #1c1917; background: #fff; }
-    .dark .sal select option { color: #f5f5f4; background: #1d1c1b; }
-    .sal textarea { resize: vertical; line-height: 1.45; }
-    .sal input:focus, .sal select:focus, .sal textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(185, 28, 28, .15); }
-    .sal-ayuda { margin: 0; font-size: .8125rem; color: var(--muted); }
-    .sal-error { margin: 0; font-size: .8125rem; font-weight: 700; color: var(--red); }
-    .sal-campo.con-error input, .sal-campo.con-error select, .sal-campo.con-error textarea { border-color: var(--red); }
+    .sal-lbl { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-bottom: .35rem; font-size: .8rem; font-weight: 800; letter-spacing: .02em; }
+    .sal-lbl a { font-size: .75rem; color: var(--red); text-decoration: none; }
+    .sal-lbl a:hover { text-decoration: underline; }
+    .sal-lbl small { font-weight: 500; color: var(--muted); }
+    .sal-ctrl { width: 100%; display: flex; align-items: center; gap: .6rem; min-height: 2.9rem; padding: .45rem .8rem; text-align: left; cursor: pointer;
+        background: var(--card); border: 2px solid var(--line); border-radius: .9rem; transition: border-color .15s; }
+    .sal-ctrl:hover { border-color: #d6ccc8; }
+    .dark .sal-ctrl:hover { border-color: #44403c; }
+    .sal-ctrl[aria-expanded="true"], .sal-ctrl:focus-visible { border-color: var(--red); outline: 0; box-shadow: 0 0 0 3px rgba(185, 28, 28, .15); }
+    .sal-ctrl .sal-flecha { margin-left: auto; color: var(--muted); font-size: .8rem; transition: transform .15s; }
+    .sal-ctrl[aria-expanded="true"] .sal-flecha { transform: rotate(180deg); }
+    .sal textarea { width: 100%; display: block; height: 4.6rem; padding: .55rem .8rem; resize: none; font: inherit; font-size: .95rem; line-height: 1.35; color: var(--ink);
+        background: var(--card); border: 2px solid var(--line); border-radius: .9rem; outline: 0; }
+    .sal textarea::placeholder { color: var(--muted); }
+    .sal textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(185, 28, 28, .15); }
+    .sal-lbl .sal-error { margin-left: .3rem; font-size: .72rem; font-weight: 700; letter-spacing: 0; color: var(--red); }
+    .sal-lbl > span, .sal-lbl > label { min-width: 0; }
+    .sal-error--fila { grid-column: 1 / -1; margin: -.35rem 0 0; font-size: .75rem; font-weight: 700; color: var(--red); }
+    .sal-dlg .sal-error { margin: .3rem 0 0; font-size: .75rem; font-weight: 700; color: var(--red); }
+    .con-error .sal-ctrl, .con-error textarea, .con-error .sal-cant, .con-error .sal-foto { border-color: var(--red); }
 
-    /* Etiquetas de cambio */
-    .sal-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .65rem; border-radius: 999px; font-size: .75rem; font-weight: 800; white-space: nowrap; }
-    .sal-chip::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
-    .sal-chip--si { color: var(--ok); background: var(--ok-soft); }
-    .sal-chip--no { color: var(--no); background: var(--no-soft); }
+    /* Producto elegido (en el botón, en la lista y en la hoja) */
+    .sal-pimg { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+        font-weight: 800; font-size: .9rem; background: hsl(var(--h, 0) 70% 92%); color: hsl(var(--h, 0) 55% 35%); }
+    .dark .sal-pimg { background: hsl(var(--h, 0) 30% 20%); color: hsl(var(--h, 0) 70% 78%); }
+    .sal-pimg img { width: 100%; height: 100%; object-fit: cover; }
+    .sal-pt { min-width: 0; }
+    .sal-pt b { display: block; font-size: .95rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sal-pt span { display: block; font-size: .75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sal-stock { flex: none; margin-left: auto; padding: .15rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 800; background: var(--soft); color: var(--red); white-space: nowrap; }
+    .sal-fija { cursor: default; }
+    .sal-fija a { margin-left: auto; font-size: .8rem; font-weight: 800; color: var(--red); text-decoration: none; }
 
-    @media (prefers-reduced-motion: reduce) { .sal *, .sal *::before { transition: none !important; } }
-</style>
-<style>
-    .sal-form { display: grid; gap: 1.1rem; max-width: 46rem; margin: 0 auto; }
-    .sal-fila { display: grid; gap: 1.1rem; grid-template-columns: minmax(0, 1fr); }
-    @media (min-width: 640px) { .sal-fila--2 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
-    .sal-stock { font-weight: 800; color: var(--red); }
+    /* Listas desplegables propias */
+    .sal-rel { position: relative; min-width: 0; }
+    .sal-pop { position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + .35rem); display: none; padding: .45rem;
+        background: var(--card); border-radius: 1rem; box-shadow: 0 1rem 2.4rem -.6rem rgba(0, 0, 0, .35), 0 0 0 1px var(--line); }
+    .sal-pop.abierto { display: block; animation: sal-sube .18s ease-out; }
+    @keyframes sal-sube { from { opacity: 0; transform: translateY(-.3rem); } }
+    .sal-buscar { display: flex; align-items: center; gap: .5rem; margin-bottom: .35rem; padding: 0 .7rem; border-radius: .7rem; background: var(--page); color: var(--muted); }
+    .sal-buscar input { flex: 1; min-width: 0; height: 2.4rem; border: 0; background: none; outline: 0; font: inherit; font-size: 1rem; color: var(--ink); }
+    .sal-ops { max-height: 15.5rem; overflow-y: auto; overscroll-behavior: contain; }
+    .sal-op { width: 100%; display: flex; align-items: center; gap: .6rem; padding: .45rem .55rem; border: 0; border-radius: .7rem; background: none; text-align: left; cursor: pointer; font-size: .9rem; font-weight: 600; }
+    .sal-op:hover, .sal-op:focus-visible { background: var(--page); outline: 0; }
+    .sal-op[aria-selected="true"] { background: var(--soft); }
+    .sal-op[hidden] { display: none; }
+    .sal-op small { margin-left: auto; flex: none; padding: .12rem .45rem; border-radius: 999px; font-size: .7rem; font-weight: 800; }
+    .sal-si { color: var(--ok); background: var(--ok-soft); }
+    .sal-no { color: var(--no); background: var(--no-soft); }
+    .sal-vacio { padding: .6rem; font-size: .85rem; color: var(--muted); }
 
-    /* Motivos: tarjetas para tocar con el dedo */
-    .sal-motivos { display: grid; gap: .5rem; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; border: 0; }
-    @media (min-width: 640px) { .sal-motivos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .sal-motivos legend { margin-bottom: .4rem; padding: 0; font-size: .8125rem; font-weight: 800; }
-    .sal-motivos ul, .sal-motivos div { display: contents; list-style: none; }
-    .sal-motivos label {
-        display: flex; align-items: center; gap: .65rem; min-height: 3.25rem; padding: .65rem .9rem;
-        font-size: .9375rem; font-weight: 600; line-height: 1.25; cursor: pointer;
-        background: var(--card); border: 2px solid var(--line); border-radius: 1rem; transition: border-color .15s, background-color .15s;
-    }
-    .sal-motivos label:hover { border-color: var(--red); }
-    .sal-motivos input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: #b91c1c; }
-    .sal-motivos label:has(input:checked) { border-color: var(--red); background: var(--soft); }
+    /* Cantidad con − y + */
+    .sal-cant { display: flex; align-items: center; min-height: 2.9rem; padding: .25rem; background: var(--card); border: 2px solid var(--line); border-radius: .9rem; }
+    .sal-cant:focus-within { border-color: var(--red); }
+    .sal-cant button { flex: none; width: 2.3rem; height: 2.3rem; border: 0; border-radius: .65rem; background: var(--soft); color: var(--red); font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+    .sal-cant button:disabled { opacity: .35; cursor: default; }
+    .sal-cant input { flex: 1; width: 100%; min-width: 0; border: 0; background: none; outline: 0; text-align: center; font: inherit; font-size: 1.15rem; font-weight: 800; color: var(--ink); }
+    .sal-cant input::placeholder { color: var(--muted); font-weight: 500; font-size: .95rem; }
 
-    .sal-aviso { display: flex; align-items: flex-start; gap: .75rem; padding: .9rem 1rem; border-radius: 1rem; font-size: .9375rem; line-height: 1.4; }
-    .sal-aviso b { display: block; font-size: 1rem; }
+    /* Aviso de cambio */
+    .sal-aviso { display: flex; align-items: center; gap: .6rem; padding: .45rem .8rem; border-radius: .9rem; font-size: .8rem; line-height: 1.3; }
+    .sal-aviso i { font-size: 1.1rem; }
+    .sal-aviso b { display: block; font-size: .85rem; }
     .sal-aviso--si { color: var(--ok); background: var(--ok-soft); }
     .sal-aviso--no { color: var(--no); background: var(--no-soft); }
-    .sal-aviso[hidden] { display: none; }
+    .sal-aviso[hidden] { display: none !important; }
 
-    /* Ficha del producto elegido (cuando se llega desde la tarjeta) */
-    .sal-ficha { display: flex; align-items: center; gap: 1rem; padding: .9rem 1rem; background: var(--card); border: 2px solid var(--line); border-radius: 1.25rem; }
-    .sal-ficha__img { flex: none; display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--soft); overflow: hidden; }
-    .sal-ficha__img img { max-width: 80%; max-height: 80%; object-fit: contain; }
-    .sal-ficha__img svg { width: 1.75rem; height: 1.75rem; color: var(--muted); }
-    .sal-ficha__txt { flex: 1 1 auto; min-width: 0; }
-    .sal-ficha__txt b { display: block; font-size: 1.125rem; line-height: 1.2; }
-    .sal-ficha__txt span { font-size: .875rem; color: var(--muted); }
-    .sal-ficha a { flex: none; font-size: .875rem; font-weight: 700; color: var(--red); }
+    /* Calendario */
+    .sal-cal { position: fixed; z-index: 60; width: 17.5rem; display: none; padding: .75rem; background: var(--card); border-radius: 1.1rem;
+        box-shadow: 0 1rem 2.4rem -.6rem rgba(0, 0, 0, .35), 0 0 0 1px var(--line); }
+    .sal-cal.abierto { display: block; animation: sal-sube .18s ease-out; }
+    .sal-cal__cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: .45rem; font-weight: 800; }
+    .sal-cal__cab button { width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: var(--page); cursor: pointer; }
+    .sal-cal__cab button:disabled { opacity: .3; cursor: default; }
+    .sal-cal__g { display: grid; grid-template-columns: repeat(7, 1fr); gap: .15rem; text-align: center; }
+    .sal-cal__g span { padding: .2rem 0; font-size: .68rem; font-weight: 800; color: var(--muted); }
+    .sal-cal__g button { aspect-ratio: 1; border: 0; border-radius: 50%; background: none; font-size: .82rem; font-weight: 600; cursor: pointer; }
+    .sal-cal__g button:hover { background: var(--soft); }
+    .sal-cal__g button.es-hoy { box-shadow: inset 0 0 0 2px var(--red); }
+    .sal-cal__g button[aria-pressed="true"] { background: #b91c1c; color: #fff; font-weight: 800; }
+    .sal-cal__g button:disabled { opacity: .3; cursor: default; background: none; }
+    .sal-cal__pie { display: flex; gap: .4rem; margin-top: .5rem; }
+    .sal-cal__pie button { flex: 1; padding: .45rem; border: 0; border-radius: 999px; font-size: .78rem; font-weight: 800; background: var(--soft); color: var(--red); cursor: pointer; }
 
-    .sal-legend { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
-    .sal-legend a { font-size: .8125rem; font-weight: 700; color: var(--red); }
+    /* Foto */
+    .sal-foto { position: relative; display: flex; align-items: center; gap: .6rem; min-height: 2.9rem; padding: .35rem .8rem; cursor: pointer; font-size: .88rem; font-weight: 700;
+        background: var(--card); border: 2px dashed #d6ccc8; border-radius: .9rem; }
+    .dark .sal-foto { border-color: #3f3a37; }
+    .sal-foto:hover, .sal-foto:focus-within { border-color: var(--red); }
+    .sal-foto > i { color: var(--red); font-size: 1.1rem; }
+    .sal-foto input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .sal-foto img { width: 2rem; height: 2rem; border-radius: .5rem; object-fit: cover; }
+    .sal-foto img[hidden] { display: none; }
+    .sal-foto__txt { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sal-foto__quitar { position: relative; z-index: 2; flex: none; margin-left: auto; width: 1.8rem; height: 1.8rem; border: 0; border-radius: 50%; background: var(--page); cursor: pointer; }
+    .sal-foto__quitar[hidden] { display: none; }
 
-    /* Condiciones de recepción: opcional, se abre solo si hace falta */
-    .sal-mas { background: var(--card); border: 2px solid var(--line); border-radius: 1rem; }
-    .sal-mas summary { padding: .8rem 1rem; font-size: .9375rem; font-weight: 700; cursor: pointer; }
-    .sal-mas[open] summary { padding-bottom: .4rem; }
-    .sal-mas .sal-campo { padding: 0 1rem 1rem; }
-    .sal-foto-prev { max-width: 12rem; max-height: 12rem; border-radius: .9rem; object-fit: cover; }
-    .sal-foto-prev[hidden] { display: none; }
-    .sal-acciones { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; }
-    @media (max-width: 479px) { .sal-acciones .sal-btn { flex: 1 1 100%; } }
+    /* "Llegó así del proveedor" */
+    .sal-llego { display: inline-flex; align-items: center; gap: .55rem; padding: .2rem 0; border: 0; background: none; font-size: .82rem; font-weight: 700; cursor: pointer; text-align: left; }
+    .sal-llego .sal-cb { flex: none; display: grid; place-items: center; width: 1.15rem; height: 1.15rem; border-radius: .3rem; border: 2px solid #a8a29e; font-size: .65rem; color: #fff; }
+    .sal-llego .sal-cb i { opacity: 0; }
+    .sal-llego[aria-pressed="true"] .sal-cb { background: #b91c1c; border-color: #b91c1c; }
+    .sal-llego[aria-pressed="true"] .sal-cb i { opacity: 1; }
+    /* la descripción crece y ocupa el espacio que sobra */
+    .sal-desc { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .sal-desc textarea { flex: 1; min-height: 4.6rem; }
+    .sal-llego em { font-style: normal; font-weight: 500; color: var(--muted); max-width: 16rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Ventanita para escribir cómo llegó */
+    .sal-dlg { width: min(26rem, calc(100vw - 2rem)); padding: 1.1rem; border: 0; border-radius: 1.3rem; color: var(--ink); background: var(--card); box-shadow: 0 1.5rem 3rem -1rem rgba(0, 0, 0, .45); }
+    .sal-dlg::backdrop { background: rgba(28, 25, 23, .5); }
+    .sal-dlg h2 { margin: 0 0 .2rem; font-size: 1.1rem; font-weight: 800; }
+    .sal-dlg p { margin: 0 0 .7rem; font-size: .85rem; color: var(--muted); }
+    .sal-dlg textarea { height: 5.5rem; }
+    .sal-dlg .sal-btns { margin-top: .8rem; padding: 0; }
+
+    /* Botones */
+    .sal-btns { display: flex; align-items: center; gap: .6rem; justify-content: flex-end; margin-top: auto; padding-top: .8rem; }
+    .sal-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 2.75rem; padding: 0 1.3rem; border-radius: 999px; border: 2px solid #b91c1c;
+        background: #b91c1c; color: #fff !important; font-size: .92rem; font-weight: 800; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .15s, border-color .15s; }
+    .sal-btn:hover { background: #7f1d1d; border-color: #7f1d1d; }
+    .sal-btn:disabled { opacity: .7; cursor: wait; }
+    .sal-btn--linea { background: transparent; color: var(--ink) !important; border-color: var(--line); }
+    .sal-btn--linea:hover { background: var(--page); border-color: var(--line); }
+    .sal a:focus-visible, .sal button:focus-visible, .sal-dlg button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+    /* Hoja de baja (solo PC) */
+    .sal-grid { flex: 1; display: grid; gap: 1.1rem; grid-template-columns: 19rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+    .sal-hoja { position: relative; display: flex; flex-direction: column; gap: .7rem; padding: 1.1rem 1.1rem 1rem; background: var(--card); border-radius: 1.25rem; box-shadow: 0 0 0 1px var(--line); }
+    .dark .sal-hoja { background: #181716; }
+    .sal-hoja::before { content: "BAJA"; position: absolute; z-index: 1; top: .9rem; right: 1rem; padding: .1rem .4rem; font-size: .68rem; font-weight: 900; letter-spacing: .2em;
+        color: var(--red); border: 2px solid var(--red); border-radius: .4rem; transform: rotate(6deg); background: var(--card); }
+    .dark .sal-hoja::before { background: #181716; }
+    /* La foto llena el espacio libre de la hoja y siempre se ve completa (no estira la página aunque sea alta) */
+    .sal-hoja__foto { position: relative; flex: 1 1 0; min-height: 5.5rem; width: 100%; border-radius: 1rem; overflow: hidden; display: grid; place-items: center; font-size: 3rem; font-weight: 800;
+        background: hsl(var(--h, 0) 70% 92%); color: hsl(var(--h, 0) 55% 38%); }
+    .dark .sal-hoja__foto { background: hsl(var(--h, 0) 30% 18%); color: hsl(var(--h, 0) 70% 75%); }
+    .sal-hoja__foto img { position: absolute; inset: 0; width: 100%; height: 100%; padding: .5rem; object-fit: contain; }
+    .sal-hoja__nom { font-size: 1.2rem; font-weight: 800; line-height: 1.1; }
+    .sal-hoja__cat { font-size: .78rem; color: var(--muted); }
+    .sal-hoja__filas { display: grid; gap: .1rem; padding-top: .5rem; border-top: 2px dashed var(--line); }
+    .sal-hoja__filas div { display: flex; justify-content: space-between; gap: .6rem; padding: .25rem 0; font-size: .84rem; }
+    .sal-hoja__filas span { color: var(--muted); }
+    .sal-hoja__filas b { text-align: right; }
+    .sal-hoja .sal-aviso { flex: none; }
+    .sal-hoja > div:not(.sal-hoja__foto) { flex: none; }
+    .sal-form { display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
+    .sal-tres { display: grid; grid-template-columns: minmax(0, 1.5fr) 9rem; gap: .7rem; }
+    .sal-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .7rem; }
+    .solo-cel { display: none !important; }
+
+    /* Sin JavaScript se ven los campos normales; con JavaScript, los propios */
+    .sal:not(.sal-js) .js-solo { display: none !important; }
+    .sal.sal-js .sin-js { display: none !important; }   /* escondidos igual se envían con el formulario */
+    .sal:not(.sal-js) .sin-js select, .sal:not(.sal-js) .sin-js input[type="date"] { width: 100%; padding: .6rem; border: 2px solid var(--line); border-radius: .9rem; font: inherit; }
+
+    /* Celular */
+    @media (max-width: 767px) {
+        .sal-hero { padding: .55rem .9rem .65rem; }
+        .sal-hero p { display: none; }
+        .sal-volver { width: 2.1rem; height: 2.1rem; }
+        .sal-wrap { padding: .6rem .6rem .7rem; }
+        .sal-board { padding: .75rem; border-radius: 1.3rem; }
+        .sal-grid { display: flex; flex-direction: column; }
+        .sal-hoja, .solo-pc { display: none !important; }
+        .solo-cel { display: flex !important; }
+        .sal-form { flex: 1; gap: .5rem; }
+        .sal-tres { grid-template-columns: minmax(0, 1fr) 7.4rem; }
+        .sal-lbl { margin-bottom: .25rem; }
+        .sal-lbl .sal-error { font-size: .68rem; }
+        .sal-ctrl, .sal-cant, .sal-foto { min-height: 2.7rem; }
+        .sal textarea { height: 3.1rem; font-size: 1rem; }
+        .sal-desc textarea { min-height: 3.1rem; }
+        .sal-dlg textarea { height: 5.5rem; }
+        .sal-aviso { padding: .35rem .7rem; }
+        .sal-llego.solo-cel { font-size: .72rem; color: var(--muted); gap: .4rem; }
+        .sal-llego.solo-cel .sal-cb { width: .95rem; height: .95rem; }
+        .sal-btns { justify-content: center; gap: .3rem; padding-top: .5rem; }
+        .sal-btns .sal-btn { min-width: 12rem; }
+        .sal-btns .sal-btn--linea { min-width: 0; padding: 0 .7rem; border: 0; color: var(--muted) !important; }
+    }
+    /* PC con pantalla bajita */
+    @media (min-width: 768px) and (max-height: 660px) {
+        .sal-hero p { display: none; }
+        .sal-hero { padding: .55rem 1.25rem .6rem; }
+        .sal-wrap { padding: .45rem .75rem .5rem; }
+        .sal-board { padding: .65rem; }
+        .sal textarea { height: 3.2rem; }
+        .sal-desc textarea { min-height: 3.2rem; }
+        .sal-lbl { margin-bottom: .25rem; }
+        .sal-form { gap: .55rem; }
+        .sal-btns { padding-top: .5rem; }
+    }
+    /* PC muy bajito (o con zoom en el navegador) */
+    @media (min-width: 768px) and (max-height: 580px) {
+        .sal-hero { padding: .35rem 1.25rem .4rem; }
+        .sal-hero h1 { font-size: 1.35rem; }
+        .sal-volver { width: 1.9rem; height: 1.9rem; }
+        .sal-wrap { padding: .35rem .75rem .4rem; }
+        .sal-board { padding: .55rem; border-radius: 1.2rem; }
+        .sal-ctrl, .sal-cant, .sal-foto { min-height: 2.55rem; }
+        .sal-ctrl { padding-block: .25rem; }
+        .sal-cant button { width: 2rem; height: 2rem; }
+        .sal textarea, .sal-desc textarea { min-height: 2.6rem; height: 2.6rem; }
+        .sal-form { gap: .45rem; }
+        .sal-lbl { margin-bottom: .2rem; }
+        .sal-btn { height: 2.5rem; }
+        .sal-hoja { padding: .75rem; gap: .5rem; }
+        .sal-hoja__nom { font-size: 1.05rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { .sal *, .sal-cal, .sal-pop { animation: none !important; transition: none !important; } }
 </style>
 
-<div class="sal" id="sal">
+<div class="sal" id="sal" data-hoy="{% now 'Y-m-d' %}">
     <header class="sal-hero">
         <div class="sal-hero__in">
+            <a class="sal-volver" href="{% url 'lista_salidas' %}" aria-label="Volver a salidas de productos"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
             <div>
-                <a class="sal-volver" href="{% url 'lista_salidas' %}">← Salidas de productos</a>
                 <h1>Registrar salida</h1>
-                <p>Da de baja unidades que no se vendieron. Se descuentan del inventario al guardar.</p>
+                <p>Lo que sale sin venderse se descuenta del inventario al guardar.</p>
             </div>
         </div>
     </header>
@@ -152,134 +280,446 @@
             {% if formulario.non_field_errors %}
                 <div class="sal-msgs" role="alert">{% for e in formulario.non_field_errors %}<div class="sal-msg">{{ e }}</div>{% endfor %}</div>
             {% endif %}
-
             {% if not hay_motivos %}
-                <div class="sal-msgs"><div class="sal-msg">Todavía no hay motivos de salida. <a href="{% url 'motivos_salida' %}" style="color: inherit; font-weight: 800;">Agrégalos aquí</a> (hay un botón que crea los 7 de una vez).</div></div>
+                <div class="sal-msgs"><div class="sal-msg">Todavía no hay motivos de salida. <a href="{% url 'motivos_salida' %}">Agrégalos aquí</a> (hay un botón que crea los 7 de una vez).</div></div>
             {% endif %}
             {% if not formulario.fields.producto.queryset.exists %}
                 <div class="sal-msgs"><div class="sal-msg">No hay productos con existencias para dar de baja.</div></div>
             {% endif %}
 
-            <form class="sal-form" method="post" enctype="multipart/form-data" novalidate id="form-salida">
+            <form class="sal-grid" method="post" enctype="multipart/form-data" novalidate id="form-salida">
                 {% csrf_token %}
 
-                <div class="sal-fila sal-fila--2">
-                    <div class="sal-campo{% if formulario.producto.errors %} con-error{% endif %}">
-                        {% if producto_elegido %}
-                            <span class="sal-label">Producto</span>
-                            <div class="sal-ficha">
-                                <span class="sal-ficha__img" data-tono="{{ producto_elegido.categoria_id|default:0 }}">
-                                    {% if producto_elegido.imagen %}
-                                        <img src="{{ producto_elegido.imagen.url }}" alt="">
-                                    {% else %}
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="1.75"></circle><path d="M21 16l-5-5-8 9"></path></svg>
-                                    {% endif %}
-                                </span>
-                                <span class="sal-ficha__txt"><b>{{ producto_elegido.nombre }}</b><span>Quedan {{ producto_elegido.existencias }}</span></span>
-                                <a href="{% url 'lista_salidas' %}">Cambiar</a>
+                <!-- Hoja de baja (PC): se llena sola con lo que se elige -->
+                <aside class="sal-hoja" aria-label="Así va quedando la baja">
+                    <div class="sal-hoja__foto" id="hoja-foto"{% if producto_elegido %} style="--h: {{ producto_elegido.categoria_id|tono }}"{% endif %}>
+                        {% if producto_elegido.imagen %}<img src="{{ producto_elegido.imagen|foto:400 }}" alt="">{% elif producto_elegido %}{{ producto_elegido.nombre|slice:":1"|upper }}{% else %}<i class="fa-solid fa-box-open" aria-hidden="true"></i>{% endif %}
+                    </div>
+                    <div>
+                        <div class="sal-hoja__nom" id="hoja-nom">{% if producto_elegido %}{{ producto_elegido.nombre }}{% else %}Elige el producto{% endif %}</div>
+                        <div class="sal-hoja__cat" id="hoja-cat">{% if producto_elegido %}{{ producto_elegido.categoria.nombre|default:"Sin categoría" }} · quedan {{ producto_elegido.existencias }}{% else %}Aquí se va armando la baja{% endif %}</div>
+                    </div>
+                    <div class="sal-hoja__filas">
+                        <div><span>Salen</span><b id="hoja-cant">—</b></div>
+                        <div><span>Motivo</span><b id="hoja-motivo">—</b></div>
+                        <div><span>Fecha</span><b id="hoja-fecha">—</b></div>
+                    </div>
+                    <div class="sal-aviso js-aviso" hidden aria-live="polite"></div>
+                </aside>
+
+                <div class="sal-form">
+                    <div class="sal-tres">
+                        <!-- Producto -->
+                        <div class="sal-rel{% if formulario.producto.errors %} con-error{% endif %}">
+                            {% if producto_elegido %}
+                                <span class="sal-lbl">Producto</span>
+                                <div class="sal-ctrl sal-fija" style="--h: {{ producto_elegido.categoria_id|tono }}">
+                                    <span class="sal-pimg">{% if producto_elegido.imagen %}<img src="{{ producto_elegido.imagen|foto:120 }}" alt="">{% else %}{{ producto_elegido.nombre|slice:":1"|upper }}{% endif %}</span>
+                                    <span class="sal-pt"><b>{{ producto_elegido.nombre }}</b><span>Quedan {{ producto_elegido.existencias }}</span></span>
+                                    <a href="{% url 'registrar_salida' %}">Cambiar</a>
+                                </div>
+                                <input type="hidden" name="producto" value="{{ producto_elegido.id }}" data-n="{{ producto_elegido.existencias }}" id="id_producto">
+                            {% else %}
+                                <label class="sal-lbl" for="{{ formulario.producto.id_for_label }}" id="lbl-producto">Producto</label>
+                                <div class="sin-js">{{ formulario.producto }}</div>
+                                <button type="button" class="sal-ctrl js-solo" id="btn-producto" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="lbl-producto btn-producto">
+                                    <span class="sal-pimg" id="btn-producto-img"><i class="fa-solid fa-box" aria-hidden="true"></i></span>
+                                    <span class="sal-pt"><b id="btn-producto-nom">Elige el producto</b><span id="btn-producto-sub">Toca para buscar</span></span>
+                                    <i class="fa-solid fa-chevron-down sal-flecha" aria-hidden="true"></i>
+                                </button>
+                                <div class="sal-pop js-solo" id="pop-producto">
+                                    <label class="sal-buscar"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="buscar-producto" placeholder="Buscar producto…" autocomplete="off" aria-label="Buscar producto"></label>
+                                    <div class="sal-ops" role="listbox" aria-labelledby="lbl-producto">
+                                        {% for p in formulario.fields.producto.queryset %}
+                                            <button type="button" class="sal-op" role="option" aria-selected="false" data-id="{{ p.pk }}" data-n="{{ p.existencias }}"
+                                                    data-nombre="{{ p.nombre }}" data-cat="{{ p.categoria.nombre|default:'Sin categoría' }}" data-h="{{ p.categoria_id|tono }}"
+                                                    data-img="{% if p.imagen %}{{ p.imagen|foto:400 }}{% endif %}" style="--h: {{ p.categoria_id|tono }}">
+                                                <span class="sal-pimg">{% if p.imagen %}<img src="{{ p.imagen|foto:120 }}" alt="" loading="lazy" decoding="async">{% else %}{{ p.nombre|slice:":1"|upper }}{% endif %}</span>
+                                                <span class="sal-pt"><b>{{ p.nombre }}</b><span>{{ p.categoria.nombre|default:"Sin categoría" }}</span></span>
+                                                <span class="sal-stock">{{ p.existencias }}</span>
+                                            </button>
+                                        {% endfor %}
+                                        <p class="sal-vacio" id="sin-resultados" hidden>No hay productos con ese nombre.</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Cantidad -->
+                        <div class="{% if formulario.cantidad.errors %}con-error{% endif %}">
+                            <label class="sal-lbl" for="{{ formulario.cantidad.id_for_label }}">Cantidad</label>
+                            <div class="sal-cant">
+                                <button type="button" class="js-solo" id="cant-menos" aria-label="Una menos">−</button>
+                                {{ formulario.cantidad }}
+                                <button type="button" class="js-solo" id="cant-mas" aria-label="Una más">+</button>
                             </div>
-                            <input type="hidden" name="producto" value="{{ producto_elegido.id }}">
-                        {% else %}
-                            <label for="{{ formulario.producto.id_for_label }}">Producto</label>
-                            {{ formulario.producto }}
+                        </div>
+                        {% if formulario.producto.errors or formulario.cantidad.errors %}
+                            <p class="sal-error sal-error--fila" role="alert">{% for e in formulario.producto.errors %}{{ e }} {% endfor %}{% for e in formulario.cantidad.errors %}{{ e }}{% endfor %}</p>
                         {% endif %}
-                        {% for e in formulario.producto.errors %}<p class="sal-error">{{ e }}</p>{% endfor %}
                     </div>
-                    <div class="sal-campo{% if formulario.cantidad.errors %} con-error{% endif %}">
-                        <label for="{{ formulario.cantidad.id_for_label }}">Cantidad</label>
-                        {{ formulario.cantidad }}
-                        <p class="sal-ayuda" id="stock-ayuda" aria-live="polite"></p>
-                        {% for e in formulario.cantidad.errors %}<p class="sal-error">{{ e }}</p>{% endfor %}
+
+                    <!-- Motivo -->
+                    <div class="sal-rel{% if formulario.motivo.errors %} con-error{% endif %}">
+                        <div class="sal-lbl"><span id="lbl-motivo">Motivo de la baja{% for e in formulario.motivo.errors %} <span class="sal-error">{{ e }}</span>{% endfor %}</span><a href="{% url 'motivos_salida' %}">¿Falta un motivo?</a></div>
+                        <fieldset class="sin-js" aria-labelledby="lbl-motivo">{{ formulario.motivo }}</fieldset>
+                        <button type="button" class="sal-ctrl js-solo" id="btn-motivo" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="lbl-motivo btn-motivo">
+                            <i class="fa-solid fa-tag" style="color: var(--red)" aria-hidden="true"></i>
+                            <b id="btn-motivo-txt" style="font-size: .95rem">Elige el motivo</b>
+                            <i class="fa-solid fa-chevron-down sal-flecha" aria-hidden="true"></i>
+                        </button>
+                        <div class="sal-pop js-solo" id="pop-motivo">
+                            <div class="sal-ops" role="listbox" aria-labelledby="lbl-motivo">
+                                {% for r in formulario.motivo %}
+                                    <button type="button" class="sal-op" role="option" aria-selected="false" data-valor="{{ r.data.value }}">{{ r.choice_label }}<small></small></button>
+                                {% endfor %}
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <fieldset class="sal-motivos{% if formulario.motivo.errors %} con-error{% endif %}">
-                    <legend class="sal-legend"><span>Motivo de la baja</span> <a href="{% url 'motivos_salida' %}">¿Falta un motivo? Agrégalo</a></legend>
-                    {{ formulario.motivo }}
-                </fieldset>
-                {% for e in formulario.motivo.errors %}<p class="sal-error">{{ e }}</p>{% endfor %}
+                    <div class="sal-aviso js-aviso solo-cel" hidden aria-live="polite"></div>
 
-                <div class="sal-aviso" id="aviso-cambio" hidden aria-live="polite"></div>
+                    <!-- Descripción -->
+                    <div class="sal-desc{% if formulario.descripcion.errors %} con-error{% endif %}">
+                        <div class="sal-lbl">
+                            <label for="{{ formulario.descripcion.id_for_label }}"><span class="solo-pc">Descripción de lo sucedido</span><span class="solo-cel">¿Qué pasó?</span>{% for e in formulario.descripcion.errors %} <span class="sal-error">{{ e }}</span>{% endfor %}</label>
+                            <button type="button" class="sal-llego solo-cel js-solo js-llego" aria-pressed="false"><span class="sal-cb"><i class="fa-solid fa-check" aria-hidden="true"></i></span>Llegó así del proveedor</button>
+                        </div>
+                        {{ formulario.descripcion }}
+                    </div>
 
-                <details class="sal-mas"{% if formulario.observaciones_recepcion.value %} open{% endif %}>
-                    <summary>¿Llegó así del proveedor? Anota cómo llegó <span class="sal-ayuda">(opcional)</span></summary>
-                    <div class="sal-campo{% if formulario.observaciones_recepcion.errors %} con-error{% endif %}">
+                    <div class="sal-dos">
+                        <!-- Fecha -->
+                        <div class="{% if formulario.fecha.errors %}con-error{% endif %}">
+                            <label class="sal-lbl" for="{{ formulario.fecha.id_for_label }}" id="lbl-fecha"><span>Fecha{% for e in formulario.fecha.errors %} <span class="sal-error">{{ e }}</span>{% endfor %}</span></label>
+                            <div class="sin-js">{{ formulario.fecha }}</div>
+                            <button type="button" class="sal-ctrl js-solo" id="btn-fecha" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="lbl-fecha btn-fecha">
+                                <i class="fa-regular fa-calendar" style="color: var(--red)" aria-hidden="true"></i>
+                                <span><b id="btn-fecha-txt" style="font-size: .92rem">Hoy</b> <span id="btn-fecha-sub" class="solo-pc" style="display: inline; color: var(--muted); font-size: .82rem"></span></span>
+                                <i class="fa-solid fa-chevron-down sal-flecha" aria-hidden="true"></i>
+                            </button>
+                            <div class="sal-cal js-solo" id="cal" role="dialog" aria-label="Elegir la fecha de la baja"></div>
+                        </div>
+
+                        <!-- Foto -->
+                        {% if fotos_habilitadas %}
+                            <div class="{% if formulario.foto.errors %}con-error{% endif %}">
+                                <div class="sal-lbl"><label for="{{ formulario.foto.id_for_label }}">Foto{% for e in formulario.foto.errors %} <span class="sal-error">{{ e }}</span>{% endfor %}</label>{% if not formulario.foto.errors %}<small>opcional · máx. 5 MB</small>{% endif %}</div>
+                                <div class="sal-foto">
+                                    <i class="fa-solid fa-camera" aria-hidden="true" id="foto-ic"></i>
+                                    <img id="foto-prev" alt="" hidden>
+                                    <span class="sal-foto__txt" id="foto-txt">Agregar</span>
+                                    {{ formulario.foto }}
+                                    <button type="button" class="sal-foto__quitar" id="foto-quitar" aria-label="Quitar la foto" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Cómo llegó del proveedor (opcional): se escribe en una ventanita -->
+                    <dialog class="sal-dlg" id="dlg-llego" aria-labelledby="dlg-llego-t"{% if formulario.observaciones_recepcion.errors %} data-abrir="1"{% endif %}>
+                        <h2 id="dlg-llego-t">¿Cómo llegó del proveedor?</h2>
+                        <p>Opcional. Sirve para reclamarle al proveedor en su próxima visita.</p>
                         <label class="sal-sr" for="{{ formulario.observaciones_recepcion.id_for_label }}">Condiciones en que llegó</label>
                         {{ formulario.observaciones_recepcion }}
                         {% for e in formulario.observaciones_recepcion.errors %}<p class="sal-error">{{ e }}</p>{% endfor %}
-                    </div>
-                </details>
+                        <div class="sal-btns">
+                            <button type="button" class="sal-btn sal-btn--linea" id="dlg-llego-quitar">Borrar</button>
+                            <button type="button" class="sal-btn" id="dlg-llego-listo">Listo</button>
+                        </div>
+                    </dialog>
 
-                <div class="sal-fila sal-fila--2">
-                    <div class="sal-campo{% if formulario.descripcion.errors %} con-error{% endif %}">
-                        <label for="{{ formulario.descripcion.id_for_label }}">Descripción de lo sucedido</label>
-                        {{ formulario.descripcion }}
-                        {% for e in formulario.descripcion.errors %}<p class="sal-error">{{ e }}</p>{% endfor %}
+                    <div class="sal-btns">
+                        <button type="button" class="sal-llego solo-pc js-solo js-llego" aria-pressed="false" style="margin-right: auto"><span class="sal-cb"><i class="fa-solid fa-check" aria-hidden="true"></i></span>Llegó así del proveedor <em class="js-llego-txt">(anotar cómo llegó)</em></button>
+                        <a class="sal-btn sal-btn--linea" href="{% url 'lista_salidas' %}">Cancelar</a>
+                        <button class="sal-btn" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i>Confirmar salida</button>
                     </div>
-                    <div class="sal-campo{% if formulario.fecha.errors %} con-error{% endif %}">
-                        <label for="{{ formulario.fecha.id_for_label }}">Fecha de la baja</label>
-                        {{ formulario.fecha }}
-                        {% for e in formulario.fecha.errors %}<p class="sal-error">{{ e }}</p>{% endfor %}
-                    </div>
-                </div>
-
-                {% if fotos_habilitadas %}
-                    <div class="sal-campo{% if formulario.foto.errors %} con-error{% endif %}">
-                        <label for="{{ formulario.foto.id_for_label }}">Fotografía de evidencia <span class="sal-ayuda">(opcional, máx. 5 MB)</span></label>
-                        {{ formulario.foto }}
-                        <img class="sal-foto-prev" id="foto-prev" alt="Vista previa de la foto" hidden>
-                        {% for e in formulario.foto.errors %}<p class="sal-error">{{ e }}</p>{% endfor %}
-                    </div>
-                {% endif %}
-
-                <div class="sal-acciones">
-                    <a class="sal-btn sal-btn--linea" href="{% url 'lista_salidas' %}">Cancelar</a>
-                    <button class="sal-btn" type="submit">Confirmar salida</button>
                 </div>
             </form>
         </section>
     </div>
 </div>
 
-{{ existencias|json_script:"datos-existencias" }}
 {{ motivos_con_cambio|json_script:"datos-cambio" }}
 <script>
 (function () {
     var raiz = document.getElementById('sal'), form = document.getElementById('form-salida');
     if (!form) return;
     raiz.classList.add('sal-js');
-    var stock = JSON.parse(document.getElementById('datos-existencias').textContent);
     var conCambio = JSON.parse(document.getElementById('datos-cambio').textContent);
-    var selProd = form.querySelector('[name="producto"]'), cant = form.querySelector('[name="cantidad"]');
-    var ayuda = document.getElementById('stock-ayuda'), aviso = document.getElementById('aviso-cambio');
+    var $ = function (id) { return document.getElementById(id); };
+    var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    var DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 
-    function mostrarStock() {
-        var n = stock[selProd.value];
-        ayuda.innerHTML = n === undefined ? 'Elige primero el producto.' : 'Puedes sacar hasta <span class="sal-stock">' + n + '</span>.';
-        if (n !== undefined) cant.setAttribute('max', n);
-    }
-    function mostrarMotivo() {
-        var m = form.querySelector('[name="motivo"]:checked');
-        var v = m ? m.value : '';
-        if (!v) { aviso.hidden = true; return; }
-        var si = conCambio.indexOf(v) >= 0;
-        aviso.hidden = false;
-        aviso.className = 'sal-aviso ' + (si ? 'sal-aviso--si' : 'sal-aviso--no');
-        aviso.innerHTML = si
-            ? '<div><b>El proveedor SÍ da cambio</b>Guarda el producto y la evidencia para la próxima visita del proveedor.</div>'
-            : '<div><b>El proveedor NO da cambio</b>Esta salida se cuenta como pérdida de la tienda.</div>';
-    }
-    cant.addEventListener('input', function () { cant.value = cant.value.replace(/\D+/g, ''); });
-    if (selProd.tagName === 'SELECT') selProd.addEventListener('change', mostrarStock);
-    form.addEventListener('change', function (e) { if (e.target.name === 'motivo') mostrarMotivo(); });
-    mostrarStock(); mostrarMotivo();
+    function texto(el, t) { if (el) el.textContent = t; }
+    function fechaDe(iso) { var p = (iso || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null; }
+    function isoDe(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    var hoy = fechaDe(raiz.dataset.hoy) || new Date();
+    hoy.setHours(0, 0, 0, 0);
 
-    var foto = form.querySelector('[name="foto"]'), prev = document.getElementById('foto-prev');
-    if (foto && prev) foto.addEventListener('change', function () {
-        var f = foto.files && foto.files[0];
-        if (f && f.type.indexOf('image/') === 0) { prev.src = URL.createObjectURL(f); prev.hidden = false; } else { prev.hidden = true; }
+    /* ---------- abrir y cerrar las listas ---------- */
+    var abierto = null;
+    function cerrar() {
+        if (!abierto) return;
+        abierto.pop.classList.remove('abierto');
+        abierto.btn.setAttribute('aria-expanded', 'false');
+        abierto = null;
+    }
+    function abrir(btn, pop, foco) {
+        if (abierto && abierto.pop === pop) { cerrar(); return; }
+        cerrar();
+        pop.classList.add('abierto');
+        btn.setAttribute('aria-expanded', 'true');
+        abierto = { btn: btn, pop: pop };
+        if (foco) foco.focus({ preventScroll: true });
+    }
+    document.addEventListener('click', function (e) {
+        if (abierto && !abierto.pop.contains(e.target) && !abierto.btn.contains(e.target)) cerrar();
     });
-    form.addEventListener('submit', function () { var b = form.querySelector('[type="submit"]'); b.disabled = true; b.textContent = 'Guardando…'; });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && abierto) { var b = abierto.btn; cerrar(); b.focus(); }
+    });
+    window.addEventListener('resize', cerrar);
+    // flechas arriba/abajo para moverse en la lista
+    function flechas(pop) {
+        pop.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+            var ops = Array.prototype.filter.call(pop.querySelectorAll('.sal-op'), function (o) { return !o.hidden; });
+            if (!ops.length) return;
+            e.preventDefault();
+            var i = ops.indexOf(document.activeElement);
+            i = e.key === 'ArrowDown' ? Math.min(ops.length - 1, i + 1) : Math.max(0, i - 1);
+            ops[i].focus();
+        });
+    }
+
+    /* ---------- producto ---------- */
+    var campoProd = form.querySelector('[name="producto"]');
+    var cant = form.querySelector('[name="cantidad"]');
+    var maximo = 0;
+    function ponerHoja(nombre, cat, n, h, img) {
+        var f = $('hoja-foto');
+        f.style.setProperty('--h', h || 0);
+        f.textContent = '';
+        if (img) { var i = document.createElement('img'); i.src = img; i.alt = ''; f.appendChild(i); }
+        else f.textContent = (nombre || '?').charAt(0).toUpperCase();
+        texto($('hoja-nom'), nombre);
+        texto($('hoja-cat'), cat + ' · quedan ' + n);
+    }
+    function elegirProducto(op) {
+        if (!op) return;
+        campoProd.value = op.dataset.id;
+        maximo = parseInt(op.dataset.n, 10) || 0;
+        Array.prototype.forEach.call(op.parentNode.querySelectorAll('.sal-op'), function (o) { o.setAttribute('aria-selected', String(o === op)); });
+        var img = $('btn-producto-img');
+        img.innerHTML = op.querySelector('.sal-pimg').innerHTML;
+        img.style.setProperty('--h', op.dataset.h);
+        texto($('btn-producto-nom'), op.dataset.nombre);
+        texto($('btn-producto-sub'), 'Quedan ' + op.dataset.n);
+        ponerHoja(op.dataset.nombre, op.dataset.cat, op.dataset.n, op.dataset.h, op.dataset.img);
+        if ((parseInt(cant.value, 10) || 0) > maximo) cant.value = maximo;
+        if (!cant.value) cant.value = 1;
+        cantidad();
+    }
+    var btnProd = $('btn-producto'), popProd = $('pop-producto'), buscar = $('buscar-producto');
+    var filtrar = function () {
+        var q = buscar.value.trim().toLowerCase(), hay = false;
+        Array.prototype.forEach.call(popProd.querySelectorAll('.sal-op'), function (o) {
+            var si = !q || o.dataset.nombre.toLowerCase().indexOf(q) >= 0;
+            o.hidden = !si; if (si) hay = true;
+        });
+        $('sin-resultados').hidden = hay;
+    };
+    if (btnProd) {
+        btnProd.addEventListener('click', function () {
+            buscar.value = ''; filtrar();
+            abrir(btnProd, popProd, matchMedia('(pointer: fine)').matches ? buscar : null);
+        });
+        popProd.addEventListener('click', function (e) {
+            var op = e.target.closest('.sal-op');
+            if (op) { elegirProducto(op); cerrar(); btnProd.focus(); }
+        });
+        flechas(popProd);
+        buscar.addEventListener('input', filtrar);
+        buscar.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); var o = popProd.querySelector('.sal-op:not([hidden])'); if (o) { elegirProducto(o); cerrar(); btnProd.focus(); } }
+        });
+        // si el formulario vuelve con errores, se muestra el producto que ya estaba elegido
+        if (campoProd.value) elegirProducto(popProd.querySelector('.sal-op[data-id="' + campoProd.value + '"]'));
+    } else if (campoProd) {
+        maximo = parseInt(campoProd.dataset.n, 10) || 0;   // producto que ya venía elegido desde su tarjeta
+        if (!cant.value) cant.value = 1;
+    }
+
+    /* ---------- cantidad con − y + ---------- */
+    function cantidad() {
+        cant.value = cant.value.replace(/\D+/g, '');
+        var n = parseInt(cant.value, 10) || 0;
+        if (maximo) cant.setAttribute('max', maximo);
+        $('cant-menos').disabled = n <= 1;
+        $('cant-mas').disabled = !!maximo && n >= maximo;
+        texto($('hoja-cant'), n ? n + (n === 1 ? ' unidad' : ' unidades') : '—');
+    }
+    function sumar(paso) {
+        var n = (parseInt(cant.value, 10) || 0) + paso;
+        if (maximo) n = Math.min(maximo, n);
+        cant.value = Math.max(1, n);
+        cantidad();
+    }
+    $('cant-menos').addEventListener('click', function () { sumar(-1); });
+    $('cant-mas').addEventListener('click', function () { sumar(1); });
+    cant.addEventListener('input', cantidad);
+    cantidad();
+
+    /* ---------- motivo ---------- */
+    var btnMot = $('btn-motivo'), popMot = $('pop-motivo');
+    Array.prototype.forEach.call(popMot.querySelectorAll('.sal-op'), function (o) {
+        var si = conCambio.indexOf(o.dataset.valor) >= 0, s = o.querySelector('small');
+        s.className = si ? 'sal-si' : 'sal-no';
+        s.textContent = si ? 'Da cambio' : 'Pérdida';
+    });
+    function elegirMotivo(valor) {
+        var radio = form.querySelector('[name="motivo"][value="' + valor + '"]');
+        if (!radio) return;
+        radio.checked = true;
+        var op = popMot.querySelector('.sal-op[data-valor="' + valor + '"]');
+        Array.prototype.forEach.call(popMot.querySelectorAll('.sal-op'), function (o) { o.setAttribute('aria-selected', String(o === op)); });
+        var nombre = op.firstChild.textContent.trim();
+        texto($('btn-motivo-txt'), nombre);
+        texto($('hoja-motivo'), nombre);
+        var si = conCambio.indexOf(valor) >= 0;
+        Array.prototype.forEach.call(document.querySelectorAll('.js-aviso'), function (a) {
+            a.hidden = false;
+            a.className = a.className.replace(/sal-aviso--\w+/g, '') + (si ? ' sal-aviso--si' : ' sal-aviso--no');
+            a.innerHTML = si
+                ? '<i class="fa-solid fa-rotate" aria-hidden="true"></i><div><b>El proveedor SÍ da cambio</b>Guarda el producto para su próxima visita.</div>'
+                : '<i class="fa-solid fa-circle-minus" aria-hidden="true"></i><div><b>El proveedor NO da cambio</b>Se cuenta como pérdida de la tienda.</div>';
+        });
+    }
+    btnMot.addEventListener('click', function () {
+        abrir(btnMot, popMot, popMot.querySelector('[aria-selected="true"]') || popMot.querySelector('.sal-op'));
+    });
+    popMot.addEventListener('click', function (e) {
+        var op = e.target.closest('.sal-op');
+        if (op) { elegirMotivo(op.dataset.valor); cerrar(); btnMot.focus(); }
+    });
+    flechas(popMot);
+    var marcado = form.querySelector('[name="motivo"]:checked');
+    if (marcado) elegirMotivo(marcado.value);
+
+    /* ---------- fecha con calendario propio ---------- */
+    var campoFecha = form.querySelector('[name="fecha"]'), btnFecha = $('btn-fecha'), cal = $('cal');
+    var vista = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+    function nombreFecha(d) {
+        var ayer = new Date(hoy); ayer.setDate(hoy.getDate() - 1);
+        var corto = DIAS[d.getDay()] + ' ' + d.getDate() + ' ' + MESES[d.getMonth()].slice(0, 3);
+        if (+d === +hoy) return ['Hoy', corto];
+        if (+d === +ayer) return ['Ayer', corto];
+        return [corto + (d.getFullYear() !== hoy.getFullYear() ? ' ' + d.getFullYear() : ''), ''];
+    }
+    function mostrarFecha() {
+        var d = fechaDe(campoFecha.value);
+        if (!d) { texto($('btn-fecha-txt'), 'Elige la fecha'); texto($('btn-fecha-sub'), ''); texto($('hoja-fecha'), '—'); return; }
+        var n = nombreFecha(d);
+        texto($('btn-fecha-txt'), n[0]);
+        texto($('btn-fecha-sub'), n[1]);
+        texto($('hoja-fecha'), n[1] ? n[0] + ', ' + n[1] : n[0]);
+    }
+    function pintarCal() {
+        var elegida = fechaDe(campoFecha.value), y = vista.getFullYear(), m = vista.getMonth();
+        var html = '<div class="sal-cal__cab"><button type="button" data-mes="-1" aria-label="Mes anterior"><i class="fa-solid fa-chevron-left"></i></button>'
+            + '<span>' + MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1) + ' ' + y + '</span>'
+            + '<button type="button" data-mes="1" aria-label="Mes siguiente"' + (y === hoy.getFullYear() && m === hoy.getMonth() ? ' disabled' : '') + '><i class="fa-solid fa-chevron-right"></i></button></div>'
+            + '<div class="sal-cal__g"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>';
+        var vacios = (new Date(y, m, 1).getDay() + 6) % 7;
+        for (var v = 0; v < vacios; v++) html += '<i></i>';
+        var dias = new Date(y, m + 1, 0).getDate();
+        for (var d = 1; d <= dias; d++) {
+            var f = new Date(y, m, d);
+            html += '<button type="button" data-dia="' + isoDe(f) + '"'
+                + (+f === +hoy ? ' class="es-hoy"' : '')
+                + ' aria-pressed="' + (elegida && +f === +elegida ? 'true' : 'false') + '"'
+                + (f > hoy ? ' disabled' : '') + ' aria-label="' + d + ' de ' + MESES[m] + '">' + d + '</button>';
+        }
+        html += '</div><div class="sal-cal__pie"><button type="button" data-rapido="0">Hoy</button><button type="button" data-rapido="1">Ayer</button></div>';
+        cal.innerHTML = html;
+    }
+    function ubicarCal() {
+        // se acomoda donde quepa sin salirse de la pantalla
+        var r = btnFecha.getBoundingClientRect(), alto = cal.offsetHeight, ancho = cal.offsetWidth;
+        var top = r.bottom + 6;
+        if (top + alto > innerHeight - 8) top = r.top - alto - 6;
+        if (top < 8) top = Math.max(8, innerHeight - alto - 8);
+        cal.style.top = top + 'px';
+        cal.style.left = Math.min(Math.max(8, r.left), innerWidth - ancho - 8) + 'px';
+    }
+    function ponerFecha(d) { campoFecha.value = isoDe(d); mostrarFecha(); cerrar(); btnFecha.focus(); }
+    btnFecha.addEventListener('click', function () {
+        var d = fechaDe(campoFecha.value) || hoy;
+        vista = new Date(d.getFullYear(), d.getMonth(), 1);
+        pintarCal();
+        abrir(btnFecha, cal);
+        if (cal.classList.contains('abierto')) {
+            ubicarCal();
+            var b = cal.querySelector('[aria-pressed="true"]') || cal.querySelector('.es-hoy');
+            if (b) b.focus({ preventScroll: true });
+        }
+    });
+    cal.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b || b.disabled) return;
+        if (b.dataset.mes) { vista.setMonth(vista.getMonth() + +b.dataset.mes); pintarCal(); return; }
+        if (b.dataset.dia) { ponerFecha(fechaDe(b.dataset.dia)); return; }
+        if (b.dataset.rapido) { var d = new Date(hoy); d.setDate(d.getDate() - +b.dataset.rapido); ponerFecha(d); }
+    });
+    window.addEventListener('scroll', function () { if (abierto && abierto.pop === cal) ubicarCal(); }, true);
+    mostrarFecha();
+
+    /* ---------- foto ---------- */
+    var foto = form.querySelector('[name="foto"]');
+    if (foto) {
+        var prev = $('foto-prev'), ic = $('foto-ic'), quitar = $('foto-quitar');
+        function mostrarFoto() {
+            var f = foto.files && foto.files[0];
+            if (f && f.type.indexOf('image/') === 0) {
+                prev.src = URL.createObjectURL(f); prev.hidden = false; ic.hidden = true; quitar.hidden = false;
+                texto($('foto-txt'), f.name);
+            } else {
+                prev.hidden = true; ic.hidden = false; quitar.hidden = true;
+                texto($('foto-txt'), 'Agregar');
+            }
+        }
+        foto.addEventListener('change', mostrarFoto);
+        quitar.addEventListener('click', function () { foto.value = ''; mostrarFoto(); });
+    }
+
+    /* ---------- "Llegó así del proveedor" ---------- */
+    var dlg = $('dlg-llego'), obs = form.querySelector('[name="observaciones_recepcion"]');
+    function marcarLlego() {
+        var t = obs.value.trim();
+        Array.prototype.forEach.call(document.querySelectorAll('.js-llego'), function (b) { b.setAttribute('aria-pressed', String(!!t)); });
+        Array.prototype.forEach.call(document.querySelectorAll('.js-llego-txt'), function (e) { e.textContent = t ? '· ' + t : '(anotar cómo llegó)'; });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.js-llego'), function (b) {
+        b.addEventListener('click', function () {
+            if (dlg.showModal) { dlg.showModal(); obs.focus(); } else { dlg.setAttribute('open', ''); }
+        });
+    });
+    $('dlg-llego-listo').addEventListener('click', function () { dlg.close ? dlg.close() : dlg.removeAttribute('open'); });
+    $('dlg-llego-quitar').addEventListener('click', function () { obs.value = ''; dlg.close ? dlg.close() : dlg.removeAttribute('open'); });
+    dlg.addEventListener('close', marcarLlego);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });   // tocar afuera cierra
+    marcarLlego();
+    if (dlg.dataset.abrir && dlg.showModal) dlg.showModal();   // volvió con error en este campo
+
+    /* ---------- guardar una sola vez ---------- */
+    form.addEventListener('submit', function (e) {
+        if (form.dataset.enviado) { e.preventDefault(); return; }
+        form.dataset.enviado = '1';
+        var b = form.querySelector('[type="submit"]');
+        b.disabled = true;
+        b.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>Guardando…';
+    });
 }());
 </script>
 {% endblock %}

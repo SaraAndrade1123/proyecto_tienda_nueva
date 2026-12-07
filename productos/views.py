@@ -14,10 +14,12 @@ from django.db import DatabaseError, transaction
 from django.db.models import Count, F, Q
 from django.db.models import ProtectedError
 from django.http import JsonResponse
+from django.urls import reverse
 from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
 
 from .models import Producto, Categoria, Transaccion
+from gestor_inventario.notificaciones import avisar
 from .forms import ProductoForm, CategoriaForm
 
 logger = logging.getLogger(__name__)
@@ -579,7 +581,11 @@ def vender_producto(request, id):
             existencias=producto.existencias
         )
 
-    # 4) Responder
+    # 4) Responder. Si viene del campo de venta (sin recargar) se guarda aquí en las notificaciones;
+    #    si no, el mensaje de la página se guarda solo al mostrarse.
+    if es_ajax:
+        avisar(request.user, f'Venta de {_pesos(transaccion.total)}: {cantidad} {producto.nombre}.',
+               tipo='venta', enlace=reverse('lista_productos'))
     return _responder_venta(
         request, es_ajax, True,
         f'Vendiste {cantidad} de {producto.nombre} por {_pesos(transaccion.total)}. '
