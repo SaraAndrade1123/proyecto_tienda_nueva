@@ -418,6 +418,8 @@
     .cj-desp:not([open]) .cj-desp__cerrar, .cj-desp[open] .cj-desp__abrir { display: none; }
     @media (max-width: 379px) { .cj-desp__mas { display: none; } }
     .cj-desp .cj-pago { margin-top: .9rem; padding-top: 0; border-top: 0; animation: cj-baja .25s ease-out; }
+    /* En el celular, mientras se anota el pago el botón redondo de la registradora no tapa los campos */
+    @media (max-width: 859px) { .cj:has(.cj-desp[open]) .cj-fab { display: none; } }
     @keyframes cj-baja { from { opacity: 0; transform: translateY(-.4rem); } to { opacity: 1; transform: none; } }
 
     .cj-nota { margin: .85rem 0 0; font-size: .875rem; line-height: 1.45; color: var(--muted); }
@@ -1291,6 +1293,24 @@
         reabrir.open = true;
         reabrir.scrollIntoView({ block: 'start' });
     }
+})();
+</script>
+<script>
+(function () {
+    // Al abrir "Anotar un pago" el formulario completo queda a la vista, sin tener que bajar
+    var desp = document.querySelector('.cj-desp');
+    if (!desp) return;
+    function mostrar() {
+        var form = desp.querySelector('.cj-pago');
+        if (!form) return;
+        var r = desp.getBoundingClientRect();
+        if (r.top < 70 || r.bottom > innerHeight) {
+            var lento = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollBy({ top: r.bottom > innerHeight && r.height < innerHeight - 80 ? r.bottom - innerHeight + 16 : r.top - 80, behavior: lento ? 'smooth' : 'auto' });
+        }
+    }
+    desp.addEventListener('toggle', function () { if (desp.open) setTimeout(mostrar, 30); });
+    if (desp.open) setTimeout(mostrar, 120);       // volvió con un error: se muestra de una
 })();
 </script>
 {% endblock %}

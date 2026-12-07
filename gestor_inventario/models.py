@@ -145,3 +145,56 @@ class DetalleConsumo(models.Model):
 
     def __str__(self):
         return f'{self.producto.nombre} * {self.cantidad}'
+
+class NotificacionQuerySet(models.QuerySet):
+    def para(self, usuario):
+        """Lo que ve cada quien: el administrador ve todo, los demás solo lo que hicieron ellos."""
+        qs = self.exclude(oculta_para=usuario)
+        if not (usuario.is_staff or usuario.is_superuser):
+            qs = qs.filter(usuario=usuario)
+        return qs
+
+    def sin_leer(self, usuario):
+        return self.para(usuario).exclude(leida_por=usuario)
+
+
+class Notificacion(models.Model):
+    """Aviso que queda guardado: lo que pasó en la tienda, quién lo hizo y cuándo."""
+
+    TIPOS = [
+        ('venta', 'Ventas'),
+        ('caja', 'Caja'),
+        ('consumo', 'Consumos'),
+        ('salida', 'Salidas'),
+        ('producto', 'Productos'),
+        ('proveedor', 'Proveedores'),
+        ('otro', 'Otros'),
+    ]
+    NIVELES = [
+        ('success', 'Bien'),
+        ('warning', 'Atención'),
+        ('error', 'Error'),
+    ]
+
+    tipo = models.CharField('Tipo', max_length=15, choices=TIPOS, default='otro', db_index=True)
+    nivel = models.CharField('Nivel', max_length=10, choices=NIVELES, default='success')
+    texto = models.CharField('Aviso', max_length=300)
+    enlace = models.CharField('Enlace', max_length=300, blank=True)
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='notificaciones_hechas', verbose_name='Hecho por',
+    )
+    usuario_nombre = models.CharField('Hecho por', max_length=150, blank=True)
+    creada = models.DateTimeField('Fecha', default=timezone.now, db_index=True)
+    leida_por = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name='notificaciones_leidas')
+    oculta_para = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name='notificaciones_ocultas')
+
+    objects = NotificacionQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = 'Notificación'
+        verbose_name_plural = 'Notificaciones'
+        ordering = ['-creada', '-id']
+
+    def __str__(self):
+        return f'{self.get_tipo_display()}: {self.texto}'
