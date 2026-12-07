@@ -10,6 +10,9 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 
     <script>
         (function () {
@@ -23,6 +26,10 @@
                     document.documentElement.classList.remove('dark');
                     document.documentElement.classList.add('light');
                 }
+                // Accesibilidad: el tamaño de letra y el alto contraste se aplican antes de que se vea la página
+                const nivel = parseInt(localStorage.getItem('a11y_texto') || '0', 10);
+                if (nivel >= -1 && nivel <= 4 && nivel !== 0) document.documentElement.style.fontSize = (100 + nivel * 12.5) + '%';
+                if (localStorage.getItem('a11y_contraste') === '1') document.documentElement.classList.add('a11y-contraste');
             } catch (e) {}
         })();
     </script>
@@ -90,9 +97,113 @@
             max-height: 200px; /* Aumentado para acomodar el rol */
             opacity: 1;
         }
+
+        /* ===================== ACCESIBILIDAD ===================== */
+        /* Alto contraste: oscurece los grises y los textos sin borrar los fondos suaves (en modo oscuro aclara los textos).
+           Va en <html> y no en <body> para que la barra de arriba no se mueva */
+        html.a11y-contraste { filter: url(#ac-filtro-claro); }
+        html.dark.a11y-contraste { filter: url(#ac-filtro-oscuro); }
+        .ac-filtros { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+        /* Botones "Oscuro" y "Ver mejor" del menú lateral */
+        .sb-dos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+        .sb-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .65rem .5rem; border-radius: .8rem; border: 0;
+            font: 700 .85rem "Archivo", Tahoma, sans-serif; background: #ececee; color: #374151; cursor: pointer; transition: background .2s, color .2s; }
+        .sb-btn:hover { background: #e2e2e5; }
+        .dark .sb-btn { background: #262626; color: #d1d5db; }
+        .dark .sb-btn:hover { background: #2f2f2f; }
+        .sb-btn i { color: #b91c1c; width: 1rem; text-align: center; }
+        .dark .sb-btn i { color: #f87171; }
+        .sb-btn[aria-expanded="true"] { background: #b91c1c; color: #fff; }
+        .sb-btn[aria-expanded="true"] i { color: #fff; }
+        .sb-btn:focus-visible, .ac-ctl button:focus-visible, .ac-fila--sw:focus-visible, .ac-reset:focus-visible { outline: 2px solid #b91c1c; outline-offset: 2px; }
+        .dark .sb-btn:focus-visible, .dark .ac-ctl button:focus-visible, .dark .ac-fila--sw:focus-visible, .dark .ac-reset:focus-visible { outline-color: #f87171; }
+
+        /* Lo que se abre con "Ver mejor" */
+        .ac-caja { font-family: "Archivo", Tahoma, sans-serif; border-radius: .9rem; background: #fff; box-shadow: inset 0 0 0 1px #e7e5e4; padding: .6rem .7rem; display: grid; gap: .45rem; color: #1c1917; }
+        .ac-caja[hidden] { display: none; }
+        .dark .ac-caja { background: #1e1e1e; box-shadow: inset 0 0 0 1px #2e2b29; color: #f5f5f4; }
+        .ac-fila { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .85rem; font-weight: 700; }
+        .ac-fila small { display: block; font-weight: 500; font-size: .72rem; opacity: .65; }
+        .ac-fila--sw { width: 100%; border: 0; background: none; padding: 0; font: inherit; font-size: .85rem; font-weight: 700; color: inherit; text-align: left; cursor: pointer; border-radius: .4rem; }
+        .ac-ctl { display: flex; align-items: center; gap: .3rem; }
+        .ac-ctl button { width: 1.9rem; height: 1.9rem; border-radius: .6rem; border: 0; font: 800 1.05rem "Archivo", Tahoma, sans-serif; background: #fee2e2; color: #b91c1c; cursor: pointer; }
+        .ac-ctl button:disabled { opacity: .4; cursor: default; }
+        .dark .ac-ctl button { background: #2b1614; color: #fca5a5; }
+        .ac-nivel { min-width: 3.4rem; text-align: center; font-size: .8rem; font-weight: 800; }
+        .ac-sw { width: 2.4rem; height: 1.35rem; border-radius: 999px; background: #d6d3d1; position: relative; flex-shrink: 0; transition: background .2s; }
+        .ac-sw::after { content: ""; position: absolute; top: .18rem; left: .18rem; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; transition: left .2s; }
+        .dark .ac-sw { background: #44403c; }
+        [aria-checked="true"] .ac-sw { background: #b91c1c; }
+        [aria-checked="true"] .ac-sw::after { left: 1.22rem; }
+        .ac-reset { border: 0; background: none; font: inherit; font-size: .78rem; font-weight: 700; color: #78716c; text-align: left; padding: .1rem 0; cursor: pointer; border-radius: .4rem; }
+        .ac-reset:hover { color: #b91c1c; }
+        .dark .ac-reset { color: #a8a29e; }
+        .dark .ac-reset:hover { color: #f87171; }
+
+        /* ===================== FOOTER: el toldo de la tienda ===================== */
+        .pie { --toldo-b: #ffffff; position: relative; z-index: 20; color: #fff; background: #b91c1c; margin-top: 2rem; font-family: "Archivo", Tahoma, sans-serif; transition: background-color .5s; }
+        .dark .pie { --toldo-b: #f1ebe7; background: #151313; color: #d6d3d1; }
+        /* toldo igual al del inicio de sesión: rayas rojas y blancas con el borde de ondas */
+        .pie__toldo { position: absolute; top: 0; left: 0; right: 0; height: 3.85rem; z-index: 1;
+            filter: drop-shadow(0 1.5px 0 rgba(127, 29, 29, .45)) drop-shadow(0 .6rem .6rem rgba(69, 10, 10, .35)); }
+        .pie__toldo::before { content: ""; position: absolute; inset: 0;
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, .16) 0 .55rem, transparent .55rem, transparent 60%, rgba(127, 29, 29, .12) 100%),
+                repeating-linear-gradient(90deg, #b91c1c 0 2.5rem, var(--toldo-b) 2.5rem 5rem) 50% 0;
+            -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 1.25rem) no-repeat, radial-gradient(circle at 50% 0, #000 1.24rem, transparent 1.26rem) 0 100% / 2.5rem 1.25rem repeat-x;
+                    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 1.25rem) no-repeat, radial-gradient(circle at 50% 0, #000 1.24rem, transparent 1.26rem) 0 100% / 2.5rem 1.25rem repeat-x; }
+        /* la vara de arriba del toldo: así se ve el borde aunque el fondo de la página sea claro */
+        .pie__toldo::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: .4rem; background: #7f1d1d; }
+        .dark .pie__toldo::after { background: #450a0a; }
+
+        .pie__in { max-width: 72rem; margin: 0 auto; padding: 5.4rem 1.5rem 1.2rem; display: grid; gap: 2rem; grid-template-columns: 1.3fr 1fr 1fr; }
+        .pie__marca { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .pie__logo { display: flex; flex-direction: column; align-items: center; gap: .55rem; color: inherit; text-decoration: none; }
+        .pie__logo img { width: 4rem; height: 4rem; border-radius: 50%; object-fit: contain; background: #fff; border: 2px solid rgba(255, 255, 255, .35); }
+        .pie__logo b { display: block; font-size: 1.25rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+        .pie__logo small { display: block; font-size: .8rem; opacity: .85; }
+        .pie h4 { font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; opacity: .75; margin-bottom: .85rem; }
+        .pie p { font-size: .92rem; line-height: 1.5; }
+        .pie a { color: inherit; text-decoration: none; }
+        .pie__sub { opacity: .8; }
+        .pill { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .85rem; border-radius: 999px; font-size: .85rem; font-weight: 700;
+            background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); margin-top: .55rem; transition: background .2s; }
+        .pill:hover { background: rgba(255, 255, 255, .2); }
+        .dark .pill { background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+        .dark .pill:hover { background: rgba(255, 255, 255, .1); }
+        .pie .pill--wa { background: #fff; color: #15803d; box-shadow: none; }
+        .dark .pie .pill--wa { background: #16a34a; color: #fff; }
+        .pie__lista { display: grid; gap: .1rem; }
+        .pie__lista .pill { margin-top: .4rem; width: fit-content; }
+        .pie__base { max-width: 72rem; margin: 0 auto; padding: 1rem 1.5rem 1.4rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+            font-size: .78rem; border-top: 1px solid rgba(255, 255, 255, .18); }
+        .pie__base span { grid-column: 2; text-align: center; opacity: .8; }
+        .pie__arriba { grid-column: 3; justify-self: end; display: inline-flex; align-items: center; gap: .4rem; font: inherit; font-weight: 700; border: 0; color: inherit; background: none; cursor: pointer; }
+        .pie__arriba i { width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .15); }
+        .pie a:focus-visible, .pie__arriba:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 999px; }
+        .pie__accs { display: none; }
+        /* celular */
+        @media (max-width: 767px) {
+            .pie__in { grid-template-columns: 1fr; gap: 1.1rem; padding: 4.6rem 1.1rem .9rem; text-align: center; }
+            .pie__contacto, .pie h4 { display: none; }
+            .pie__accs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+            .pie__accs a { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .7rem .3rem; border-radius: 1rem; background: rgba(255, 255, 255, .12); font-size: .78rem; font-weight: 700; }
+            .dark .pie__accs a { background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+            .pie__accs i { font-size: 1.25rem; }
+            .pie__dir { background: rgba(0, 0, 0, .15); border-radius: 1rem; padding: .8rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: .8rem; text-align: left; }
+            .dark .pie__dir { background: rgba(255, 255, 255, .04); }
+            .pie__dir .pill { margin: 0; flex-shrink: 0; }
+            .pie__base { display: flex; flex-direction: column; text-align: center; gap: .6rem; padding: .8rem 1rem 1.1rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) { .ac-sw, .ac-sw::after, .sb-btn, .pill { transition: none; } }
+        @media print { .pie { display: none !important; } html.a11y-contraste { filter: none; } }
     </style>
 </head>
-<body class="bg-zinc-100 text-gray-800 dark:bg-brand-darkbg dark:text-gray-200 transition-colors duration-500 min-h-screen flex flex-col font-sans relative overflow-x-hidden">
+<body class="bg-zinc-100 text-gray-800 dark:bg-brand-darkbg dark:text-gray-200 transition-colors duration-500 min-h-screen flex flex-col font-sans relative overflow-x-hidden" data-admin="{% if user.is_authenticated and user.is_staff %}1{% else %}0{% endif %}">
+    <!-- Filtros del alto contraste (panel de accesibilidad) -->
+    <svg class="ac-filtros" aria-hidden="true" focusable="false"><filter id="ac-filtro-claro" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 .04 .1 .17 .25 .34 .45 .57 .71 .86 1"/><feFuncG type="table" tableValues="0 .04 .1 .17 .25 .34 .45 .57 .71 .86 1"/><feFuncB type="table" tableValues="0 .04 .1 .17 .25 .34 .45 .57 .71 .86 1"/></feComponentTransfer></filter><filter id="ac-filtro-oscuro" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 .1 .22 .36 .5 .63 .74 .83 .9 .96 1"/><feFuncG type="table" tableValues="0 .1 .22 .36 .5 .63 .74 .83 .9 .96 1"/><feFuncB type="table" tableValues="0 .1 .22 .36 .5 .63 .74 .83 .9 .96 1"/></feComponentTransfer></filter></svg>
 
     <!-- FONDO OSCURO PARA MÓVIL -->
     <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 z-40 hidden transition-opacity backdrop-blur-sm"></div>
@@ -102,7 +213,7 @@
         
         <!-- Cabecera del Sidebar (ROJO SÓLIDO - Alineado 100%) -->
         <div class="w-full p-4 sm:p-5 text-white flex items-center justify-between gap-3 shrink-0" style="background-color: #b91c1c;">
-            <a href="/" class="flex items-center gap-2.5 min-w-0">
+            <a href="{% url 'informacion_tienda' %}" class="flex items-center gap-2.5 min-w-0">
                 <img src="{% static 'img/logo.png' %}" alt="Logo" class="w-8 h-8 object-contain rounded-full border-2 border-white/30 shrink-0">
                 <span class="text-lg font-bold tracking-wider uppercase truncate">Tienda Nueva</span>
             </a>
@@ -124,6 +235,14 @@
 
             {% if user.is_authenticated and user.is_staff %}
             <p class="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2 mt-6">Administración</p>
+            {% if user.is_superuser %}
+                {% url 'caja_hoy' as url_caja %}
+                {% if url_caja %}
+                <a href="{{ url_caja }}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
+                    <i class="fa-solid fa-cash-register w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Apertura y cierre de caja
+                </a>
+                {% endif %}
+            {% endif %}
             <a href="{% url 'lista_productos' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
                 <i class="fa-solid fa-box-open w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Productos
             </a>
@@ -136,25 +255,60 @@
             <a href="{% url 'proveedores' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
                 <i class="fa-solid fa-truck-field w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Proveedores
             </a>
-            <a href="{% url 'grupos' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-user-shield w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Grupos & Usuarios
-            </a>
-            <a href="/" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-cash-register w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Cierre de caja
-            </a>
+
+            {% comment %}
+                Solo el administrador (superusuario) puede entrar a estas páginas, así que solo a él le salen.
+                Con «url ... as» el enlace no aparece si esa app todavía no está en el proyecto, en vez de dañar todas las páginas.
+            {% endcomment %}
+            {% if user.is_superuser %}
+                {% url 'lista_salidas' as url_salidas %}
+                {% url 'informe_ingresos' as url_informes %}
+                {% if url_salidas %}
+                <a href="{{ url_salidas }}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
+                    <i class="fa-solid fa-dolly w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Salidas
+                </a>
+                {% endif %}
+                {% if url_informes %}
+                <a href="{{ url_informes }}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
+                    <i class="fa-solid fa-chart-line w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Informes
+                </a>
+                {% endif %}
+                <a href="{% url 'grupos' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
+                    <i class="fa-solid fa-user-shield w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Grupos & Usuarios
+                </a>
             {% endif %}
-            
-            <!-- SE HA ELIMINADO LA GUÍA DE ROLES Y PERMISOS AQUÍ -->
-            
+            {% endif %}
         </div>
 
         <!-- Footer del Sidebar -->
         <div class="p-4 border-t border-zinc-200 dark:border-gray-800 space-y-2 shrink-0 bg-zinc-50 dark:bg-brand-darknav">
             
-            <button id="theme-toggle" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-200 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold transition focus:outline-none">
-                <i id="theme-icon" class="fa-solid fa-moon w-5 text-center text-brand-red"></i>
-                <span id="theme-text">Modo Oscuro</span>
-            </button>
+            <!-- Modo oscuro y accesibilidad -->
+            <div class="sb-dos">
+                <button type="button" id="theme-toggle" class="sb-btn">
+                    <i id="theme-icon" class="fa-solid fa-moon" aria-hidden="true"></i>
+                    <span id="theme-text">Oscuro</span>
+                </button>
+                <button type="button" id="ac-abrir" class="sb-btn" aria-expanded="false" aria-controls="ac-caja">
+                    <i class="fa-solid fa-universal-access" aria-hidden="true"></i>
+                    <span>Ver mejor</span>
+                </button>
+            </div>
+            <div class="ac-caja" id="ac-caja" hidden>
+                <div class="ac-fila">
+                    <span id="ac-texto-t">Letra</span>
+                    <div class="ac-ctl" role="group" aria-labelledby="ac-texto-t">
+                        <button type="button" id="ac-menos" aria-label="Letra más pequeña">&minus;</button>
+                        <span class="ac-nivel" id="ac-nivel" aria-live="polite">Normal</span>
+                        <button type="button" id="ac-mas" aria-label="Letra más grande">+</button>
+                    </div>
+                </div>
+                <button type="button" class="ac-fila ac-fila--sw" id="ac-contraste" role="switch" aria-checked="false">
+                    <span>Alto contraste<small>Colores más marcados</small></span>
+                    <span class="ac-sw" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="ac-reset" id="ac-reset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Volver a como estaba</button>
+            </div>
 
             {% if user.is_authenticated %}
             <!-- Perfil con Acordeón Animado -->
@@ -181,7 +335,7 @@
                 <div id="profile-content" class="profile-content border-t border-gray-100 dark:border-gray-700 bg-zinc-50 dark:bg-brand-darknav">
                     <div class="p-2 space-y-1.5">
                         
-                        <!-- ROL ACTUAL (Mejorado con icono fa-user-shield) -->
+                        <!-- ROL ACTUAL -->
                         <div class="flex items-center justify-between px-2.5 py-1.5 bg-red-50 dark:bg-red-950/30 rounded-lg border border-red-100 dark:border-red-900/50 mb-2">
                             <span class="text-[9px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 <i class="fa-solid fa-user-shield text-brand-red mr-1"></i> Rol
@@ -225,7 +379,7 @@
                     </div>
                 </button>
 
-                <a href="/" class="flex items-center gap-2 text-lg font-bold tracking-widest uppercase hover:text-red-200 transition-colors duration-200">
+                <a href="{% url 'informacion_tienda' %}" class="flex items-center gap-2 text-lg font-bold tracking-widest uppercase hover:text-red-200 transition-colors duration-200">
                     <span>Tienda Nueva</span>
                 </a>
             </div>
@@ -276,34 +430,48 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- FOOTER -->
-    <footer class="bg-brand-red dark:bg-brand-darknav text-white dark:text-gray-400 shadow-md mt-auto py-12 transition-colors duration-500">
-        <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-10 text-sm max-w-5xl text-left">
-            <div class="flex flex-col items-start text-left">
-                <h4 class="font-bold text-lg mb-4 text-white tracking-widest uppercase">Información Fiscal</h4>
-                <p class="leading-relaxed opacity-90"><i class="fa-solid fa-id-card mr-2"></i> NIT: -</p>
-                <p class="leading-relaxed opacity-90 mt-2">Régimen -</p>
+<!-- FOOTER: el toldo de la tienda -->
+<footer class="pie mt-auto">
+    <div class="pie__toldo" aria-hidden="true"></div>
+    <div class="pie__in">
+        <div class="pie__marca">
+            <a href="{% url 'informacion_tienda' %}" class="pie__logo">
+                <img src="{% static 'img/logo.png' %}" alt="Logo de Tienda Nueva">
+                <div><b>Tienda Nueva</b><small>Tu tienda de confianza desde 1998</small></div>
+            </a>
+        </div>
+        <div class="pie__accs">
+            <a href="https://wa.me/573117150356" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp</a>
+            <a href="tel:+573163980459"><i class="fa-solid fa-phone" aria-hidden="true"></i>Llamar</a>
+            <a href="mailto:luzmarinar883@gmail.com"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Correo</a>
+        </div>
+        <div class="pie__dir">
+            <div>
+                <h4>Visítenos</h4>
+                <p>Smz 7 mz 5 c 17 Las Américas</p>
+                <p class="pie__sub">Casa de la moneda</p>
             </div>
-            <div class="flex flex-col items-start text-left">
-                <h4 class="font-bold text-lg mb-4 text-white tracking-widest uppercase">Ubicación</h4>
-                <p class="leading-relaxed opacity-90">Smz 7 mz 5 c 17 Las Américas</p>
-                <p class="leading-relaxed opacity-90">Casa de la moneda</p>
-            </div>
-            <div class="flex flex-col items-start text-left">
-                <h4 class="font-bold text-lg mb-4 text-white tracking-widest uppercase">Contacto</h4>
-                <p class="leading-relaxed opacity-90"><i class="fa-brands fa-whatsapp mr-2"></i> 3117150356</p>
-                <p class="leading-relaxed opacity-90"><i class="fa-solid fa-phone mr-2"></i> 3163980459</p>
-                <a href="mailto:luzmarinar883@gmail.com" class="hover:text-gray-200 dark:hover:text-red-400 transition mt-1 opacity-90">
-                    <i class="fa-solid fa-envelope mr-2"></i> luzmarinar883@gmail.com
-                </a>
+            <a class="pill" href="https://maps.app.goo.gl/RNNb98sf9iKLozFL7" target="_blank" rel="noopener"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Cómo llegar</a>
+        </div>
+        <div class="pie__contacto">
+            <h4>Escríbanos</h4>
+            <div class="pie__lista">
+                <a class="pill pill--wa" href="https://wa.me/573117150356" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>311 715 0356</a>
+                <a class="pill" href="tel:+573163980459"><i class="fa-solid fa-phone" aria-hidden="true"></i>316 398 0459</a>
+                <a class="pill" href="mailto:luzmarinar883@gmail.com"><i class="fa-solid fa-envelope" aria-hidden="true"></i>luzmarinar883@gmail.com</a>
             </div>
         </div>
-        <div class="text-center mt-12 pt-6 border-t border-white/20 dark:border-gray-600 text-xs opacity-75">
-            &copy; 1998 - 2026 Tienda Nueva. Todos los derechos reservados.
-        </div>
-    </footer>
+    </div>
+    <div class="pie__base">
+        <span>&copy; 1998 – 2026 Tienda Nueva. Todos los derechos reservados.</span>
+        <button type="button" class="pie__arriba" id="pie-arriba"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i>Volver arriba</button>
+    </div>
+</footer>
 
-    <!-- LÓGICA JAVASCRIPT -->
+    {# Mensajes de Django para la campanita: van aquí en HTML y no dentro del JavaScript, así VS Code no marca errores #}
+    <div id="mensajes-django" hidden>{% for message in messages %}<span data-tags="{{ message.tags }}">{{ message }}</span>{% endfor %}</div>
+
+    <!-- LÓGICA JAVASCRIPT DEL LAYOUT BASE -->
     <script>
         // 1. SIDEBAR Y ANIMACIÓN HAMBURGUESA
         const sidebar = document.getElementById('sidebar');
@@ -351,18 +519,23 @@
 
         const MAX_VISIBLE_NOTIFS = 3;
         const EXPIRATION_MS = 5 * 60 * 1000;
-        const isAdmin = {% if user.is_authenticated and user.is_staff %}true{% else %}false{% endif %};
+        const isAdmin = document.body.dataset.admin === '1';
 
         let allNotifs = [];
         try {
             allNotifs = JSON.parse(localStorage.getItem('tienda_notifs') || '[]');
         } catch (e) {}
 
-        const djangoMessages = [
-            {% for message in messages %}
-                { text: "{{ message|escapejs }}", tags: "{{ message.tags|escapejs }}", timestamp: Date.now() },
-            {% endfor %}
-        ];
+        const djangoMessages = Array.from(document.querySelectorAll('#mensajes-django span')).map(el => ({
+            text: el.textContent,
+            tags: el.dataset.tags || '',
+            timestamp: Date.now()
+        }));
+
+        // El texto de un aviso puede traer el nombre de un producto: se escapa para que no se ejecute como HTML
+        function escaparHTML(texto) {
+            return String(texto).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        }
 
         let validNewMessages = djangoMessages.filter(msg => {
             if (isAdmin) return true;
@@ -423,7 +596,7 @@
                             <i class="fa-solid ${icon} ${iconColor} text-sm"></i>
                         </div>
                         <div class="flex-1 min-w-0 pr-1">
-                            <p class="text-[13px] font-medium leading-snug text-gray-800 dark:text-gray-200">${notif.text}</p>
+                            <p class="text-[13px] font-medium leading-snug text-gray-800 dark:text-gray-200">${escaparHTML(notif.text)}</p>
                             <p class="text-[10px] font-bold text-gray-400 dark:text-gray-500 mt-1 flex items-center gap-1">
                                 <i class="fa-regular fa-clock"></i> Hace un momento
                             </p>
@@ -465,7 +638,7 @@
                 themeIcon.classList.toggle('fa-moon', !isDark);
                 themeIcon.classList.toggle('fa-sun', isDark);
             }
-            if (themeText) themeText.textContent = isDark ? 'Modo Claro' : 'Modo Oscuro';
+            if (themeText) themeText.textContent = isDark ? 'Claro' : 'Oscuro';
         }
 
         document.getElementById('theme-toggle')?.addEventListener('click', () => {
@@ -478,6 +651,70 @@
             applyThemeIcons();
         });
         applyThemeIcons();
+
+        // 6. ACCESIBILIDAD en el menú lateral (tamaño de letra, alto contraste y restablecer; todo queda guardado en el navegador)
+        (function () {
+            const abrir = document.getElementById('ac-abrir');
+            const caja = document.getElementById('ac-caja');
+            if (!abrir || !caja) return;
+            const html = document.documentElement;
+            const nivelTxt = document.getElementById('ac-nivel');
+            const menos = document.getElementById('ac-menos');
+            const mas = document.getElementById('ac-mas');
+            const contraste = document.getElementById('ac-contraste');
+            const MIN = -1, MAX = 4;          // -1 = 87 %, 0 = normal, 4 = 150 %
+
+            function leer(clave) { try { return localStorage.getItem(clave); } catch (e) { return null; } }
+            function guardar(clave, valor) { try { if (valor === null) localStorage.removeItem(clave); else localStorage.setItem(clave, valor); } catch (e) {} }
+
+            let nivel = parseInt(leer('a11y_texto') || '0', 10) || 0;
+
+            function pintar() {
+                nivel = Math.max(MIN, Math.min(MAX, nivel));
+                html.style.fontSize = nivel ? (100 + nivel * 12.5) + '%' : '';
+                nivelTxt.textContent = nivel ? Math.round(100 + nivel * 12.5) + ' %' : 'Normal';
+                menos.disabled = nivel <= MIN;
+                mas.disabled = nivel >= MAX;
+                contraste.setAttribute('aria-checked', String(html.classList.contains('a11y-contraste')));
+            }
+            function cambiarNivel(paso) {
+                nivel += paso;
+                nivel = Math.max(MIN, Math.min(MAX, nivel));
+                guardar('a11y_texto', nivel ? String(nivel) : null);
+                pintar();
+            }
+
+            abrir.addEventListener('click', () => {
+                const abierta = caja.hidden;
+                caja.hidden = !abierta;
+                abrir.setAttribute('aria-expanded', String(abierta));
+                if (abierta) pintar();
+            });
+            menos.addEventListener('click', () => cambiarNivel(-1));
+            mas.addEventListener('click', () => cambiarNivel(1));
+            contraste.addEventListener('click', () => {
+                const activo = html.classList.toggle('a11y-contraste');
+                guardar('a11y_contraste', activo ? '1' : null);
+                pintar();
+            });
+            document.getElementById('ac-reset').addEventListener('click', () => {
+                nivel = 0;
+                guardar('a11y_texto', null);
+                html.classList.remove('a11y-contraste');
+                guardar('a11y_contraste', null);
+                guardar('theme', null);           // vuelve al tema del celular o del computador
+                const oscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                html.classList.toggle('dark', oscuro);
+                html.classList.toggle('light', !oscuro);
+                applyThemeIcons();
+                pintar();
+            });
+            pintar();
+        })();
+
+        // 7. FOOTER: botón de volver arriba
+        document.getElementById('pie-arriba')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
     </script>
+
 </body>
 </html>

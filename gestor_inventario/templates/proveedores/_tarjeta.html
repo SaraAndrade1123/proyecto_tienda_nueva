@@ -1,0 +1,100 @@
+{% load colores %}
+{% with v=proveedor.siguiente_visita tel=proveedor.telefono|cut:" "|cut:"-"|cut:"+" %}
+<article class="pv-card{% if proveedor.tiene_visita_hoy %} es-hoy{% endif %}" id="prov-{{ proveedor.id }}" style="--h: {{ proveedor.id|tono }}"
+    data-nombre="{{ proveedor.nombre_empresa }}" data-forma="{{ proveedor.forma_pedido }}"
+    data-horario="{% if proveedor.entrega_desde %}{{ proveedor.entrega_desde|time:'g:i a' }}{% if proveedor.entrega_hasta %} a {{ proveedor.entrega_hasta|time:'g:i a' }}{% endif %}{% endif %}"
+    data-visitas="{% for x in proveedor.proximas_visitas %}{{ x.fecha|date:'Y-m-d' }}|{{ x.tipo }}{% if not forloop.last %};{% endif %}{% endfor %}">
+
+    <div class="pv-top">
+        <span class="pv-av" aria-hidden="true">{{ proveedor.nombre_empresa|first|upper }}</span>
+        <div class="pv-id">
+            <h3 class="pv-nom" title="{{ proveedor.nombre_empresa }}">{{ proveedor.nombre_empresa }}</h3>
+            <p class="pv-nit">NIT {{ proveedor.nit }}</p>
+        </div>
+        {% if proveedor.tiene_visita_hoy %}<span class="pv-sello"><i class="fa-solid fa-bell" aria-hidden="true"></i> Hoy viene</span>{% endif %}
+    </div>
+
+    {% if v %}
+        <div class="pv-visita">
+            <span class="pv-cal" aria-hidden="true"><span>{{ v.fecha|date:"b" }}</span><b>{{ v.fecha|date:"j" }}</b></span>
+            <div class="pv-visita__t">
+                <small>{% if v.tipo == 'pedido' and proveedor.forma_pedido != 'visita' %}Hacer pedido{% elif v.tipo == 'pedido' %}Viene por el pedido{% else %}Llega el pedido{% endif %}</small>
+                <p>{{ v.fecha|date:"l"|capfirst }} <em class="js-cuando" data-fecha="{{ v.fecha|date:'Y-m-d' }}">· {{ v.fecha|date:"j \d\e F" }}</em></p>
+            </div>
+            <span class="pv-tipo">
+                <i class="{% if v.tipo == 'pedido' and proveedor.forma_pedido == 'whatsapp' %}fa-brands fa-whatsapp{% elif v.tipo == 'pedido' and proveedor.forma_pedido == 'pagina' %}fa-solid fa-globe{% elif v.tipo == 'pedido' %}fa-solid fa-clipboard-list{% else %}fa-solid fa-truck-ramp-box{% endif %}" aria-hidden="true"></i>
+                {{ v.get_tipo_display }}
+            </span>
+        </div>
+    {% else %}
+        <div class="pv-visita pv-visita--no">Sin visita agendada</div>
+    {% endif %}
+
+    {% if proveedor.dias_fijos.all or proveedor.entrega_desde or proveedor.forma_pedido != 'visita' %}
+        <div class="pv-rutina">
+            {% if proveedor.dias_fijos.all %}
+                <p title="Días fijos de cada semana">
+                    <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                    {% for d in proveedor.dias_fijos.all %}<span class="pv-par">{{ d.get_dia_pedido_display|slice:":3" }} <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i> {{ d.get_dia_entrega_display|slice:":3" }}</span>{% endfor %}
+                </p>
+            {% endif %}
+            <p>
+                {% if proveedor.forma_pedido == 'whatsapp' %}<span><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Pedido por WhatsApp</span>
+                {% elif proveedor.forma_pedido == 'pagina' %}<span><i class="fa-solid fa-globe" aria-hidden="true"></i> Pedido por la página</span>
+                {% else %}<span><i class="fa-solid fa-person-walking" aria-hidden="true"></i> Viene el vendedor</span>{% endif %}
+                {% if proveedor.entrega_desde %}<span><i class="fa-regular fa-clock" aria-hidden="true"></i> Llega aprox. {{ proveedor.entrega_desde|time:"g:i a" }}{% if proveedor.entrega_hasta %} – {{ proveedor.entrega_hasta|time:"g:i a" }}{% endif %}</span>{% endif %}
+            </p>
+        </div>
+    {% endif %}
+
+    <div class="pv-contacto">
+        <span class="pv-contacto__n" title="Contacto"><i class="fa-solid fa-user" aria-hidden="true"></i>{{ proveedor.contacto_nombre }}</span>
+        <a class="pv-c" href="tel:{{ tel }}" title="Llamar a {{ proveedor.telefono }}"><i class="fa-solid fa-phone" aria-hidden="true"></i><span class="pv-sr">Llamar</span></a>
+        {% if tel|length == 10 and tel|slice:":1" == "3" %}
+            <a class="pv-c pv-c--wa" href="https://wa.me/57{{ tel }}" target="_blank" rel="noopener" title="Escribir por WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span class="pv-sr">WhatsApp</span></a>
+        {% endif %}
+        {% if proveedor.pagina_pedidos %}
+            <a class="pv-c" href="{{ proveedor.pagina_pedidos }}" target="_blank" rel="noopener" title="Abrir la página de pedidos"><i class="fa-solid fa-globe" aria-hidden="true"></i><span class="pv-sr">Página de pedidos</span></a>
+        {% endif %}
+        <a class="pv-c" href="mailto:{{ proveedor.email }}" title="Escribir a {{ proveedor.email }}"><i class="fa-solid fa-envelope" aria-hidden="true"></i><span class="pv-sr">Correo</span></a>
+    </div>
+
+    <details class="pv-mas">
+        <summary>Más datos <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+        <dl class="pv-dl">
+            <div><dt title="Teléfono"><i class="fa-solid fa-phone"></i></dt><dd>{{ proveedor.telefono }}</dd></div>
+            <div><dt title="Correo"><i class="fa-solid fa-envelope"></i></dt><dd><a href="mailto:{{ proveedor.email }}">{{ proveedor.email }}</a></dd></div>
+            <div><dt title="Dirección"><i class="fa-solid fa-location-dot"></i></dt><dd{% if not proveedor.direccion %} class="mute"{% endif %}>{{ proveedor.direccion|default:"Sin dirección" }}</dd></div>
+            <div><dt title="Registrado"><i class="fa-regular fa-clock"></i></dt><dd class="mute">Registrado el {{ proveedor.fecha_registro|date:"j \d\e F \d\e Y" }}</dd></div>
+        </dl>
+        {% if proveedor.proximas_visitas %}
+            <ul class="pv-lista" aria-label="Próximas visitas">
+                {% for x in proveedor.proximas_visitas %}
+                    <li><span>{{ x.fecha|date:"D j \d\e b"|capfirst }}</span><span>{{ x.get_tipo_display }}{% if x.fijo %} · fijo{% endif %}</span></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </details>
+
+    <div class="pv-acc">
+        <button type="button" class="pv-btn js-agendar" data-action="{% url 'agregar_visita_proveedor' proveedor.id %}" data-nombre="{{ proveedor.nombre_empresa }}">
+            <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> Agendar visita
+        </button>
+        <a class="pv-ic" href="{% url 'editar_proveedor' proveedor.id %}" title="Editar"><i class="fa-solid fa-pen" aria-hidden="true"></i><span class="pv-sr">Editar {{ proveedor.nombre_empresa }}</span></a>
+        <button type="button" class="pv-ic js-confirmar" title="Desactivar"
+            data-action="{% url 'desactivar_proveedor' proveedor.id %}"
+            data-titulo="¿Desactivar a {{ proveedor.nombre_empresa }}?"
+            data-texto="Deja de salir en la lista y en la semana. No se borra nada y lo puedes activar otra vez cuando quieras."
+            data-boton="Sí, desactivar" data-icono="fa-ban">
+            <i class="fa-solid fa-ban" aria-hidden="true"></i><span class="pv-sr">Desactivar {{ proveedor.nombre_empresa }}</span>
+        </button>
+        <button type="button" class="pv-ic pv-ic--x js-confirmar" title="Eliminar"
+            data-action="{% url 'eliminar_proveedor' proveedor.id %}"
+            data-titulo="¿Eliminar a {{ proveedor.nombre_empresa }}?"
+            data-texto="Se borra para siempre, junto con todas sus visitas. Esto no se puede deshacer."
+            data-boton="Sí, eliminar" data-icono="fa-trash">
+            <i class="fa-solid fa-trash" aria-hidden="true"></i><span class="pv-sr">Eliminar {{ proveedor.nombre_empresa }}</span>
+        </button>
+    </div>
+</article>
+{% endwith %}

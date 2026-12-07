@@ -1,7 +1,6 @@
-
 from decimal import Decimal
- 
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
@@ -24,12 +23,37 @@ class Categoria(models.Model):
 
 class Producto(models.Model):
 
+    # Una sola opción por unidad. El singular o plural lo pone presentacion()
     UNIDADES_CHOICES = [
-        ('Kg', 'Kilogramos (kg)'),
-        ('Litros', 'Litros (L)'),
+        ('Unidad', 'Unidades (und)'),
         ('Gramos', 'Gramos (g)'),
-        ('Mililitros', 'Mililitros (ml)')
+        ('Kg', 'Kilogramos (kg)'),
+        ('Mililitros', 'Mililitros (ml)'),
+        ('Litros', 'Litros (L)'),
+        ('Libras', 'Libras (lb)'),
+        ('Onzas', 'Onzas (oz)'),
+        ('Metro', 'Metros (m)'),
+        ('Centímetros', 'Centímetros (cm)'),
+        ('Milímetros', 'Milímetros (mm)'),
+        ('Par', 'Pares'),
+        ('Docena', 'Docenas'),
     ]
+
+    # Cómo se escribe cada unidad con 1 y con varios
+    NOMBRES_UNIDAD = {
+        'Unidad': ('unidad', 'unidades'),
+        'Gramos': ('gramo', 'gramos'),
+        'Kg': ('kg', 'kg'),
+        'Mililitros': ('mililitro', 'mililitros'),
+        'Litros': ('litro', 'litros'),
+        'Libras': ('libra', 'libras'),
+        'Onzas': ('onza', 'onzas'),
+        'Metro': ('metro', 'metros'),
+        'Centímetros': ('centímetro', 'centímetros'),
+        'Milímetros': ('milímetro', 'milímetros'),
+        'Par': ('par', 'pares'),
+        'Docena': ('docena', 'docenas'),
+    }
 
     nombre = models.CharField(
         max_length=200
@@ -40,9 +64,13 @@ class Producto(models.Model):
         decimal_places=0
     )
 
-    cantidad = models.IntegerField()
+    # Lo que trae cada producto (500 gramos, 1 unidad...). Mínimo 1
+    cantidad = models.PositiveIntegerField(
+        validators=[MinValueValidator(1)]
+    )
 
-    existencias = models.IntegerField()
+    # Cuántos hay en la tienda. Nunca negativo
+    existencias = models.PositiveIntegerField()
 
     imagen = models.ImageField(
         upload_to='productos/',
@@ -57,7 +85,7 @@ class Producto(models.Model):
     unidad_medida = models.CharField(
         max_length=20,
         choices=UNIDADES_CHOICES,
-        default=''
+        default='Unidad'
     )
 
     categoria = models.ForeignKey(
@@ -67,6 +95,10 @@ class Producto(models.Model):
         null=True,
         blank=True
     )
+
+    # Suspendido (False): no sale en el catálogo ni en la lista y no se puede vender.
+    # No se borra nada: sus consumos, salidas y ventas quedan guardados. Se reactiva cuando se quiera.
+    activo = models.BooleanField(default=True)
     
     class Meta:
         # Siempre en orden alfabético (sin importar mayúsculas): lista, catálogo y admin
@@ -74,6 +106,14 @@ class Producto(models.Model):
 
     def __str__(self):
         return self.nombre
+
+    def presentacion(self):
+        # Ej: "1 unidad", "30 unidades", "500 gramos", "2 pares", "1 kg"
+        singular, plural = self.NOMBRES_UNIDAD.get(
+            self.unidad_medida,
+            (self.unidad_medida.lower(), self.unidad_medida.lower())
+        )
+        return f'{self.cantidad} {singular if self.cantidad == 1 else plural}'
 
 
 class TransaccionQuerySet(models.QuerySet):

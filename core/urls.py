@@ -1,3 +1,4 @@
+
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
@@ -16,6 +17,7 @@ urlpatterns = [
     path('productos/', include('productos.urls')),
     path('reportes/', include('reportes.urls')),
     path('salidas/', include('salidas.urls')),
+    path('caja/', include('caja.urls')),
     path('', inicio, name='inicio'),
 ]
 

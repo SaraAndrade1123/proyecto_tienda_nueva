@@ -1,5 +1,5 @@
 {% extends 'layouts/base.html' %}
-{% load static pesos %}
+{% load static pesos colores %}
 
 {% block title %}Salidas de productos - Tienda Nueva{% endblock %}
 
@@ -34,11 +34,9 @@
         --tc-soft: #242221;  --tc-strong: #373331;
         --td-soft: #2b1720;  --td-strong: #46212f;
     }
-    /* Igual que en el catálogo: el tono sale del id de la categoría */
-    .sal [data-tono$="1"], .sal [data-tono$="5"], .sal [data-tono$="9"] { --soft: var(--ta-soft); --strong: var(--ta-strong); }
-    .sal [data-tono$="2"], .sal [data-tono$="6"]                         { --soft: var(--tb-soft); --strong: var(--tb-strong); }
-    .sal [data-tono$="3"], .sal [data-tono$="7"]                         { --soft: var(--tc-soft); --strong: var(--tc-strong); }
-    .sal [data-tono$="0"], .sal [data-tono$="4"], .sal [data-tono$="8"] { --soft: var(--td-soft); --strong: var(--td-strong); }
+    /* Cada categoría tiene su color: el tono (--h) sale del id con el filtro |tono, así no se acaban los colores */
+    .sal [data-tono] { --soft: hsl(var(--h, 0) 80% 93%); --strong: hsl(var(--h, 0) 70% 82%); }
+    .dark .sal [data-tono] { --soft: hsl(var(--h, 0) 30% 13%); --strong: hsl(var(--h, 0) 32% 22%); }
 
     .sal-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
@@ -555,7 +553,7 @@
 
             <ul class="sal-lista" id="filas"{% if not filas %} hidden{% endif %}>
                 {% for producto in filas %}
-                    <li class="sal-fila{% if producto.existencias <= 5 %} is-low{% endif %}" data-tono="{{ producto.categoria_id|default:0 }}">
+                    <li class="sal-fila{% if producto.existencias <= 5 %} is-low{% endif %}" data-tono style="--h: {{ producto.categoria_id|tono }}">
                         <span class="sal-fila__foto" aria-hidden="true">{% if producto.imagen %}<img src="{{ producto.imagen.url }}" alt="" loading="lazy" decoding="async">{% else %}{{ producto.nombre|slice:":1"|upper }}{% endif %}</span>
                         <div class="sal-fila__info">
                             <h3 class="sal-name">{{ producto.nombre }}</h3>
@@ -701,7 +699,7 @@
                                 <li data-cambio="{% if s.aplica_cambio %}si{% else %}no{% endif %}"
                                     data-texto="{{ s.nom_producto }} {{ s.motivo_nombre }} {{ s.fecha|date:'d/m/Y' }} {{ s.fecha|date:'j F Y' }} {{ s.registrado_por_nombre }}">
                                     <a class="sal-item" href="{% url 'detalle_salida' s.id %}">
-                                        <span class="sal-av" data-tono="{{ s.producto.categoria_id|default:0 }}">
+                                        <span class="sal-av" data-tono style="--h: {{ s.producto.categoria_id|tono }}">
                                             {% if s.producto.imagen %}
                                                 <img src="{{ s.producto.imagen.url }}" alt="" loading="lazy" decoding="async">
                                             {% else %}
@@ -718,7 +716,7 @@
                                         <span class="sal-item__txt">
                                             <span class="sal-item__prod">{{ s.nom_producto }}</span>
                                             <span class="sal-item__meta">
-                                                <span class="sal-tag" data-tono="{{ s.motivo_id }}">{{ s.motivo_nombre }}</span>
+                                                <span class="sal-tag" data-tono style="--h: {{ s.motivo_id|tono }}">{{ s.motivo_nombre }}</span>
                                                 <span>{{ s.fecha|date:'j M' }}{% if s.registrado_por_nombre %} · {{ s.registrado_por_nombre }}{% endif %}</span>
                                             </span>
                                         </span>

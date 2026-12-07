@@ -1,0 +1,536 @@
+{% load static %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+
+<style>
+    /* ==========================================================
+       Proveedores · Tienda Nueva
+       Mismo estilo de productos y categorías: banner con la foto de la tienda,
+       tablero claro, letra Archivo, rojo, negro y blanco. Modo claro y oscuro.
+       ========================================================== */
+    .pv, .pv * { box-sizing: border-box; }
+    .pv {
+        --page: #ffffff; --board: #fbf6f5; --card: #ffffff; --well: #f6f1ef; --ink: #1c1917; --muted: #6b645e; --line: #ece4e1;
+        --red: #b91c1c; --red-2: #7f1d1d; --link: #b91c1c; --soft: #fdeceb;
+        --amarillo: #facc15; --amarillo-soft: #fef6d1; --amarillo-ink: #713f12;
+        font-family: "Archivo", Verdana, Tahoma, sans-serif;
+        color: var(--ink);
+    }
+    .dark .pv {
+        --page: #0f0f0f; --board: #151515; --card: #1d1c1b; --well: #262422; --ink: #f5f5f4; --muted: #a8a29e; --line: #2e2b29;
+        --link: #f87171; --soft: #2b1816; --amarillo-soft: #2d2510; --amarillo-ink: #fde68a;
+    }
+    .pv-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+    /* ---------- Banner con la foto de la tienda ---------- */
+    .pv-hero { position: relative; color: #fff; padding: 2rem 1.25rem 7.25rem; overflow: hidden; background: #7f1d1d; }
+    .pv-hero__foto {
+        position: absolute; inset: 0;
+        background:
+            linear-gradient(180deg, rgba(45, 7, 7, .88) 0%, rgba(60, 9, 9, .72) 45%, rgba(69, 10, 10, .5) 100%),
+            url("{% static 'img/fondo_tienda.webp' %}") 50% 45% / cover no-repeat;
+    }
+    .pv-hero__in { position: relative; z-index: 1; max-width: 96rem; margin: 0 auto; }
+    .pv-hero__eti { margin: 0 0 .55rem; font-size: .75rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; opacity: .85; }
+    .pv-hero h1 { margin: 0; font-size: clamp(2.6rem, 1.2rem + 4vw, 4rem); line-height: .92; font-weight: 800; font-stretch: 112%; letter-spacing: -.035em; }
+    .pv-hero__txt { margin: .85rem 0 0; max-width: 32rem; font-size: 1.0625rem; line-height: 1.45; }
+    .pv-nuevo {
+        display: inline-flex; align-items: center; gap: .65rem; height: 3rem; margin-top: 1.35rem; padding: 0 1.4rem 0 .5rem;
+        font-size: .9375rem; font-weight: 800; color: #7f1d1d; background: #fff; border-radius: 999px; text-decoration: none;
+        box-shadow: 0 .75rem 1.25rem -.75rem rgba(0, 0, 0, .7); transition: color .15s, background-color .15s, transform .15s;
+    }
+    .pv-nuevo__mas { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: #fff; background: var(--red); transition: transform .25s, color .15s, background-color .15s; }
+    .pv-nuevo__mas svg { width: 1rem; height: 1rem; }
+    .pv-nuevo:hover { color: #fff; background: #450a0a; transform: translateY(-2px); }
+    .pv-nuevo:hover .pv-nuevo__mas { color: #450a0a; background: #fff; transform: rotate(90deg); }
+    .pv-nuevo:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    @media (min-width: 900px) {
+        .pv-hero { padding: 2.75rem 2.5rem 7rem; }
+        .pv-hero__in { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+        .pv-hero__foto { background: linear-gradient(90deg, rgba(45, 7, 7, .92) 0%, rgba(60, 9, 9, .7) 40%, rgba(69, 10, 10, .25) 100%), url("{% static 'img/fondo_tienda.webp' %}") 50% 45% / cover no-repeat; }
+        .pv-nuevo { margin-top: 0; }
+    }
+
+    /* ---------- Los próximos 7 días: tablerito sobre el borde del banner ---------- */
+    .pv-semana { position: relative; z-index: 3; max-width: 96rem; margin: -5.25rem auto 0; padding: 0 .75rem; }
+    @media (min-width: 640px)  { .pv-semana { padding: 0 1.5rem; } }
+    @media (min-width: 1024px) { .pv-semana { padding: 0 2.5rem; } }
+    .pv-semana__in {
+        padding: 1rem .9rem 1.1rem; background: var(--card); border-radius: 1.75rem;
+        box-shadow: 0 1.5rem 2.5rem -1.5rem rgba(69, 10, 10, .55), 0 0 0 1px rgba(127, 29, 29, .07);
+    }
+    .dark .pv-semana__in { box-shadow: 0 1.5rem 2.5rem -1.5rem rgba(0, 0, 0, .9), 0 0 0 1px #34302d; }
+    .pv-semana__h { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0 .35rem .8rem; }
+    .pv-semana__h h2 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+    .pv-semana__h p { margin: 0; font-size: .8125rem; font-weight: 600; color: var(--muted); }
+    .pv-dias { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(8.25rem, 1fr); gap: .5rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: .15rem; }
+    .pv-dias::-webkit-scrollbar { display: none; }
+    .pv-dia { min-width: 0; scroll-snap-align: start; min-height: 7.5rem; padding: .7rem .6rem .6rem; background: var(--well); border-radius: 1.1rem; }
+    .pv-dia__f { display: flex; align-items: baseline; gap: .4rem; margin: 0 0 .55rem .15rem; }
+    .pv-dia__f b { font-size: 1.6rem; font-weight: 800; font-stretch: 110%; line-height: 1; }
+    .pv-dia__f span { font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .pv-dia.es-hoy { color: #fff; background: var(--red); box-shadow: 0 .75rem 1.25rem -.75rem rgba(185, 28, 28, .9); }
+    .pv-dia.es-hoy .pv-dia__f span { color: #fecaca; }
+    .pv-dia ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+    .pv-dia li { min-width: 0; }
+    .pv-dia__vacio { margin: .2rem 0 0 .15rem; font-size: .8125rem; color: var(--muted); }
+    .pv-dia.es-hoy .pv-dia__vacio { color: #fecaca; }
+    .pv-chip {
+        display: flex; align-items: center; gap: .4rem; width: 100%; padding: .3rem .45rem .3rem .3rem;
+        font: inherit; font-size: .8125rem; font-weight: 700; text-align: left; color: var(--ink);
+        background: var(--card); border: 0; border-radius: .7rem; cursor: pointer; transition: transform .15s;
+    }
+    .pv-chip:hover { transform: translateX(2px); }
+    .pv-chip:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+    .pv-chip__l { flex: none; display: grid; place-items: center; width: 1.45rem; height: 1.45rem; font-size: .6875rem; font-weight: 800; border-radius: .45rem; color: hsl(var(--h) 62% 30%); background: hsl(var(--h) 80% 92%); }
+    .pv-chip__n { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .pv-chip i { flex: none; font-size: .75rem; color: var(--muted); }
+    @media (min-width: 1100px) { .pv-dias { grid-auto-columns: minmax(0, 1fr); overflow: visible; } }
+
+    /* ---------- Tablero ---------- */
+    .pv-wrap { max-width: 96rem; margin: 0 auto; padding: 1.5rem .75rem 3rem; }
+    @media (min-width: 640px)  { .pv-wrap { padding: 2rem 1.5rem 3.5rem; } }
+    @media (min-width: 1024px) { .pv-wrap { padding: 2rem 2.5rem 4rem; } }
+    .pv-board { padding: 1.5rem .875rem 1.75rem; background: var(--board); border-radius: 1.75rem; }
+    @media (min-width: 640px) { .pv-board { padding: 2rem 1.75rem 2.25rem; border-radius: 2.5rem; } }
+    .pv-board + .pv-board { margin-top: 1.25rem; }
+    .pv-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1.25rem; }
+    .pv-head h2 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem); font-weight: 800; font-stretch: 105%; letter-spacing: -.02em; color: var(--link); }
+    .pv-head__n { margin: .2rem 0 0; font-size: .9375rem; color: var(--muted); }
+    .pv-head__n b { color: var(--ink); }
+    .pv-head__n a { margin-left: .4rem; font-weight: 800; color: var(--link); }
+
+    .pv-buscar { display: flex; align-items: center; gap: .6rem; width: 100%; max-width: 26rem; height: 3rem; padding: 0 .4rem 0 1.1rem; background: var(--card); border: 2px solid var(--line); border-radius: 999px; transition: border-color .15s; }
+    .pv-buscar:focus-within { border-color: var(--red); }
+    .pv-buscar i { color: var(--muted); }
+    .pv-buscar input { flex: 1; min-width: 0; height: 100%; padding: 0; font: inherit; font-size: 1rem; color: var(--ink); background: transparent; border: 0; outline: 0; }
+    .pv-buscar button { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; color: #fff; background: var(--red); border: 0; border-radius: 50%; cursor: pointer; }
+
+    /* aviso de hoy */
+    .pv-hoy { display: flex; align-items: center; gap: .85rem; margin: 0 0 1.25rem; padding: .75rem .75rem .75rem 1rem; background: var(--amarillo-soft); border-radius: 1.25rem 1.25rem 1.25rem .35rem; }
+    .pv-hoy__ic { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: #422006; background: var(--amarillo); animation: timbre 2.4s ease-in-out 1s 2; }
+    .pv-hoy p { flex: 1; margin: 0; font-size: .9375rem; line-height: 1.4; color: var(--amarillo-ink); }
+    .pv-hoy p b { color: var(--ink); }
+    .pv-hoy__x { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; color: var(--amarillo-ink); background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
+    .pv-hoy__x:hover { background: rgba(0, 0, 0, .07); }
+    @keyframes timbre { 0%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(-14deg); } 20%, 40% { transform: rotate(14deg); } 50% { transform: rotate(0); } }
+    @media (prefers-reduced-motion: reduce) { .pv-hoy__ic { animation: none; } }
+
+    /* ---------- Tarjetas de proveedor ---------- */
+    .pv-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 680px)  { .pv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1180px) { .pv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 1540px) { .pv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .pv-card {
+        --c: hsl(var(--h) 62% 38%); --c-soft: hsl(var(--h) 80% 93%); --c-ink: hsl(var(--h) 62% 30%);
+        position: relative; display: flex; flex-direction: column; height: 100%; padding: 1.1rem 1.1rem 1rem;
+        background: var(--card); border-radius: 1.6rem;
+        box-shadow: 0 1px 0 rgba(0, 0, 0, .03), 0 1rem 1.75rem -1.5rem rgba(69, 10, 10, .35);
+        transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s;
+        scroll-margin-top: 6rem;
+    }
+    .dark .pv-card { --c-soft: hsl(var(--h) 30% 17%); --c-ink: hsl(var(--h) 70% 74%); box-shadow: 0 0 0 1px var(--line); }
+    .pv-card:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .03), 0 1.5rem 2.25rem -1.5rem rgba(69, 10, 10, .45); }
+    .pv-card.es-hoy { box-shadow: 0 0 0 2.5px var(--amarillo), 0 1rem 1.75rem -1.5rem rgba(113, 63, 18, .5); }
+    .pv-card.resaltar { animation: resaltar 1.4s ease-out; }
+    @keyframes resaltar { 0%, 30% { box-shadow: 0 0 0 4px var(--red), 0 1rem 2rem -1rem rgba(185, 28, 28, .6); } }
+
+    .pv-top { display: flex; align-items: flex-start; gap: .85rem; }
+    .pv-av { flex: none; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; font-size: 1.35rem; font-weight: 800; font-stretch: 112%; color: var(--c-ink); background: var(--c-soft); border-radius: 1.05rem; }
+    .pv-id { flex: 1; min-width: 0; padding-top: .1rem; }
+    .pv-nom { margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .pv-nit { margin: .25rem 0 0; font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .pv-sello { flex: none; display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .6rem; font-size: .6875rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #422006; background: var(--amarillo); border-radius: 999px; transform: rotate(3deg); }
+
+    /* la próxima visita, como una hojita de calendario */
+    .pv-visita { display: flex; align-items: center; gap: .85rem; margin-top: 1rem; padding: .65rem .75rem; background: var(--well); border-radius: 1.15rem; }
+    .pv-cal { flex: none; width: 3.1rem; overflow: hidden; text-align: center; background: var(--card); border-radius: .75rem; box-shadow: 0 .4rem .75rem -.5rem rgba(0, 0, 0, .35); }
+    .pv-cal span { display: block; padding: .15rem 0; font-size: .625rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: var(--red); }
+    .pv-cal b { display: block; padding: .15rem 0 .25rem; font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+    .pv-visita__t { flex: 1; min-width: 0; }
+    .pv-visita__t small { display: block; font-size: .6875rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .pv-visita__t p { margin: .15rem 0 0; font-weight: 800; }
+    .pv-visita__t p em { font-style: normal; font-weight: 600; color: var(--muted); }
+    .pv-tipo { flex: none; display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .65rem; font-size: .75rem; font-weight: 800; color: var(--c-ink); background: var(--c-soft); border-radius: 999px; }
+    .pv-card.es-hoy .pv-visita { background: var(--amarillo-soft); }
+    .pv-visita--no { justify-content: center; min-height: 4.4rem; color: var(--muted); background: transparent; border: 2px dashed var(--line); font-size: .9375rem; font-weight: 600; }
+
+    /* rutina de cada semana: días fijos, cómo se pide y a qué hora llega */
+    .pv-rutina { display: grid; gap: .3rem; margin-top: .65rem; padding: 0 .2rem; font-size: .8125rem; font-weight: 700; color: var(--muted); }
+    .pv-rutina p { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; margin: 0; }
+    .pv-rutina p > i { color: var(--c-ink); }
+    .pv-rutina span i { margin-right: .2rem; color: var(--c-ink); }
+    .pv-par { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .55rem; color: var(--c-ink); background: var(--c-soft); border-radius: 999px; }
+    .pv-par i { margin: 0 !important; font-size: .7rem; }
+
+    /* contacto: llamar, WhatsApp y correo con un toque */
+    .pv-contacto { display: flex; align-items: center; gap: .4rem; margin-top: .9rem; }
+    .pv-contacto__n { flex: 1; min-width: 0; font-size: .875rem; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .pv-contacto__n i { margin-right: .35rem; color: var(--muted); }
+    .pv-c { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; font-size: .95rem; color: var(--ink); background: var(--well); border-radius: 50%; text-decoration: none; transition: background-color .15s, color .15s, transform .15s; }
+    .pv-c:hover { color: #fff; background: #1c1917; transform: translateY(-2px); }
+    .pv-c--wa:hover { background: #16a34a; }
+    .pv-c:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+    /* más datos (dirección, registro y todas las visitas) */
+    .pv-mas { margin-top: .75rem; border-top: 1px solid var(--line); }
+    .pv-mas > summary { display: flex; align-items: center; justify-content: space-between; padding: .7rem .1rem .1rem; font-size: .8125rem; font-weight: 800; color: var(--muted); list-style: none; cursor: pointer; }
+    .pv-mas > summary::-webkit-details-marker { display: none; }
+    .pv-mas > summary i { transition: transform .2s; }
+    .pv-mas[open] > summary i { transform: rotate(180deg); }
+    .pv-mas > summary:hover { color: var(--ink); }
+    .pv-mas > summary:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; border-radius: .4rem; }
+    .pv-dl { margin: .6rem 0 0; display: grid; gap: .45rem; font-size: .875rem; }
+    .pv-dl div { display: flex; gap: .6rem; }
+    .pv-dl dt { flex: none; width: 1.1rem; color: var(--muted); text-align: center; }
+    .pv-dl dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+    .pv-dl dd.mute { color: var(--muted); }
+    .pv-dl a { color: inherit; }
+    .pv-lista { list-style: none; margin: .75rem 0 0; padding: .6rem .75rem; display: grid; gap: .35rem; background: var(--well); border-radius: .9rem; font-size: .8125rem; }
+    .pv-lista li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .pv-lista li span:last-child { color: var(--muted); font-weight: 700; }
+
+    .pv-acc { display: flex; align-items: center; gap: .4rem; margin-top: auto; padding-top: 1rem; }
+    .pv-acc form { margin: 0; }
+    .pv-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 2.75rem; padding: 0 1.15rem;
+        font: inherit; font-size: .875rem; font-weight: 800; text-decoration: none; white-space: nowrap; color: #fff; background: var(--red);
+        border: 0; border-radius: 999px; cursor: pointer; transition: background-color .15s, transform .15s;
+    }
+    .pv-btn:hover { background: var(--red-2); transform: translateY(-1px); }
+    .pv-btn:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+    .pv-btn--linea { color: var(--ink); background: transparent; box-shadow: inset 0 0 0 2px var(--line); }
+    .pv-btn--linea:hover { background: var(--well); }
+    .pv-acc .pv-btn { flex: 1; }
+    .pv-ic { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; font-size: .95rem; color: var(--muted); background: transparent; border: 0; border-radius: 50%; text-decoration: none; cursor: pointer; transition: color .15s, background-color .15s; }
+    .pv-ic:hover { color: #fff; background: #1c1917; }
+    .pv-ic--x:hover { background: #450a0a; }
+    .pv-ic:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+    .pv-vacio { padding: 2.5rem 1rem; text-align: center; color: var(--muted); }
+    .pv-vacio i { font-size: 2rem; margin-bottom: .75rem; color: var(--line); }
+
+    /* ---------- Desactivados ---------- */
+    .pv-off > summary { display: flex; align-items: center; gap: .75rem; list-style: none; cursor: pointer; }
+    .pv-off > summary::-webkit-details-marker { display: none; }
+    .pv-off > summary h2 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+    .pv-off__n { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding: 0 .5rem; font-size: .875rem; font-weight: 800; color: #fff; background: var(--muted); border-radius: 999px; }
+    .pv-off > summary p { flex: 1; margin: 0; font-size: .875rem; color: var(--muted); }
+    .pv-off > summary::after { content: ""; flex: none; width: .55rem; height: .55rem; margin-right: .35rem; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
+    .pv-off[open] > summary::after { transform: rotate(225deg); }
+    .pv-off > summary:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; border-radius: .5rem; }
+    .pv-filas { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .5rem; }
+    @media (min-width: 900px) { .pv-filas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pv-fila { display: flex; align-items: center; gap: .75rem; padding: .6rem .6rem .6rem .7rem; background: var(--card); border-radius: 1.25rem; }
+    .pv-fila .pv-av { width: 2.6rem; height: 2.6rem; font-size: 1.05rem; color: var(--muted); background: var(--well); filter: grayscale(1); }
+    .pv-fila__t { flex: 1; min-width: 0; }
+    .pv-fila__t b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
+    .pv-fila__t span { font-size: .8125rem; color: var(--muted); }
+    .pv-fila form { margin: 0; }
+    @media (max-width: 420px) { .pv-fila .pv-btn span { display: none; } .pv-fila .pv-btn { width: 2.75rem; padding: 0; } }
+
+    /* ---------- Ventanas (agendar visita y confirmar) ---------- */
+    .pv-dlg { width: min(27rem, calc(100% - 1.5rem)); padding: 0; border: 0; border-radius: 3rem 1.25rem 1.25rem 1.25rem; color: var(--ink); background: var(--card); box-shadow: 0 2rem 4rem -1rem rgba(0, 0, 0, .55); }
+    .pv-dlg::backdrop { background: rgba(15, 15, 15, .6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+    .pv-dlg[open] { animation: abrir .3s cubic-bezier(.34, 1.56, .64, 1); }
+    @keyframes abrir { from { opacity: 0; transform: translateY(1rem) scale(.96); } }
+    .pv-dlg form { padding: 1.9rem 1.4rem 1.4rem; }
+    .pv-dlg__ic { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; margin-bottom: .9rem; font-size: 1.3rem; color: #fff; background: var(--red); border-radius: 1.1rem; }
+    .pv-dlg h3 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -.015em; }
+    .pv-dlg__sub { margin: .3rem 0 1.25rem; color: var(--muted); line-height: 1.45; }
+    .pv-lbl { display: block; margin: 0 0 .45rem .15rem; font-size: .8125rem; font-weight: 800; }
+    .pv-rapidas { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
+    .pv-rapidas button { height: 2.2rem; padding: 0 .9rem; font: inherit; font-size: .8125rem; font-weight: 800; color: var(--ink); background: var(--well); border: 0; border-radius: 999px; cursor: pointer; }
+    .pv-rapidas button:hover, .pv-rapidas button.si { color: #fff; background: var(--red); }
+    .pv-campo { display: flex; align-items: center; gap: .65rem; height: 3.25rem; padding: 0 1rem; background: var(--well); border: 2px solid transparent; border-radius: 1rem; transition: border-color .15s, background-color .15s; }
+    .pv-campo:focus-within { border-color: var(--red); background: var(--card); }
+    .pv-campo i { flex: none; color: var(--muted); }
+    .pv-campo input { flex: 1; min-width: 0; height: 100%; padding: 0; font: inherit; font-size: 1rem; font-weight: 600; color: var(--ink); background: transparent; border: 0; outline: 0; color-scheme: light; }
+    .dark .pv-campo input { color-scheme: dark; }
+    .pv-seg { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1.1rem; }
+    .pv-seg label { position: relative; cursor: pointer; }
+    .pv-seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .pv-seg span { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .85rem .5rem; text-align: center; font-size: .9375rem; font-weight: 800; background: var(--well); border: 2px solid transparent; border-radius: 1.1rem; transition: all .15s; }
+    .pv-seg span i { font-size: 1.25rem; color: var(--muted); }
+    .pv-seg span small { font-size: .75rem; font-weight: 600; color: var(--muted); }
+    .pv-seg input:checked + span { color: var(--link); background: var(--soft); border-color: var(--red); }
+    .pv-seg input:checked + span i { color: var(--red); }
+    .pv-seg input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
+    .pv-dlg__acc { display: flex; gap: .5rem; margin-top: 1.5rem; }
+    .pv-dlg--ancha { width: min(46rem, calc(100% - 1.5rem)); border-radius: 2.5rem 1.25rem 1.25rem 1.25rem; }
+    .pv-dlg--ancha form { padding: 1.4rem 1.2rem 1.2rem; }
+    .pv-dlg__cab { display: flex; align-items: center; gap: .85rem; margin-bottom: 1rem; }
+    .pv-dlg__cab .pv-dlg__ic { margin: 0; flex: none; }
+    .pv-dlg__cab .pv-dlg__sub { margin: .1rem 0 0; }
+    .pv-dlg__cuerpo { display: grid; gap: 1rem; }
+    .pv-dlg__lado { display: flex; flex-direction: column; }
+    .pv-seg--col { margin-top: 0; }
+    .pv-seg--col span { flex-direction: row; justify-content: flex-start; gap: .7rem; padding: .7rem .8rem; text-align: left; }
+    .pv-seg--col span span { display: block; padding: 0; background: none; border: 0; }
+    .pv-seg--col span small { display: block; font-size: .75rem; }
+    .pv-dlg__nota { display: none; margin: .9rem 0 0; font-size: .8125rem; color: var(--muted); }
+    .pv-dlg__nota i { font-size: .45rem; vertical-align: middle; color: var(--amarillo); }
+    .pv-dlg--ancha .pv-dlg__acc { margin-top: 1rem; }
+    @media (min-width: 720px) {
+        .pv-dlg--ancha form { padding: 1.75rem 1.75rem 1.5rem; }
+        .pv-dlg__cuerpo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.4rem; }
+        .pv-seg--col { grid-template-columns: 1fr; }
+        .pv-seg--col span { padding: .9rem 1rem; }
+        .pv-dlg__nota { display: block; }
+        .pv-dlg--ancha .pv-dlg__acc { margin-top: auto; padding-top: 1rem; }
+    }
+    .pv-dlg__acc .pv-btn { flex: 1; height: 3rem; }
+
+    /* ---------- Calendario de la tienda (reemplaza el del navegador) ---------- */
+    .pv-calw { padding: .7rem .7rem .55rem; background: var(--well); border-radius: 1.25rem; user-select: none; }
+    .pv-calw__h { display: flex; align-items: center; gap: .4rem; margin-bottom: .45rem; }
+    .pv-calw__mes { flex: 1; margin: 0; padding-left: .35rem; font-size: 1.05rem; font-weight: 800; }
+    .pv-calw__mes small { font-weight: 600; color: var(--muted); }
+    .pv-calw__nav { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; padding: 0; color: var(--ink); background: var(--card); border: 0; border-radius: 50%; cursor: pointer; transition: background-color .15s, color .15s; }
+    .pv-calw__nav:hover:not(:disabled) { color: #fff; background: var(--red); }
+    .pv-calw__nav:disabled { opacity: .35; cursor: default; }
+    .pv-calw__nav:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+    .pv-calw__sem, .pv-calw__dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; }
+    .pv-calw__sem span { padding: .2rem 0; text-align: center; font-size: .6875rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .pv-dd {
+        position: relative; display: grid; place-items: center; height: 2.3rem; padding: 0;
+        font: inherit; font-size: .9375rem; font-weight: 700; color: var(--ink); background: transparent; border: 0; border-radius: .8rem; cursor: pointer;
+        transition: background-color .12s, color .12s, transform .12s;
+    }
+    .pv-dd:hover:not(:disabled) { background: var(--card); transform: scale(1.06); }
+    .pv-dd:disabled { color: var(--muted); opacity: .4; cursor: default; }
+    .pv-dd.fuera { visibility: hidden; }
+    .pv-dd.hoy { box-shadow: inset 0 0 0 2px var(--red); }
+    .pv-dd.tiene::after { content: ""; position: absolute; bottom: .3rem; width: .3rem; height: .3rem; border-radius: 50%; background: var(--amarillo); box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+    .pv-dd.si { color: #fff; background: var(--red); box-shadow: 0 .5rem .9rem -.4rem rgba(185, 28, 28, .9); transform: scale(1.04); }
+    .pv-dd.si::after { background: #fff; }
+    .pv-dd:focus-visible { outline: 3px solid var(--red); outline-offset: 1px; }
+    .pv-calw__pie { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 1.6rem; margin-top: .4rem; padding: 0 .3rem; font-size: .8125rem; font-weight: 700; color: var(--muted); }
+    .pv-calw__pie b { color: var(--link); }
+    .pv-calw__pie button { padding: 0; font: inherit; font-weight: 800; color: var(--muted); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .pv-calw.mal { box-shadow: inset 0 0 0 2px var(--red); }
+    /* ---------- Listas desplegables de la tienda (reemplazan las del navegador) ---------- */
+    .pv-sel.js select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+    .pv-sel.js::after { display: none; }
+    .pv-selb {
+        display: flex; align-items: center; gap: .5rem; width: 100%; height: 2.6rem; padding: 0 .75rem 0 .85rem;
+        font: inherit; font-size: .875rem; font-weight: 700; text-align: left; color: var(--ink);
+        background: var(--well); border: 2px solid transparent; border-radius: .85rem; cursor: pointer; transition: border-color .15s, background-color .15s;
+    }
+    .pv-sel--ent .pv-selb { background: var(--soft); }
+    .pv-selb span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .pv-selb span.vacio { color: var(--muted); font-weight: 600; }
+    .pv-selb i { flex: none; font-size: .7rem; color: var(--muted); transition: transform .2s; }
+    .pv-selb[aria-expanded="true"] { border-color: var(--red); background: var(--card); }
+    .pv-selb[aria-expanded="true"] i { transform: rotate(180deg); color: var(--red); }
+    .pv-selb:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+    .pv-pop {
+        position: fixed; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; z-index: 1000; display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: .25rem;
+        padding: .45rem; color: var(--ink); background: var(--card); border-radius: 1.1rem;
+        box-shadow: 0 1.25rem 2.5rem -1rem rgba(0, 0, 0, .45), 0 0 0 1px var(--line);
+        animation: pop .18s cubic-bezier(.34, 1.56, .64, 1); transform-origin: top center;
+    }
+    .pv-pop.arriba { transform-origin: bottom center; }
+    @keyframes pop { from { opacity: 0; transform: translateY(-.35rem) scale(.97); } }
+    .pv-pop__t { grid-column: 1 / -1; margin: .25rem .4rem .1rem; font-size: .6875rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .pv-op {
+        display: flex; align-items: center; justify-content: center; gap: .3rem; min-height: 2.05rem; padding: 0 .45rem;
+        font: inherit; font-size: .8125rem; font-weight: 700; white-space: nowrap; color: var(--ink); background: transparent; border: 0; border-radius: .7rem; cursor: pointer;
+        transition: background-color .1s, color .1s;
+    }
+    .pv-pop[style*="--cols: 1"] .pv-op { justify-content: flex-start; padding: 0 .8rem; }
+    .pv-op:hover, .pv-op:focus-visible { outline: 0; background: var(--well); }
+    .pv-op[aria-selected="true"] { color: #fff; background: var(--red); }
+    .pv-op--nada { grid-column: 1 / -1; color: var(--muted); }
+    .pv-op small { font-weight: 600; opacity: .75; }
+</style>
+
+<script>
+    /* Calendario propio. Uso: <div class="pv-calw" data-cal data-name="fecha" data-min="AAAA-MM-DD" data-valor="" data-opcional></div> */
+    window.pvCalendario = (function () {
+        var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+        var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+        function aTexto(f) { return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0'); }
+        function aFecha(t) { var p = (t || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null; }
+
+        function montar(el) {
+            if (el._cal) return el._cal;
+            var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+            var min = aFecha(el.getAttribute('data-min'));
+            var valor = el.getAttribute('data-valor') || '';
+            var marcadas = {};
+            var vista = aFecha(valor) || min || hoy;
+            vista = new Date(vista.getFullYear(), vista.getMonth(), 1);
+
+            el.innerHTML =
+                '<input type="hidden" name="' + el.getAttribute('data-name') + '">' +
+                '<div class="pv-calw__h"><p class="pv-calw__mes" aria-live="polite"></p>' +
+                '<button type="button" class="pv-calw__nav" data-mover="-1" aria-label="Mes anterior"><i class="fa-solid fa-chevron-left"></i></button>' +
+                '<button type="button" class="pv-calw__nav" data-mover="1" aria-label="Mes siguiente"><i class="fa-solid fa-chevron-right"></i></button></div>' +
+                '<div class="pv-calw__sem" aria-hidden="true"><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span></div>' +
+                '<div class="pv-calw__dias" role="grid"></div>' +
+                '<div class="pv-calw__pie"><span class="pv-calw__elegido"></span></div>';
+            var oculto = el.querySelector('input'), caja = el.querySelector('.pv-calw__dias'), titulo = el.querySelector('.pv-calw__mes'), pie = el.querySelector('.pv-calw__elegido');
+
+            function pintar() {
+                titulo.innerHTML = MESES[vista.getMonth()].charAt(0).toUpperCase() + MESES[vista.getMonth()].slice(1) + ' <small>' + vista.getFullYear() + '</small>';
+                var antes = el.querySelector('[data-mover="-1"]');
+                antes.disabled = !!min && (vista.getFullYear() < min.getFullYear() || (vista.getFullYear() === min.getFullYear() && vista.getMonth() <= min.getMonth()));
+                caja.innerHTML = '';
+                var inicio = (vista.getDay() + 6) % 7, total = new Date(vista.getFullYear(), vista.getMonth() + 1, 0).getDate();
+                for (var i = 0; i < inicio; i++) { var v = document.createElement('span'); v.className = 'pv-dd fuera'; caja.appendChild(v); }
+                for (var d = 1; d <= total; d++) {
+                    var f = new Date(vista.getFullYear(), vista.getMonth(), d), t = aTexto(f);
+                    var b = document.createElement('button');
+                    b.type = 'button'; b.className = 'pv-dd'; b.textContent = d; b.setAttribute('data-f', t);
+                    b.setAttribute('aria-label', DIAS[f.getDay()] + ' ' + d + ' de ' + MESES[f.getMonth()] + (marcadas[t] ? ', ya tiene una visita' : ''));
+                    if (+f === +hoy) b.classList.add('hoy');
+                    if (marcadas[t]) { b.classList.add('tiene'); b.title = 'Ya tiene una visita: ' + marcadas[t]; }
+                    if (t === valor) { b.classList.add('si'); b.setAttribute('aria-pressed', 'true'); }
+                    if (min && f < min) b.disabled = true;
+                    caja.appendChild(b);
+                }
+                if (valor) {
+                    var s = aFecha(valor), dias = Math.round((s - hoy) / 86400000);
+                    var cuando = dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : dias === 2 ? 'pasado mañana' : 'en ' + dias + ' días';
+                    pie.innerHTML = '<b>' + DIAS[s.getDay()].charAt(0).toUpperCase() + DIAS[s.getDay()].slice(1) + ' ' + s.getDate() + ' de ' + MESES[s.getMonth()] + '</b> · ' + cuando;
+                } else {
+                    pie.textContent = el.hasAttribute('data-opcional') ? 'Toca un día (o déjalo sin visita)' : 'Toca el día en que viene';
+                }
+                var quitar = el.querySelector('.pv-calw__quitar');
+                if (el.hasAttribute('data-opcional')) {
+                    if (!quitar) { quitar = document.createElement('button'); quitar.type = 'button'; quitar.className = 'pv-calw__quitar'; quitar.textContent = 'Quitar'; el.querySelector('.pv-calw__pie').appendChild(quitar); }
+                    quitar.hidden = !valor;
+                }
+                oculto.value = valor;
+            }
+            el.addEventListener('click', function (e) {
+                var m = e.target.closest('[data-mover]');
+                if (m) { vista = new Date(vista.getFullYear(), vista.getMonth() + +m.getAttribute('data-mover'), 1); pintar(); return; }
+                var b = e.target.closest('.pv-dd[data-f]');
+                if (b && !b.disabled) { valor = b.getAttribute('data-f'); el.classList.remove('mal'); pintar(); el.dispatchEvent(new Event('change', { bubbles: true })); return; }
+                if (e.target.closest('.pv-calw__quitar')) { valor = ''; pintar(); }
+            });
+            el._cal = {
+                poner: function (t) { valor = t || ''; var f = aFecha(valor) || min || hoy; vista = new Date(f.getFullYear(), f.getMonth(), 1); pintar(); },
+                marcar: function (mapa) { marcadas = mapa || {}; pintar(); },
+                valor: function () { return valor; }
+            };
+            pintar();
+            return el._cal;
+        }
+        document.addEventListener('DOMContentLoaded', function () { document.querySelectorAll('[data-cal]').forEach(montar); });
+        return { montar: montar, aTexto: aTexto };
+    })();
+</script>
+
+<script>
+    /* Listas desplegables de la tienda. Toma cada <select> dentro de .pv-sel y le pone un botón y un menú propio.
+       El <select> se queda (escondido) para que el formulario se envíe igual. data-cols="4" pone las opciones en 4 columnas. */
+    window.pvListas = (function () {
+        var abierta = null;
+        function cerrar() {
+            if (!abierta) return;
+            abierta.pop.remove(); abierta.btn.setAttribute('aria-expanded', 'false');
+            var b = abierta.btn; abierta = null; return b;
+        }
+        // pone el menú debajo del botón (o arriba si no cabe); se llama también al mover la página
+        function ubicar() {
+            if (!abierta) return;
+            var pop = abierta.pop, btn = abierta.btn, cols = abierta.cols;
+            var r = btn.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > window.innerHeight) { cerrar(); return; }
+            var ancho = Math.max(r.width, cols > 1 ? Math.min(window.innerWidth - 16, 360) : r.width);
+            pop.style.width = ancho + 'px';
+            pop.style.left = Math.min(Math.max(8, r.left), window.innerWidth - ancho - 8) + 'px';
+            pop.style.maxHeight = (window.innerHeight - 16) + 'px';
+            var alto = pop.offsetHeight, arriba = r.bottom + 6 + alto > window.innerHeight - 8 && r.top - 6 - alto > 8;
+            pop.classList.toggle('arriba', arriba);
+            pop.style.top = (arriba ? r.top - 6 - alto : Math.min(r.bottom + 6, window.innerHeight - alto - 8)) + 'px';
+        }
+        function texto(sel) {
+            var op = sel.options[sel.selectedIndex];
+            return op ? op.textContent : '';
+        }
+        function pintar(sel, btn) {
+            var span = btn.querySelector('span');
+            span.textContent = texto(sel);
+            span.classList.toggle('vacio', sel.value === '');
+        }
+        function abrir(sel, btn) {
+            if (abierta && abierta.btn === btn) { cerrar(); return; }
+            cerrar();
+            var cols = +(sel.getAttribute('data-cols') || 1);
+            var pop = document.createElement('div');
+            pop.className = 'pv-pop'; pop.setAttribute('role', 'listbox');
+            pop.style.setProperty('--cols', cols);
+            var tarde = false;
+            Array.prototype.forEach.call(sel.options, function (op, i) {
+                if (cols > 1 && op.value) {          // horas: separa mañana y tarde
+                    var h = parseInt(op.value, 10);
+                    if (i === 1 || (h >= 12 && !tarde)) {
+                        var t = document.createElement('p'); t.className = 'pv-pop__t';
+                        t.textContent = h >= 12 ? 'Tarde y noche' : 'Mañana'; pop.appendChild(t);
+                        if (h >= 12) tarde = true;
+                    }
+                }
+                var b = document.createElement('button');
+                b.type = 'button'; b.className = 'pv-op' + (op.value ? '' : ' pv-op--nada');
+                b.setAttribute('role', 'option'); b.setAttribute('data-i', i);
+                b.setAttribute('aria-selected', i === sel.selectedIndex ? 'true' : 'false');
+                if (cols > 1 && op.value) {
+                    var partes = op.textContent.split(' ');
+                    b.innerHTML = '<b></b><small></small>';
+                    b.querySelector('b').textContent = partes[0];
+                    b.querySelector('small').textContent = partes.slice(1).join(' ');
+                } else {
+                    b.textContent = op.value ? op.textContent : 'Sin hora';
+                }
+                pop.appendChild(b);
+            });
+            (btn.closest('.pv') || document.body).appendChild(pop);
+            // se ubica debajo del botón; si no cabe, arriba
+            btn.setAttribute('aria-expanded', 'true');
+            abierta = { pop: pop, btn: btn, sel: sel, cols: cols };
+            ubicar();
+            var elegido = pop.querySelector('[aria-selected="true"]') || pop.querySelector('.pv-op');
+            elegido.focus({ preventScroll: true });
+            pop.addEventListener('click', function (e) {
+                var b = e.target.closest('.pv-op'); if (!b) return;
+                sel.selectedIndex = +b.getAttribute('data-i');
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+                pintar(sel, btn); cerrar(); btn.focus();
+            });
+            pop.addEventListener('keydown', function (e) {
+                var ops = Array.prototype.slice.call(pop.querySelectorAll('.pv-op')), i = ops.indexOf(document.activeElement);
+                var paso = { ArrowDown: cols, ArrowUp: -cols, ArrowRight: 1, ArrowLeft: -1 }[e.key];
+                if (paso !== undefined) { e.preventDefault(); ops[Math.min(ops.length - 1, Math.max(0, i + paso))].focus({ preventScroll: true }); }
+                if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); var b = cerrar(); if (b) b.focus(); }
+            });
+        }
+        function montar(sel) {
+            var caja = sel.closest('.pv-sel');
+            if (!caja || caja.classList.contains('js')) return;
+            caja.classList.add('js');
+            sel.tabIndex = -1;
+            var btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'pv-selb';
+            btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+            var lbl = caja.querySelector('.pv-sr'); if (lbl) btn.setAttribute('aria-label', lbl.textContent);
+            btn.innerHTML = '<span></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
+            caja.appendChild(btn);
+            pintar(sel, btn);
+            btn.addEventListener('click', function () { abrir(sel, btn); });
+            btn.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { e.preventDefault(); abrir(sel, btn); } });
+            sel.addEventListener('change', function () { pintar(sel, btn); });
+        }
+        document.addEventListener('click', function (e) { if (abierta && !e.target.closest('.pv-pop, .pv-selb')) cerrar(); });
+        window.addEventListener('resize', cerrar);
+        window.addEventListener('scroll', ubicar, true);
+        function todas(raiz) { (raiz || document).querySelectorAll('.pv-sel select').forEach(montar); }
+        document.addEventListener('DOMContentLoaded', function () { todas(); });
+        return { todas: todas, montar: montar };
+    })();
+</script>

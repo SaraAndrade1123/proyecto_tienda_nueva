@@ -5,7 +5,26 @@
 {% block title %}Información - Tienda Nueva{% endblock %}
 
 {% block content %}
+<style>
+    .hero-foto {
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0, 0, 0, .75) 72%, rgba(0, 0, 0, .4) 85%, rgba(0, 0, 0, .12) 95%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0, 0, 0, .75) 72%, rgba(0, 0, 0, .4) 85%, rgba(0, 0, 0, .12) 95%, transparent 100%);
+    }
 
+    @media (min-width: 768px) {
+        .hero-foto {
+            -webkit-mask-image:
+                linear-gradient(to right, #000 0%, #000 45%, rgba(0, 0, 0, .85) 58%, rgba(0, 0, 0, .55) 72%, rgba(0, 0, 0, .25) 86%, rgba(0, 0, 0, .07) 95%, transparent 100%),
+                linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, .7) 77%, rgba(0, 0, 0, .3) 90%, transparent 100%);
+            -webkit-mask-composite: source-in;
+
+            mask-image:
+                linear-gradient(to right, #000 0%, #000 45%, rgba(0, 0, 0, .85) 58%, rgba(0, 0, 0, .55) 72%, rgba(0, 0, 0, .25) 86%, rgba(0, 0, 0, .07) 95%, transparent 100%),
+                linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, .7) 77%, rgba(0, 0, 0, .3) 90%, transparent 100%);
+            mask-composite: intersect;
+        }
+    }
+</style>
 
 <!-- CONTENIDO PRINCIPAL -->
 <div class="relative z-10 w-full">
@@ -18,7 +37,7 @@
         <div class="relative w-full grid grid-cols-1 md:grid-cols-[1.6fr_1fr] min-h-[60vh] md:min-h-[70vh] transition-all duration-500 ease-in-out">
 
             <!-- CARRUSEL DE IMÁGENES -->
-            <div class="relative w-full h-[45vh] md:h-full min-h-[300px] md:min-h-full overflow-hidden">
+            <div class="hero-foto relative w-full h-[45vh] md:h-full min-h-[300px] md:min-h-full overflow-hidden">
 
                 {% if imagenes %}
                     <div id="carruselHero" class="relative w-full h-full">

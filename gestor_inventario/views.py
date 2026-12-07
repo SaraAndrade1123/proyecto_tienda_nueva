@@ -10,9 +10,9 @@ from django.db.models import Q, Sum, Count
 from django.utils import timezone
 from django.contrib import messages
 
-from django.utils.dateparse import parse_date
+from django.utils.dateparse import parse_date, parse_time
 
-from .models import (Proveedor, VisitaProveedor, ImagenCarrusel, ConsumoPersonal, DetalleConsumo)
+from .models import (Proveedor, VisitaProveedor, DiaFijoProveedor, ImagenCarrusel, ConsumoPersonal, DetalleConsumo)
 from productos.models import Producto
 from accounts.views import es_superadmin as es_admin
 
@@ -88,37 +88,149 @@ def acerda_de(request):
 
 # =========================================================
 
-DIAS_AVISO_VISITA = 3
+TIPOS_VISITA_VALIDOS = {valor for valor, _ in VisitaProveedor.TIPOS}
+
+
+def _tipo_valido(valor):
+    """Devuelve el tipo recibido si es válido; si no, 'entrega' por defecto."""
+    return valor if valor in TIPOS_VISITA_VALIDOS else VisitaProveedor.ENTREGA
+
+
+class _VisitaFija:
+    """Visita que sale de los días fijos del proveedor (no se guarda, se calcula)."""
+    fijo = True
+
+    def __init__(self, proveedor, fecha, tipo):
+        self.proveedor = proveedor
+        self.fecha = fecha
+        self.tipo = tipo
+        self.id = f"f{proveedor.id}{fecha:%m%d}{tipo[0]}"
+
+    def get_tipo_display(self):
+        return 'Pedido' if self.tipo == VisitaProveedor.PEDIDO else 'Entrega'
+
+
+DIAS_ADELANTE = 14  # cuántos días hacia adelante se calculan los días fijos
+
+
+def _preparar(queryset, hoy):
+    """
+    Convierte el queryset en lista y le agrega a cada proveedor:
+    - proximas_visitas: visitas agendadas y las de sus días fijos, con fecha >= hoy, ordenadas.
+    - siguiente_visita: la primera de ellas, o None.
+    - visitas_hoy: las visitas cuya fecha es hoy.
+    - tiene_visita_hoy: True si el proveedor llega hoy.
+    """
+    lista = list(queryset)
+    for proveedor in lista:
+        proximas = [v for v in proveedor.visitas.all() if v.fecha >= hoy]
+        ya = {(v.fecha, v.tipo) for v in proximas}
+        for dia in proveedor.dias_fijos.all():
+            for i in range(DIAS_ADELANTE):
+                fecha = hoy + timedelta(days=i)
+                for tipo, semana in ((VisitaProveedor.PEDIDO, dia.dia_pedido), (VisitaProveedor.ENTREGA, dia.dia_entrega)):
+                    if fecha.weekday() == semana and (fecha, tipo) not in ya:
+                        ya.add((fecha, tipo))
+                        proximas.append(_VisitaFija(proveedor, fecha, tipo))
+        # el mismo día va primero el pedido y después la entrega
+        proximas.sort(key=lambda v: (v.fecha, v.tipo != VisitaProveedor.PEDIDO))
+        proveedor.proximas_visitas = proximas
+        proveedor.siguiente_visita = proximas[0] if proximas else None
+        proveedor.visitas_hoy = [v for v in proximas if v.fecha == hoy]
+        proveedor.tiene_visita_hoy = bool(proveedor.visitas_hoy)
+    return lista
+
+
+def _leer_extra(request):
+    """Lee del formulario la forma de pedido, la página, el horario y las parejas de días fijos."""
+    forma = request.POST.get('forma_pedido', '')
+    if forma not in {valor for valor, _ in Proveedor.FORMAS_PEDIDO}:
+        forma = Proveedor.VISITA
+    pagina = request.POST.get('pagina_pedidos', '').strip()
+    if pagina and not pagina.startswith(('http://', 'https://')):
+        pagina = 'https://' + pagina
+    desde = parse_time(request.POST.get('entrega_desde', '') or '') if request.POST.get('entrega_desde') else None
+    hasta = parse_time(request.POST.get('entrega_hasta', '') or '') if request.POST.get('entrega_hasta') else None
+    if desde and hasta and hasta < desde:
+        desde, hasta = hasta, desde
+    parejas = []
+    for p, e in zip(request.POST.getlist('dia_pedido'), request.POST.getlist('dia_entrega')):
+        if p.isdigit() and e.isdigit() and int(p) < 7 and int(e) < 7 and (int(p), int(e)) not in parejas:
+            parejas.append((int(p), int(e)))
+    return {
+        'forma_pedido': forma,
+        'pagina_pedidos': pagina if forma == Proveedor.PAGINA else '',
+        'entrega_desde': desde,
+        'entrega_hasta': hasta,
+    }, parejas
+
+
+def _guardar_parejas(proveedor, parejas):
+    proveedor.dias_fijos.all().delete()
+    DiaFijoProveedor.objects.bulk_create(
+        [DiaFijoProveedor(proveedor=proveedor, dia_pedido=p, dia_entrega=e) for p, e in parejas]
+    )
+
 
 @login_required
 @user_passes_test(es_admin)
 def mostrar_proveedores(request):
     query = request.GET.get('q', '').strip()
-    mostrar_inactivos = request.GET.get('inactivos') == '1'
 
-    proveedores = Proveedor.objects.all()
-
-    if not mostrar_inactivos:
-        proveedores = proveedores.filter(activo=True)
+    proveedores = Proveedor.objects.prefetch_related('visitas', 'dias_fijos').order_by('nombre_empresa')
 
     if query:
         proveedores = proveedores.filter(
             Q(nombre_empresa__icontains=query) |
-            Q(nit__icontains=query)
+            Q(nit__icontains=query) |
+            Q(contacto_nombre__icontains=query)
         )
 
     hoy = timezone.localdate()
-    limite_aviso = hoy + timedelta(days=DIAS_AVISO_VISITA)
+
+    activos = _preparar(proveedores.filter(activo=True), hoy)
+    inactivos = _preparar(proveedores.filter(activo=False), hoy)
+
+    # Avisos de hoy: proveedores activos que vienen hoy (agendados o por sus días fijos), sin importar la búsqueda
+    todos = activos if not query else _preparar(
+        Proveedor.objects.filter(activo=True).prefetch_related('visitas', 'dias_fijos'), hoy
+    )
+    visitas_hoy = sorted(
+        (v for p in todos for v in p.visitas_hoy),
+        key=lambda v: (v.proveedor.nombre_empresa, v.tipo != VisitaProveedor.PEDIDO)
+    )
 
     datos = {
-        'proveedores': proveedores,
+        'activos': activos,
+        'inactivos': inactivos,
         'query': query,
-        'mostrar_inactivos': mostrar_inactivos,
         'hoy': hoy,
-        'limite_aviso': limite_aviso,
+        'visitas_hoy': visitas_hoy,
     }
 
     return render(request, 'proveedores/lista.html', datos)
+
+
+def _contexto_form(request, proveedor):
+    """Datos para dibujar el formulario: los días de la semana, las horas y las parejas ya guardadas o escritas."""
+    if request.method == 'POST':
+        parejas = [(p, e) for p, e in zip(request.POST.getlist('dia_pedido'), request.POST.getlist('dia_entrega'))]
+    elif proveedor:
+        parejas = [(str(d.dia_pedido), str(d.dia_entrega)) for d in proveedor.dias_fijos.all()]
+    else:
+        parejas = []
+    horas = []
+    for h in range(5, 21):
+        for m in (0, 30):
+            valor = f"{h:02d}:{m:02d}"
+            sufijo = 'a. m.' if h < 12 else 'p. m.'
+            horas.append((valor, f"{(h - 1) % 12 + 1}:{m:02d} {sufijo}"))
+    return {
+        'dias_semana': DiaFijoProveedor.DIAS,
+        'parejas': parejas,
+        'horas': horas,
+        'formas_pedido': Proveedor.FORMAS_PEDIDO,
+    }
 
 
 @login_required
@@ -132,15 +244,17 @@ def nuevo_proveedor(request):
     if request.method == 'POST':
         nombre_empresa = request.POST.get('nombre', '').strip()
         nit = request.POST.get('nit', '').strip()
-        contacto_nombre = request.POST.get('telefono_contacto', '').strip()
+        contacto_nombre = request.POST.get('contacto_nombre', '').strip()
         telefono = request.POST.get('telefono', '').strip()
         email = request.POST.get('correo', '').strip()
         direccion = request.POST.get('direccion', '').strip()
         fecha_visita_texto = request.POST.get('fecha_visita', '').strip()
+        tipo_visita = _tipo_valido(request.POST.get('tipo_visita'))
+        extra, parejas = _leer_extra(request)
 
         datos_form = request.POST
 
-        if not all([nombre_empresa, nit, contacto_nombre, email]):
+        if not all([nombre_empresa, nit, contacto_nombre, telefono, email]):
             error_campos = True
 
         elif Proveedor.objects.filter(nit=nit).exists():
@@ -161,12 +275,15 @@ def nuevo_proveedor(request):
                     telefono=telefono,
                     email=email,
                     direccion=direccion or None,
+                    **extra,
                 )
+                _guardar_parejas(proveedor, parejas)
 
                 if fecha_visita:
                     VisitaProveedor.objects.create(
                         proveedor=proveedor,
-                        fecha=fecha_visita
+                        fecha=fecha_visita,
+                        tipo=tipo_visita,
                     )
 
                 return redirect('proveedores')
@@ -175,6 +292,7 @@ def nuevo_proveedor(request):
         request,
         'proveedores/registro_y_edicion.html',
         {
+            **_contexto_form(request, None),
             'error_nit': error_nit,
             'error_campos': error_campos,
             'error_fecha': error_fecha,
@@ -186,20 +304,31 @@ def nuevo_proveedor(request):
 @login_required
 @user_passes_test(es_admin)
 def editar_proveedor(request, id):
-    proveedor = get_object_or_404(Proveedor, id=id)
+    proveedor = Proveedor.objects.filter(id=id).first()
+    if proveedor is None:
+        messages.info(request, 'Ese proveedor ya no existe.')
+        return redirect('proveedores')
+
+    # Un proveedor desactivado solo se puede volver a activar, no editar.
+    if not proveedor.activo:
+        return redirect('proveedores')
 
     error_nit = False
     error_campos = False
+    datos_form = {}
 
     if request.method == 'POST':
         nombre_empresa = request.POST.get('nombre', '').strip()
         nit = request.POST.get('nit', '').strip()
-        contacto_nombre = request.POST.get('telefono_contacto', '').strip()
+        contacto_nombre = request.POST.get('contacto_nombre', '').strip()
         telefono = request.POST.get('telefono', '').strip()
         email = request.POST.get('correo', '').strip()
         direccion = request.POST.get('direccion', '').strip()
+        extra, parejas = _leer_extra(request)
 
-        if not all([nombre_empresa, nit, contacto_nombre, email]):
+        datos_form = request.POST
+
+        if not all([nombre_empresa, nit, contacto_nombre, telefono, email]):
             error_campos = True
 
         elif Proveedor.objects.filter(nit=nit).exclude(id=proveedor.id).exists():
@@ -212,7 +341,10 @@ def editar_proveedor(request, id):
             proveedor.telefono = telefono
             proveedor.email = email
             proveedor.direccion = direccion or None
+            for campo, valor in extra.items():
+                setattr(proveedor, campo, valor)
             proveedor.save()
+            _guardar_parejas(proveedor, parejas)
 
             return redirect('proveedores')
 
@@ -220,9 +352,11 @@ def editar_proveedor(request, id):
         request,
         'proveedores/registro_y_edicion.html',
         {
+            **_contexto_form(request, proveedor),
             'proveedor': proveedor,
             'error_nit': error_nit,
             'error_campos': error_campos,
+            'datos': datos_form,
         }
     )
 
@@ -231,7 +365,11 @@ def editar_proveedor(request, id):
 @user_passes_test(es_admin)
 @require_POST
 def eliminar_proveedor(request, id):
-    proveedor = get_object_or_404(Proveedor, id=id)
+    proveedor = Proveedor.objects.filter(id=id).first()
+    if proveedor is None:
+        # Ya no existe (por ejemplo, se tocó dos veces «Eliminar»): se vuelve a la lista sin error
+        messages.info(request, 'Ese proveedor ya no existe.')
+        return redirect('proveedores')
     proveedor.delete()
     return redirect('proveedores')
 
@@ -240,7 +378,11 @@ def eliminar_proveedor(request, id):
 @user_passes_test(es_admin)
 @require_POST
 def desactivar_proveedor(request, id):
-    proveedor = get_object_or_404(Proveedor, id=id)
+    proveedor = Proveedor.objects.filter(id=id).first()
+    if proveedor is None:
+        # Ya no existe (por ejemplo, se tocó dos veces «Eliminar»): se vuelve a la lista sin error
+        messages.info(request, 'Ese proveedor ya no existe.')
+        return redirect('proveedores')
     proveedor.activo = False
     proveedor.save(update_fields=['activo'])
     return redirect('proveedores')
@@ -250,7 +392,11 @@ def desactivar_proveedor(request, id):
 @user_passes_test(es_admin)
 @require_POST
 def activar_proveedor(request, id):
-    proveedor = get_object_or_404(Proveedor, id=id)
+    proveedor = Proveedor.objects.filter(id=id).first()
+    if proveedor is None:
+        # Ya no existe (por ejemplo, se tocó dos veces «Eliminar»): se vuelve a la lista sin error
+        messages.info(request, 'Ese proveedor ya no existe.')
+        return redirect('proveedores')
     proveedor.activo = True
     proveedor.save(update_fields=['activo'])
     return redirect('proveedores')
@@ -260,14 +406,20 @@ def activar_proveedor(request, id):
 @user_passes_test(es_admin)
 @require_POST
 def agregar_visita_proveedor(request, id):
-    proveedor = get_object_or_404(Proveedor, id=id)
+    proveedor = Proveedor.objects.filter(id=id).first()
+    if proveedor is None:
+        # Ya no existe (por ejemplo, se tocó dos veces «Eliminar»): se vuelve a la lista sin error
+        messages.info(request, 'Ese proveedor ya no existe.')
+        return redirect('proveedores')
     fecha_texto = request.POST.get('fecha', '').strip()
     fecha = parse_date(fecha_texto)
+    tipo = _tipo_valido(request.POST.get('tipo_visita'))
 
     if fecha:
         VisitaProveedor.objects.create(
             proveedor=proveedor,
-            fecha=fecha
+            fecha=fecha,
+            tipo=tipo,
         )
     return redirect('proveedores')
 
