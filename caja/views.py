@@ -23,7 +23,7 @@ from gestor_inventario.notificaciones import avisar
 from productos.models import Producto, Transaccion
 from productos.views import solo_superusuario   # mismo permiso que el resto: solo administrador
 from . import resumen as calc
-from .forms import BASE_MAXIMA, AperturaForm, CierreForm, PagoForm
+from .forms import BASE_MAXIMA, BASE_PAGOS_MAXIMA, AperturaForm, BasesForm, CierreForm, PagoForm
 from .models import CajaDiaria, Cobro, CobroItem, PagoProveedor
 
 logger = logging.getLogger(__name__)
@@ -62,6 +62,7 @@ def _contexto_apertura(request, hoy, form):
         'hoy': hoy, 'caja': None, 'pendiente': _pendiente_anterior(hoy), 'form': form, 'modo_pruebas': modo_pruebas(),
         'ultima': CajaDiaria.objects.filter(estado=CajaDiaria.CERRADA).first(),
         'base_maxima': BASE_MAXIMA,
+        'base_pagos_maxima': BASE_PAGOS_MAXIMA,
         'ventas_sin_caja': ventas_hoy['n'],
         'ventas_sin_caja_total': int(ventas_hoy['total'] or 0),
     }
@@ -105,19 +106,32 @@ def caja_hoy(request):
         # Todavía no se abre: formulario de apertura (HU_017)
         contexto.update(_contexto_apertura(request, hoy, AperturaForm()))
     elif caja.esta_abierta:
-        r = calc.calcular(caja)
-        contexto.update({
-            'r': r,
-            'pagos': list(caja.pagos.all()),
-            'pago_form': PagoForm(),
-            'proveedores': PagoForm().proveedores,
-            'proveedores_inactivos': _proveedores_inactivos(),
-            **_ventas_paginadas(request, hoy),
-        })
+        contexto.update(_contexto_abierta(request, caja))
     else:
         contexto['despues'] = calc.despues_del_cierre(caja)
 
     return render(request, 'caja/hoy.html', contexto)
+
+
+def _contexto_abierta(request, caja, pago_form=None, bases_form=None, **extra):
+    """Todo lo que necesita la página de la caja abierta."""
+    r = calc.calcular(caja)
+    pago_form = pago_form or PagoForm()
+    return {
+        'hoy': caja.fecha, 'caja': caja, 'pendiente': None, 'modo_pruebas': modo_pruebas(),
+        'r': r,
+        'pagos': list(caja.pagos.all()),
+        'pago_form': pago_form,
+        'tipo_pago': pago_form.data.get('tipo', 'proveedor') if pago_form.is_bound else 'proveedor',
+        'ayuda_nombre': PagoForm.AYUDA_NOMBRE,
+        'proveedores': pago_form.proveedores,
+        'proveedores_inactivos': _proveedores_inactivos(),
+        'bases_form': bases_form or BasesForm(initial={'base_inicial': caja.base_inicial, 'base_pagos': caja.base_pagos}),
+        'base_maxima': BASE_MAXIMA,
+        'base_pagos_maxima': BASE_PAGOS_MAXIMA,
+        **_ventas_paginadas(request, caja.fecha),
+        **extra,
+    }
 
 
 @solo_superusuario
@@ -141,6 +155,7 @@ def abrir_caja(request):
             CajaDiaria.objects.create(
                 fecha=hoy,
                 base_inicial=form.cleaned_data['base_inicial'],
+                base_pagos=form.cleaned_data['base_pagos'],
                 abierta_por=request.user,
                 abierta_por_nombre=_nombre(request.user),
             )
@@ -153,8 +168,37 @@ def abrir_caja(request):
         messages.error(request, 'No se pudo abrir la caja. Intenta de nuevo.')
         return redirect('caja_hoy')
 
-    messages.success(request, f'Caja abierta con {_pesos(form.cleaned_data["base_inicial"])} de base.')
+    messages.success(request, f'Caja abierta: {_pesos(form.cleaned_data["base_inicial"])} en la caja de ventas '
+                              f'y {_pesos(form.cleaned_data["base_pagos"])} en la caja de pagos.')
     return redirect('caja_hoy')
+
+
+@solo_superusuario
+@require_POST
+def editar_bases(request, id):
+    """Cambiar con cuánto empezó cada caja mientras la caja de hoy está abierta."""
+    with transaction.atomic():
+        caja = get_object_or_404(CajaDiaria.objects.select_for_update(), id=id)
+        if not caja.esta_abierta:
+            messages.error(request, 'Esa caja ya se cerró; no se pueden cambiar sus bases.')
+            return redirect('caja_hoy')
+        if caja.fecha != timezone.localdate():
+            messages.error(request, 'Solo se pueden cambiar las bases de la caja de hoy.')
+            return redirect('caja_hoy')
+        pagado = calc.calcular(caja)['pagos_proveedor_total']
+        form = BasesForm(request.POST, pagado=pagado)
+        if form.is_valid():
+            antes = (caja.base_inicial, caja.base_pagos)
+            caja.base_inicial = form.cleaned_data['base_inicial']
+            caja.base_pagos = form.cleaned_data['base_pagos']
+            if antes == (caja.base_inicial, caja.base_pagos):
+                messages.info(request, 'Las bases quedaron igual.')
+                return redirect('caja_hoy')
+            caja.save(update_fields=['base_inicial', 'base_pagos'])
+            messages.success(request, f'Bases actualizadas: caja de ventas {_pesos(caja.base_inicial)} '
+                                      f'y caja de pagos {_pesos(caja.base_pagos)}.')
+            return redirect('caja_hoy')
+    return render(request, 'caja/hoy.html', _contexto_abierta(request, caja, bases_form=form, abrir_bases=True))
 
 
 @solo_superusuario
@@ -171,11 +215,12 @@ def registrar_pago(request, id):
             return redirect('caja_hoy')
 
         r = calc.calcular(caja)
-        form = PagoForm(request.POST, disponible=r['esperado_ahora'])
+        form = PagoForm(request.POST, disponible=r['esperado_pagos'])
         if form.is_valid():
             proveedor, nombre = form.proveedor_y_nombre()
             PagoProveedor.objects.create(
                 caja=caja,
+                tipo=form.cleaned_data['tipo'],
                 proveedor=proveedor,
                 proveedor_nombre=nombre,
                 concepto=form.cleaned_data['concepto'].strip(),
@@ -183,18 +228,12 @@ def registrar_pago(request, id):
                 registrado_por=request.user,
                 registrado_por_nombre=_nombre(request.user),
             )
-            messages.success(request, f'Pago de {_pesos(form.cleaned_data["valor"])} a {nombre} anotado.')
+            que = {'servicio': 'Pago del servicio', 'nomina': 'Pago de nómina'}.get(form.cleaned_data['tipo'], 'Pago')
+            messages.success(request, f'{que} de {_pesos(form.cleaned_data["valor"])} a {nombre} anotado.')
             return redirect('caja_hoy')
 
     # Con errores: se vuelve a mostrar la caja con el formulario y sus mensajes
-    return render(request, 'caja/hoy.html', {
-        'hoy': caja.fecha, 'caja': caja, 'pendiente': None,
-        'r': r, 'pagos': list(caja.pagos.all()), 'pago_form': form, 'proveedores': form.proveedores,
-        'proveedores_inactivos': _proveedores_inactivos(),
-        'modo_pruebas': modo_pruebas(),
-        **_ventas_paginadas(request, caja.fecha),
-        'abrir_pago': True,
-    })
+    return render(request, 'caja/hoy.html', _contexto_abierta(request, caja, pago_form=form, abrir_pago=True))
 
 
 @solo_superusuario
@@ -230,17 +269,17 @@ def borrar_caja_prueba(request, id):
 # ============================================================
 #  CIERRE (HU_018): datos → confirmar → guardar
 # ============================================================
-def _contado_escrito(form):
+def _contado_escrito(form, campo='contado'):
     """El dinero contado que ya se escribió (y es válido). Desde ahí ya no se puede cambiar, solo la observación."""
     if form.is_bound:
-        if 'contado' in form.errors:
+        if campo in form.errors:
             return None
-        return getattr(form, 'cleaned_data', {}).get('contado')
-    valor = form.initial.get('contado')
+        return getattr(form, 'cleaned_data', {}).get(campo)
+    valor = form.initial.get(campo)
     if valor in (None, ''):
         return None
     try:
-        return form.fields['contado'].clean(valor)
+        return form.fields[campo].clean(valor)
     except ValidationError:
         return None
 
@@ -249,9 +288,26 @@ def _contexto_cierre(caja, r, form, **extra):
     contexto = {
         'caja': caja, 'r': r, 'form': form, 'pagos': list(caja.pagos.all()), 'paso': 'datos',
         'contado_fijo': _contado_escrito(form),
+        'contado_pagos_fijo': _contado_escrito(form, 'contado_pagos'),
     }
     contexto.update(extra)
     return contexto
+
+
+def _resultados(datos):
+    """Cómo quedó cada caja y el resultado de las dos juntas (para la pantalla de confirmar)."""
+    ventas = CajaDiaria.resultado_de(datos['diferencia'])
+    pagos = CajaDiaria.resultado_de(datos['diferencia_pagos'])
+    if ventas == pagos == CajaDiaria.CUADRA:
+        general = CajaDiaria.CUADRA
+    else:
+        general = CajaDiaria.SOBRANTE if datos['diferencia_total'] > 0 else CajaDiaria.FALTANTE
+    return {'resultado': general, 'resultado_ventas': ventas, 'resultado_pagos': pagos}
+
+
+def _visto(datos):
+    """Lo que se mostró al confirmar: si cambia (entró una venta o un pago), se vuelve a mostrar."""
+    return f"{datos['esperado']}|{datos['esperado_pagos']}"
 
 
 @solo_superusuario
@@ -268,7 +324,7 @@ def cerrar_caja(request, id):
 
     # «Corregir» desde la confirmación: vuelve al formulario con lo que había escrito
     if 'corregir' in request.POST:
-        inicial = {k: request.POST.get(k, '') for k in ('contado', 'observacion')}
+        inicial = {k: request.POST.get(k, '') for k in ('contado', 'contado_pagos', 'observacion')}
         return render(request, 'caja/cerrar.html', _contexto_cierre(caja, r, CierreForm(initial=inicial, resumen=r)))
 
     form = CierreForm(request.POST, resumen=r)
@@ -278,12 +334,12 @@ def cerrar_caja(request, id):
         return render(request, 'caja/cerrar.html', _contexto_cierre(caja, r, form, cambio=confirmando))
 
     datos = form.cleaned_data
-    cambio = confirmando and str(datos['esperado']) != request.POST.get('esperado_visto', '')
+    cambio = confirmando and _visto(datos) != request.POST.get('esperado_visto', '')
     if not confirmando or cambio:
         # Paso 2: se muestra todo y se pide confirmar (HU_018, criterio 7)
         return render(request, 'caja/cerrar.html', _contexto_cierre(
             caja, r, form, paso='confirmar', datos=datos, cambio=cambio,
-            resultado=CajaDiaria.resultado_de(datos['diferencia']),
+            **_resultados(datos),
         ))
 
     # Paso 3: guardar. Se recalcula TODO en este instante y se bloquea la fila para que
@@ -299,13 +355,13 @@ def cerrar_caja(request, id):
             r = calc.calcular(caja, hasta=ahora)
             form = CierreForm(request.POST, resumen=r)
             visto = request.POST.get('esperado_visto', '')
-            if not form.is_valid() or str(form.cleaned_data['esperado']) != visto:
+            if not form.is_valid() or _visto(form.cleaned_data) != visto:
                 # Mientras revisaba entró una venta o un pago: se muestra de nuevo con los números nuevos
                 if form.is_valid():
                     datos = form.cleaned_data
                     return render(request, 'caja/cerrar.html', _contexto_cierre(
                         caja, r, form, paso='confirmar', datos=datos, cambio=True,
-                        resultado=CajaDiaria.resultado_de(datos['diferencia']),
+                        **_resultados(datos),
                     ))
                 return render(request, 'caja/cerrar.html', _contexto_cierre(caja, r, form, cambio=True))
 
@@ -322,6 +378,10 @@ def cerrar_caja(request, id):
             caja.contado = datos['contado']
             caja.diferencia = datos['diferencia']
             caja.resultado = CajaDiaria.resultado_de(datos['diferencia'])
+            caja.esperado_pagos = datos['esperado_pagos']
+            caja.contado_pagos = datos['contado_pagos']
+            caja.diferencia_pagos = datos['diferencia_pagos']
+            caja.resultado_pagos = CajaDiaria.resultado_de(datos['diferencia_pagos'])
             # Si la caja se volvió a abrir, la observación ya trae lo que pasó antes: lo nuevo va al final
             caja.observacion = '\n'.join(t for t in (caja.observacion.strip(), datos['observacion']) if t)
             caja.cerrada_por = request.user
@@ -334,12 +394,18 @@ def cerrar_caja(request, id):
         messages.error(request, 'No se pudo cerrar la caja. Intenta de nuevo.')
         return redirect('cerrar_caja', id=id)
 
-    textos = {
-        CajaDiaria.CUADRA: 'La caja cuadró.',
-        CajaDiaria.SOBRANTE: f'Caja cerrada con un sobrante de {_pesos(caja.diferencia)}.',
-        CajaDiaria.FALTANTE: f'Caja cerrada con un faltante de {_pesos(abs(caja.diferencia))}.',
-    }
-    messages.success(request, textos[caja.resultado])
+    def como(resultado, diferencia):
+        return {
+            CajaDiaria.CUADRA: 'cuadró',
+            CajaDiaria.SOBRANTE: f'sobraron {_pesos(abs(diferencia))}',
+            CajaDiaria.FALTANTE: f'faltaron {_pesos(abs(diferencia))}',
+        }[resultado]
+
+    if caja.resultado == caja.resultado_pagos == CajaDiaria.CUADRA:
+        messages.success(request, 'Las dos cajas cuadraron.')
+    else:
+        messages.success(request, f'Caja cerrada. Caja de ventas: {como(caja.resultado, caja.diferencia)}. '
+                                  f'Caja de pagos: {como(caja.resultado_pagos, caja.diferencia_pagos)}.')
     return redirect('detalle_caja', id=caja.id)
 
 
@@ -360,7 +426,8 @@ def reabrir_caja(request, id):
         logger.exception('No se pudo volver a abrir la caja %s', id)
         messages.error(request, 'No se pudo volver a abrir la caja. Intenta de nuevo.')
         return redirect('caja_hoy')
-    messages.success(request, 'La caja está abierta otra vez. Cuando termines, ciérrala y cuenta el dinero de nuevo.')
+    messages.success(request, 'La caja está abierta otra vez: las dos cajas volvieron al valor que tenían antes de cerrar. '
+                              'Cuando termines, ciérrala y cuenta el dinero de nuevo.')
     return redirect('caja_hoy')
 
 
@@ -482,15 +549,21 @@ def _csv(cajas, mes):
     respuesta.write('﻿')   # para que Excel lea bien las tildes
     escritor = csv.writer(respuesta, delimiter=';')
     escritor.writerow([
-        'Fecha', 'Base', 'Total vendido', 'N° ventas', 'Unidades', 'Transferencias', 'Pagos a proveedores',
-        'Esperado', 'Contado', 'Diferencia', 'Resultado', 'Consumos', 'Salidas sin cambio (pérdida)',
+        'Fecha', 'Base caja de ventas', 'Total vendido', 'N° ventas', 'Unidades', 'Transferencias',
+        'Esperado caja de ventas', 'Contado caja de ventas', 'Diferencia caja de ventas', 'Resultado caja de ventas',
+        'Base caja de pagos', 'Pagos (proveedores, servicios y nómina)', 'Esperado caja de pagos',
+        'Contado caja de pagos', 'Diferencia caja de pagos', 'Resultado caja de pagos',
+        'Consumos', 'Salidas sin cambio (pérdida)',
         'Salidas con cambio', 'Abrió', 'Cerró', 'Hora de cierre', 'Observación',
     ])
     for c in cajas:
         escritor.writerow([
             c.fecha.strftime('%d/%m/%Y'), c.base_inicial, c.ventas_total, c.ventas_cantidad, c.ventas_unidades,
-            c.transferencias, c.pagos_proveedor_total, c.esperado, c.contado, c.diferencia,
-            c.get_resultado_display(), c.consumos_total, c.salidas_perdida_total, c.salidas_cambio_total,
+            c.transferencias, c.esperado, c.contado, c.diferencia, c.get_resultado_display(),
+            c.base_pagos, c.pagos_proveedor_total,
+            c.esperado_pagos if c.tiene_caja_pagos else '', c.contado_pagos if c.contado_pagos is not None else '',
+            c.diferencia_pagos if c.diferencia_pagos is not None else '', c.get_resultado_pagos_display(),
+            c.consumos_total, c.salidas_perdida_total, c.salidas_cambio_total,
             _celda(c.abierta_por_nombre), _celda(c.cerrada_por_nombre),
             timezone.localtime(c.cerrada_en).strftime('%H:%M') if c.cerrada_en else '',
             _celda(c.observacion),

@@ -12,3 +12,11 @@ def plata(valor):
         return valor
     texto = f'{abs(numero):,}'.replace(',', '.')
     return f'-${texto}' if numero < 0 else f'${texto}'
+
+@register.filter
+def get_item(diccionario, clave):
+    """Leer un diccionario con una variable desde la plantilla: {{ ayuda|get_item:tipo }}."""
+    try:
+        return diccionario.get(clave, '')
+    except AttributeError:
+        return ''

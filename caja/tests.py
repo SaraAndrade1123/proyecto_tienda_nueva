@@ -42,17 +42,27 @@ class Base(TestCase):
             datos['fecha_hora'] = cuando
         return Transaccion.objects.create(**datos)
 
-    def abrir(self, base='50.000'):
-        return self.client.post(reverse('abrir_caja'), {'base_inicial': base})
+    def abrir(self, base='50.000', pagos=''):
+        return self.client.post(reverse('abrir_caja'), {'base_inicial': base, 'base_pagos': pagos})
 
     def caja_hoy(self):
         return CajaDiaria.objects.get(fecha=self.hoy)
 
-    def cerrar(self, caja, contado, transferencias='0', observacion='', confirmado=True, esperado=None):
-        datos = {'contado': contado, 'transferencias': transferencias, 'observacion': observacion}
+    def esperado_pagos(self, caja):
+        caja.refresh_from_db()
+        return caja.base_pagos - sum(caja.pagos.values_list('valor', flat=True))
+
+    def cerrar(self, caja, contado, transferencias='0', observacion='', confirmado=True, esperado=None,
+               contado_pagos=None, esperado_pagos=None):
+        """Si no se dice nada de la caja de pagos, se cuenta justo lo que debería haber (cuadra)."""
+        if esperado_pagos is None:
+            esperado_pagos = self.esperado_pagos(caja)
+        if contado_pagos is None:
+            contado_pagos = str(esperado_pagos)
+        datos = {'contado': contado, 'contado_pagos': contado_pagos, 'transferencias': transferencias, 'observacion': observacion}
         if confirmado:
             datos['confirmado'] = '1'
-            datos['esperado_visto'] = str(esperado)
+            datos['esperado_visto'] = f'{esperado}|{esperado_pagos}'
         return self.client.post(reverse('cerrar_caja', args=[caja.id]), datos)
 
 
@@ -127,7 +137,7 @@ class AperturaTests(Base):
 class PagosTests(Base):
     def setUp(self):
         super().setUp()
-        self.abrir('100.000')
+        self.abrir('100.000', pagos='100.000')
         self.caja = self.caja_hoy()
         self.url = reverse('registrar_pago', args=[self.caja.id])
 
@@ -152,7 +162,10 @@ class PagosTests(Base):
             {'proveedor': 'x1', 'valor': '1000'},
             {'proveedor': self.proveedor.id, 'valor': '0'},
             {'proveedor': self.proveedor.id, 'valor': ''},
-            {'proveedor': self.proveedor.id, 'valor': '100.001'},   # más de lo que hay en la caja
+            {'proveedor': self.proveedor.id, 'valor': '100.001'},   # más de lo que hay en la caja de pagos
+            {'tipo': 'servicio', 'otro_nombre': '', 'valor': '1000'},   # servicio sin decir cuál
+            {'tipo': 'nomina', 'valor': '1000'},                       # nómina sin decir a quién
+            {'tipo': 'raro', 'otro_nombre': 'x', 'valor': '1000'},
         ]
         for datos in casos:
             r = self.client.post(self.url, datos)
@@ -175,10 +188,23 @@ class PagosTests(Base):
         r = self.client.get(reverse('caja_hoy'))
         self.assertContains(r, 'No hay proveedores registrados')
 
-    def test_el_tope_cuenta_las_ventas(self):
-        self.vender(10)   # $30.000 más en la caja
+    def test_el_tope_es_la_caja_de_pagos(self):
+        self.vender(10)   # $30.000 más en la caja de VENTAS: no sirven para pagar
         r = self.client.post(self.url, {'proveedor': self.proveedor.id, 'valor': '130.000'})
+        self.assertContains(r, 'En la caja de pagos solo hay $100.000')
+        r = self.client.post(self.url, {'proveedor': self.proveedor.id, 'valor': '100.000'})
         self.assertRedirects(r, reverse('caja_hoy'))
+
+    def test_servicios_y_nomina(self):
+        self.client.post(self.url, {'tipo': 'servicio', 'otro_nombre': 'Luz', 'valor': '30.000', 'proveedor': self.proveedor.id})
+        self.client.post(self.url, {'tipo': 'nomina', 'otro_nombre': 'Sara · quincena', 'valor': '50.000'})
+        luz, nomina = PagoProveedor.objects.order_by('id')
+        self.assertEqual((luz.tipo, luz.proveedor, luz.proveedor_nombre), ('servicio', None, 'Luz'))
+        self.assertEqual((nomina.tipo, nomina.proveedor_nombre, nomina.valor), ('nomina', 'Sara · quincena', 50000))
+        h = self.client.get(reverse('caja_hoy'))
+        self.assertContains(h, 'cj-tipo--nomina')
+        self.assertEqual(h.context['r']['esperado_pagos'], 20000)
+        self.assertEqual(h.context['r']['esperado_ahora'], 100000)   # la caja de ventas no cambia
 
     def test_textos_raros_se_muestran_escapados(self):
         malo = '<script>alert(1)</script>'
@@ -187,7 +213,7 @@ class PagosTests(Base):
         self.assertNotContains(r, malo)
         self.assertNotContains(r, '<img src=x')
         self.assertContains(r, '&lt;script&gt;alert(1)&lt;/script&gt;')
-        self.cerrar(self.caja, '99.000', observacion=malo, esperado=99000)
+        self.cerrar(self.caja, '100.000', observacion=malo, esperado=100000)
         r = self.client.get(reverse('detalle_caja', args=[self.caja.id]))
         self.assertNotContains(r, malo)
 
@@ -200,7 +226,7 @@ class PagosTests(Base):
     def test_con_caja_cerrada_no_hay_pagos(self):
         self.client.post(self.url, {'proveedor': self.proveedor.id, 'valor': '1000'})
         pago = PagoProveedor.objects.get()
-        self.cerrar(self.caja, '99.000', esperado=99000)
+        self.cerrar(self.caja, '100.000', esperado=100000)
         self.client.post(self.url, {'proveedor': self.proveedor.id, 'valor': '500'})
         self.client.post(reverse('eliminar_pago', args=[pago.id]))
         self.assertEqual(PagoProveedor.objects.count(), 1)
@@ -211,7 +237,7 @@ class PagosTests(Base):
 class CierreTests(Base):
     def preparar_dia(self):
         """Un día completo con un poco de todo."""
-        self.abrir('50.000')
+        self.abrir('50.000', pagos='10.000')
         self.caja = self.caja_hoy()
         self.vender(3)                     # 9.000
         self.vender(2, precio=5000)        # 10.000
@@ -221,7 +247,7 @@ class CierreTests(Base):
         SalidaProducto.objects.create(producto=self.producto, nom_producto='Gaseosa', precio_unitario=3000, cantidad=2, motivo=self.sin_cambio, descripcion='x')
         SalidaProducto.objects.create(producto=self.producto, nom_producto='Gaseosa', precio_unitario=3000, cantidad=1, motivo=self.con_cambio, descripcion='x')
         self.client.post(reverse('registrar_pago', args=[self.caja.id]), {'proveedor': self.proveedor.id, 'valor': '7.000'})
-        # esperado sin transferencias = 50.000 + 19.000 - 7.000 = 62.000
+        # caja de ventas: 50.000 + 19.000 = 69.000 · caja de pagos: 10.000 - 7.000 = 3.000
 
     def test_boton_redondo_abre_el_cierre_desde_la_caja(self):
         self.preparar_dia()
@@ -230,10 +256,10 @@ class CierreTests(Base):
         self.assertContains(h, f'action="{reverse("cerrar_caja", args=[self.caja.id])}"')
         self.assertContains(h, 'name="contado"')
         self.assertNotContains(h, 'name="transferencias"')          # las transferencias no se escriben
-        self.assertNotContains(h, '$62.000')                       # la ventana no dice cuánto debería haber
+        self.assertNotContains(h, '$69.000')                       # la ventana no dice cuánto debería haber
         # Lo que se manda desde la ventana lleva al paso de revisar (todavía no cierra)
         r = self.client.post(reverse('cerrar_caja', args=[self.caja.id]),
-                             {'contado': '62.000', 'transferencias': '', 'observacion': ''})
+                             {'contado': '69.000', 'contado_pagos': '3.000', 'transferencias': '', 'observacion': ''})
         self.assertEqual(r.context['paso'], 'confirmar')
         self.assertTrue(CajaDiaria.objects.get(pk=self.caja.pk).esta_abierta)
 
@@ -276,18 +302,18 @@ class CierreTests(Base):
         self.assertEqual(r.context['r']['salidas_perdida_total'], 6000)
         self.assertEqual(r.context['r']['salidas_cambio_total'], 3000)
         self.assertEqual(r.context['r']['pagos_proveedor_total'], 7000)
-        self.assertEqual(r.context['r']['esperado_sin_transferencias'], 62000)
+        self.assertEqual(r.context['r']['esperado_sin_transferencias'], 69000)
 
     def test_primero_pide_confirmar(self):
         self.preparar_dia()
-        r = self.cerrar(self.caja, '62.000', confirmado=False)
+        r = self.cerrar(self.caja, '69.000', confirmado=False)
         self.assertContains(r, 'Sí, cerrar la caja')
         self.assertContains(r, 'Cuadra')
         self.assertTrue(CajaDiaria.objects.get(pk=self.caja.pk).esta_abierta)
 
     def test_cerrar_cuadra_y_guarda_la_foto(self):
         self.preparar_dia()
-        r = self.cerrar(self.caja, '62.000', esperado=62000)
+        r = self.cerrar(self.caja, '69.000', esperado=69000)
         self.assertRedirects(r, reverse('detalle_caja', args=[self.caja.id]))
         c = CajaDiaria.objects.get(pk=self.caja.pk)
         self.assertEqual(c.estado, CajaDiaria.CERRADA)
@@ -295,7 +321,7 @@ class CierreTests(Base):
         self.assertEqual((c.consumos_total, c.consumos_cantidad), (4000, 1))
         self.assertEqual((c.salidas_perdida_total, c.salidas_perdida_unidades, c.salidas_cambio_total, c.salidas_cantidad), (6000, 2, 3000, 2))
         self.assertEqual((c.pagos_proveedor_total, c.pagos_proveedor_cantidad), (7000, 1))
-        self.assertEqual((c.esperado, c.contado, c.diferencia, c.resultado), (62000, 62000, 0, CajaDiaria.CUADRA))
+        self.assertEqual((c.esperado, c.contado, c.diferencia, c.resultado), (69000, 69000, 0, CajaDiaria.CUADRA))
         self.assertEqual(c.cerrada_por, self.admin)
         self.assertIsNotNone(c.cerrada_en)
 
@@ -304,28 +330,28 @@ class CierreTests(Base):
         r = self.client.get(reverse('cerrar_caja', args=[self.caja.id]))
         self.assertNotContains(r, 'name="transferencias"')
         # Aunque alguien mande el campo a mano, se ignora: sin carrito todo cuenta como efectivo
-        self.cerrar(self.caja, '62.000', transferencias='10.000', esperado=62000)
+        self.cerrar(self.caja, '69.000', transferencias='10.000', esperado=69000)
         c = CajaDiaria.objects.get(pk=self.caja.pk)
-        self.assertEqual((c.transferencias, c.esperado, c.diferencia, c.resultado), (0, 62000, 0, 'cuadra'))
+        self.assertEqual((c.transferencias, c.esperado, c.diferencia, c.resultado), (0, 69000, 0, 'cuadra'))
 
     def test_faltante_exige_observacion(self):
         self.preparar_dia()
-        r = self.cerrar(self.caja, '60.000', confirmado=False)
+        r = self.cerrar(self.caja, '67.000', confirmado=False)
         self.assertContains(r, 'Hay sobrante o faltante')
-        r = self.cerrar(self.caja, '60.000', observacion='Se dio mal un vuelto', esperado=62000)
+        r = self.cerrar(self.caja, '67.000', observacion='Se dio mal un vuelto', esperado=69000)
         c = CajaDiaria.objects.get(pk=self.caja.pk)
         self.assertEqual((c.diferencia, c.resultado, c.observacion), (-2000, CajaDiaria.FALTANTE, 'Se dio mal un vuelto'))
 
     def test_sobrante(self):
         self.preparar_dia()
-        self.cerrar(self.caja, '63.500', observacion='Sobró del día', esperado=62000)
+        self.cerrar(self.caja, '70.500', observacion='Sobró del día', esperado=69000)
         c = CajaDiaria.objects.get(pk=self.caja.pk)
         self.assertEqual((c.diferencia, c.resultado), (1500, CajaDiaria.SOBRANTE))
 
     def test_si_entra_una_venta_mientras_revisa(self):
         self.preparar_dia()
         self.vender(1)   # llegó una venta de 3.000 después de ver el paso de confirmar
-        r = self.cerrar(self.caja, '62.000', esperado=62000)
+        r = self.cerrar(self.caja, '69.000', esperado=69000)
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, 'Mientras revisabas')
         self.assertTrue(CajaDiaria.objects.get(pk=self.caja.pk).esta_abierta)
@@ -333,13 +359,13 @@ class CierreTests(Base):
     def test_venta_nueva_con_observacion_vuelve_a_confirmar(self):
         self.preparar_dia()
         self.vender(1)
-        r = self.cerrar(self.caja, '62.000', observacion='Faltó plata del vuelto', esperado=62000)
+        r = self.cerrar(self.caja, '69.000', observacion='Faltó plata del vuelto', esperado=69000)
         self.assertContains(r, 'Mientras revisabas')
         self.assertEqual(r.context['paso'], 'confirmar')
-        self.assertEqual(r.context['datos']['esperado'], 65000)
+        self.assertEqual(r.context['datos']['esperado'], 72000)
         self.assertTrue(CajaDiaria.objects.get(pk=self.caja.pk).esta_abierta)
         # Al confirmar con lo nuevo, ya cierra
-        self.cerrar(self.caja, '62.000', observacion='Faltó plata del vuelto', esperado=65000)
+        self.cerrar(self.caja, '69.000', observacion='Faltó plata del vuelto', esperado=72000)
         self.assertEqual(CajaDiaria.objects.get(pk=self.caja.pk).diferencia, -3000)
 
     def test_sin_ventas_se_cierra_en_cero(self):
@@ -351,14 +377,14 @@ class CierreTests(Base):
 
     def test_no_se_cierra_dos_veces(self):
         self.preparar_dia()
-        self.cerrar(self.caja, '62.000', esperado=62000)
-        r = self.cerrar(self.caja, '1', observacion='otra vez', esperado=62000)
+        self.cerrar(self.caja, '69.000', esperado=69000)
+        r = self.cerrar(self.caja, '1', observacion='otra vez', esperado=69000)
         self.assertRedirects(r, reverse('detalle_caja', args=[self.caja.id]))
-        self.assertEqual(CajaDiaria.objects.get(pk=self.caja.pk).contado, 62000)
+        self.assertEqual(CajaDiaria.objects.get(pk=self.caja.pk).contado, 69000)
 
     def test_cerrada_no_se_edita_ni_se_borra(self):
         self.preparar_dia()
-        self.cerrar(self.caja, '62.000', esperado=62000)
+        self.cerrar(self.caja, '69.000', esperado=69000)
         c = CajaDiaria.objects.get(pk=self.caja.pk)
         c.contado = 1
         with self.assertRaises(ValidationError):
@@ -372,7 +398,7 @@ class CierreTests(Base):
 
     def test_ventas_despues_del_cierre(self):
         self.preparar_dia()
-        self.cerrar(self.caja, '62.000', esperado=62000)
+        self.cerrar(self.caja, '69.000', esperado=69000)
         self.vender(4)
         r = self.client.get(reverse('detalle_caja', args=[self.caja.id]))
         self.assertContains(r, 'después del cierre')
@@ -409,10 +435,10 @@ class CierreTests(Base):
         r = self.client.get(reverse('cerrar_caja', args=[self.caja.id]))
         self.assertContains(r, 'type="text" name="contado"')
         # Si falta la observación vuelve con el dinero fijo
-        r = self.cerrar(self.caja, '60.000', confirmado=False)
+        r = self.cerrar(self.caja, '67.000', confirmado=False)
         self.assertContains(r, 'Hay sobrante o faltante')
         self.assertContains(r, 'Ya quedó escrito y no se puede cambiar')
-        self.assertEqual(r.context['contado_fijo'], 60000)
+        self.assertEqual(r.context['contado_fijo'], 67000)
         self.assertNotContains(r, 'type="text" name="contado"')
         # Si lo escrito no sirve, sigue abierto para escribirlo bien
         r = self.cerrar(self.caja, 'abc', confirmado=False)
@@ -660,7 +686,7 @@ class CajaConCobrosTests(Base):
         self.assertEqual(r['esperado_ahora'], 63000)
         h = self.client.get(reverse('caja_hoy'))
         self.assertContains(h, '$24.500')               # arriba sale lo vendido
-        self.assertNotContains(h, '$63.000')            # pero no cuánto debería haber en el cajón
+        self.assertNotContains(h, '$63.000')            # pero no cuánto debería haber en el cajón de ventas
         self.assertNotContains(h, 'Debería haber')
         self.assertContains(h, 'cj-metodo--mixto')
 
@@ -688,14 +714,12 @@ class CajaConCobrosTests(Base):
         c = CajaDiaria.objects.get(pk=self.caja.pk)
         self.assertEqual((c.transferencias, c.esperado, c.resultado), (13000, 50000, 'cuadra'))
 
-    def test_pagos_a_proveedor_solo_con_el_efectivo_que_hay(self):
-        self.cobrar([{'id': self.pan.id, 'cantidad': 2}], 'transferencia')   # entra 13.000 pero no al cajón
+    def test_los_pagos_no_salen_de_las_ventas(self):
+        self.cobrar([{'id': self.producto.id, 'cantidad': 2}])   # 6.000 en efectivo a la caja de ventas
         url = reverse('registrar_pago', args=[self.caja.id])
-        r = self.client.post(url, {'proveedor': self.proveedor.id, 'valor': '50.001'})
-        self.assertContains(r, 'más de lo que hay en efectivo')
-        self.assertNotContains(r, 'solo debería haber')   # el error ya no dice cuánta plata hay
-        r = self.client.post(url, {'proveedor': self.proveedor.id, 'valor': '50.000'})
-        self.assertRedirects(r, reverse('caja_hoy'))
+        r = self.client.post(url, {'proveedor': self.proveedor.id, 'valor': '1.000'})   # la caja de pagos está en 0
+        self.assertContains(r, 'En la caja de pagos solo hay $0')
+        self.assertFalse(PagoProveedor.objects.exists())
 
 
 class ModoPruebasTests(Base):
@@ -703,11 +727,11 @@ class ModoPruebasTests(Base):
 
     def setUp(self):
         super().setUp()
-        self.abrir('50.000')
+        self.abrir('50.000', pagos='5.000')
         self.caja = self.caja_hoy()
         self.client.post(reverse('registrar_pago', args=[self.caja.id]), {'proveedor': self.proveedor.id, 'valor': '1000'})
         self.vender(2)   # 6.000
-        self.cerrar(self.caja, '55.000', esperado=55000)
+        self.cerrar(self.caja, '56.000', esperado=56000)
         self.url = reverse('borrar_caja_prueba', args=[self.caja.id])
 
     @override_settings(CAJA_MODO_PRUEBAS=False)
@@ -745,3 +769,66 @@ class ModoPruebasTests(Base):
         r = self.client.post(reverse('borrar_caja_prueba', args=[vieja.id]))
         self.assertRedirects(r, reverse('historial_cajas'))
         self.assertFalse(CajaDiaria.objects.filter(pk=vieja.pk).exists())
+
+class DosCajasTests(Base):
+    """Caja de ventas y caja de pagos: cada una con su base, se cuentan aparte y se pueden cambiar las bases."""
+
+    def setUp(self):
+        super().setUp()
+        self.abrir('50.000', pagos='200.000')
+        self.caja = self.caja_hoy()
+        self.url_pago = reverse('registrar_pago', args=[self.caja.id])
+
+    def test_abre_con_las_dos_bases(self):
+        self.assertEqual((self.caja.base_inicial, self.caja.base_pagos), (50000, 200000))
+
+    def test_cambiar_las_bases(self):
+        self.client.post(self.url_pago, {'tipo': 'nomina', 'otro_nombre': 'Carlos', 'valor': '120.000'})
+        url = reverse('editar_bases_caja', args=[self.caja.id])
+        r = self.client.post(url, {'base_inicial': '60.000', 'base_pagos': '100.000'})   # menos de lo ya pagado
+        self.assertContains(r, 'la base no puede ser menor')
+        self.assertContains(r, 'data-abrir="1"')
+        self.client.post(url, {'base_inicial': '60.000', 'base_pagos': '150.000'})
+        self.caja.refresh_from_db()
+        self.assertEqual((self.caja.base_inicial, self.caja.base_pagos), (60000, 150000))
+
+    def test_no_se_cambian_las_bases_con_la_caja_cerrada(self):
+        self.cerrar(self.caja, '50.000', esperado=50000)
+        self.client.post(reverse('editar_bases_caja', args=[self.caja.id]), {'base_inicial': '1', 'base_pagos': '1'})
+        self.caja.refresh_from_db()
+        self.assertEqual(self.caja.base_inicial, 50000)
+
+    def test_cierre_cuenta_las_dos_cajas(self):
+        self.vender(2)   # 6.000 a la caja de ventas
+        self.client.post(self.url_pago, {'tipo': 'servicio', 'otro_nombre': 'Luz', 'valor': '80.000'})
+        r = self.cerrar(self.caja, '56.000', contado_pagos='110.000', observacion='Faltó plata de pagos', esperado=56000)
+        self.assertRedirects(r, reverse('detalle_caja', args=[self.caja.id]))
+        c = CajaDiaria.objects.get(pk=self.caja.pk)
+        self.assertEqual((c.esperado, c.contado, c.resultado), (56000, 56000, 'cuadra'))
+        self.assertEqual((c.esperado_pagos, c.contado_pagos, c.diferencia_pagos, c.resultado_pagos), (120000, 110000, -10000, 'faltante'))
+        self.assertEqual(c.resultado_general, 'faltante')
+        d = self.client.get(reverse('detalle_caja', args=[c.id]))
+        self.assertContains(d, 'Caja de pagos')
+        self.assertContains(d, 'cj-tipo--servicio')
+
+    def test_si_la_caja_de_pagos_no_cuadra_pide_observacion(self):
+        r = self.cerrar(self.caja, '50.000', contado_pagos='199.000', confirmado=False)
+        self.assertContains(r, 'Hay sobrante o faltante')
+
+    def test_reabrir_vuelve_al_valor_de_antes(self):
+        self.vender(1)
+        self.client.post(self.url_pago, {'proveedor': self.proveedor.id, 'valor': '20.000'})
+        self.cerrar(self.caja, '53.000', contado_pagos='180.000', esperado=53000)
+        self.client.post(reverse('reabrir_caja', args=[self.caja.id]), {'motivo': 'llegó un cliente'})
+        c = CajaDiaria.objects.get(pk=self.caja.pk)
+        self.assertTrue(c.esta_abierta)
+        self.assertEqual((c.base_inicial, c.base_pagos, c.contado, c.contado_pagos, c.resultado_pagos), (50000, 200000, None, None, ''))
+        self.assertIn('en la caja de pagos se contaron $180.000', c.observacion)
+        r = self.client.get(reverse('caja_hoy')).context['r']
+        self.assertEqual((r['esperado_ahora'], r['esperado_pagos']), (53000, 180000))
+        self.assertEqual(c.pagos.count(), 1)   # el pago sigue ahí
+
+    def test_caja_de_pagos_vacia_no_hay_que_contarla(self):
+        CajaDiaria.objects.filter(pk=self.caja.pk).update(base_pagos=0)
+        r = self.client.post(reverse('cerrar_caja', args=[self.caja.id]), {'contado': '50.000', 'observacion': ''})
+        self.assertEqual(r.context['paso'], 'confirmar')

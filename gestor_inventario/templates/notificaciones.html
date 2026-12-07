@@ -195,7 +195,7 @@
                         <b id="nt-stock-t">Revisa el stock</b>
                         <span>{% if stock.agotados %}{{ stock.agotados }} agotado{{ stock.agotados|pluralize }}{% endif %}{% if stock.agotados and stock.pocos %} · {% endif %}{% if stock.pocos %}{{ stock.pocos }} con 5 o menos unidades{% endif %}</span>
                     </div>
-                    <a href="{% url 'lista_productos' %}">Ver productos <i class="fa-solid fa-chevron-right" aria-hidden="true" style="font-size:.65rem"></i></a>
+                    <a href="{% url 'stock_bajo' %}">Ver productos <i class="fa-solid fa-chevron-right" aria-hidden="true" style="font-size:.65rem"></i></a>
                 </div>
                 <ul>
                     {% for p in stock.lista %}

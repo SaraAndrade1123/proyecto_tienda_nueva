@@ -70,9 +70,12 @@ def calcular(caja, hasta=None):
         n=Count('pk'),
     )
     p = caja.pagos.aggregate(total=Sum('valor'), n=Count('pk'))
+    from .models import PagoProveedor
+    por_tipo = dict(caja.pagos.values_list('tipo').annotate(t=Sum('valor')).values_list('tipo', 't'))
 
     resumen = {
         'base_inicial': caja.base_inicial,
+        'base_pagos': caja.base_pagos,
         'ventas_total': _entero(v['total']),
         'ventas_cantidad': v['n'],
         'ventas_unidades': _entero(v['unidades']),
@@ -84,18 +87,23 @@ def calcular(caja, hasta=None):
         'salidas_cantidad': s['n'],
         'pagos_proveedor_total': _entero(p['total']),
         'pagos_proveedor_cantidad': p['n'],
+        'pagos_por_tipo': [
+            {'tipo': clave, 'nombre': nombre, 'total': _entero(por_tipo.get(clave))}
+            for clave, nombre in PagoProveedor.TIPOS if por_tipo.get(clave)
+        ],
         'cobros_cantidad': co['n'],
         'cobros_efectivo': _entero(co['efectivo']),
         'cobros_transferencia': _entero(co['transferencia']),
         'sin_cobro_total': _entero(sc['total']),
         'sin_cobro_cantidad': sc['n'],
     }
-    # Lo que debería haber en el cajón si TODAS las ventas fueron en efectivo
-    resumen['esperado_sin_transferencias'] = (
-        resumen['base_inicial'] + resumen['ventas_total'] - resumen['pagos_proveedor_total']
-    )
-    # …y descontando lo que ya se sabe que entró por transferencia (cobros del carrito)
+    # CAJA DE VENTAS: su base + lo vendido. Los pagos ya no salen de aquí.
+    resumen['esperado_sin_transferencias'] = resumen['base_inicial'] + resumen['ventas_total']
+    # …descontando lo que ya se sabe que entró por transferencia (cobros del carrito)
     resumen['esperado_ahora'] = resumen['esperado_sin_transferencias'] - resumen['cobros_transferencia']
+    # CAJA DE PAGOS: su base menos lo que se pagó (proveedores, servicios y nómina)
+    resumen['esperado_pagos'] = resumen['base_pagos'] - resumen['pagos_proveedor_total']
+    resumen['esperado_total'] = resumen['esperado_ahora'] + resumen['esperado_pagos']
     return resumen
 
 

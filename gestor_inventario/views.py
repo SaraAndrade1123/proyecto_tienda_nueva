@@ -20,6 +20,7 @@ from django.utils.dateparse import parse_date, parse_time
 
 from .models import (Proveedor, VisitaProveedor, DiaFijoProveedor, ImagenCarrusel, ConsumoPersonal, DetalleConsumo, Notificacion)
 from .templatetags.campana import con_leida, POCAS_UNIDADES
+from .notificaciones import avisar
 from productos.models import Producto, Categoria
 from accounts.views import es_superadmin as es_admin
 
@@ -810,3 +811,72 @@ def borrar_notificaciones_leidas(request):
     if leidas:
         messages.info(request, f'Se borraron {len(leidas)} aviso{"s" if len(leidas) != 1 else ""} leído{"s" if len(leidas) != 1 else ""}.')
     return redirect(_volver_a(request))
+
+
+# =========================================================
+# STOCK BAJO: solo los productos agotados o con pocas unidades
+# =========================================================
+
+def _es_admin(usuario):
+    return usuario.is_staff or usuario.is_superuser
+
+
+@login_required
+def stock_bajo(request):
+    if not _es_admin(request.user):
+        messages.error(request, 'No tienes permisos para ver esta página.')
+        return redirect('ver_notificaciones')
+
+    estado = request.GET.get('estado', '')
+    if estado not in ('agotados', 'pocos'):
+        estado = ''
+    busqueda = request.GET.get('q', '').strip()[:100]
+
+    bajos = Producto.objects.filter(activo=True, existencias__lte=POCAS_UNIDADES).select_related('categoria')
+    conteo = {
+        'todos': bajos.count(),
+        'agotados': bajos.filter(existencias__lte=0).count(),
+        'pocos': bajos.filter(existencias__gt=0).count(),
+    }
+    lista = bajos
+    if estado == 'agotados':
+        lista = lista.filter(existencias__lte=0)
+    elif estado == 'pocos':
+        lista = lista.filter(existencias__gt=0)
+    if busqueda:
+        lista = lista.filter(Q(nombre__icontains=busqueda) | Q(categoria__nombre__icontains=busqueda))
+
+    filtros = {k: v for k, v in (('estado', estado), ('q', busqueda)) if v}
+    return render(request, 'stock_bajo.html', {
+        'productos': lista.order_by('existencias', 'nombre'),
+        'conteo': conteo,
+        'estado': estado,
+        'busqueda': busqueda,
+        'filtros_qs': urlencode(filtros),
+        'pocas_unidades': POCAS_UNIDADES,
+    })
+
+
+@login_required
+@require_POST
+def reponer_stock(request, id):
+    """Sumar unidades desde la página de stock bajo (por ejemplo, cuando llega el pedido)."""
+    destino = reverse('stock_bajo')
+    siguiente = request.POST.get('next', '')
+    if siguiente.startswith(destino):
+        destino = siguiente
+    if not _es_admin(request.user):
+        messages.error(request, 'No tienes permisos para cambiar el stock.')
+        return redirect(destino)
+    producto = get_object_or_404(Producto, pk=id, activo=True)
+    texto = request.POST.get('cantidad', '').strip()
+    if not texto.isdigit() or not 1 <= int(texto) <= 10000:
+        messages.error(request, f'Escribe cuántas unidades de {producto.nombre} llegaron (de 1 a 10.000).')
+        return redirect(destino)
+    cantidad = int(texto)
+    Producto.objects.filter(pk=producto.pk).update(existencias=F('existencias') + cantidad)
+    producto.refresh_from_db(fields=['existencias'])
+    messages.success(request, f'Se sumaron {cantidad} unidad{"es" if cantidad != 1 else ""} a {producto.nombre}: ahora hay {producto.existencias}.')
+    avisar(request.user, f'Llegaron {cantidad} de {producto.nombre}: ahora hay {producto.existencias}.',
+           tipo='producto', enlace=reverse('detalle_producto', args=[producto.pk]))
+    return redirect(destino)
