@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Tienda Nueva - Información{% endblock %}</title>
 
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640'><path fill='rgb(185, 28, 28)' d='M94.7 136.3C101.6 112.4 123.5 96 148.4 96L492.4 96C517.3 96 539.2 112.4 546.2 136.3L569.6 216.5C582.4 260.2 549.5 304 504 304C477.7 304 454.6 289.1 443.2 266.9C431.6 288.8 408.6 304 381.8 304C355.2 304 332.1 289 320.5 267C308.9 289 285.8 304 259.2 304C232.4 304 209.4 288.9 197.8 266.9C186.4 289 163.3 304 137 304C91.4 304 58.6 260.3 71.4 216.5L94.7 136.3zM160.4 416L480.4 416L480.4 349.6C488 351.2 495.9 352 503.9 352C518.2 352 531.9 349.4 544.4 344.8L544.4 496C544.4 522.5 522.9 544 496.4 544L144.4 544C117.9 544 96.4 522.5 96.4 496L96.4 344.8C108.9 349.4 122.5 352 136.9 352C145 352 152.8 351.2 160.4 349.6L160.4 416z'/></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640'><path fill='rgb(185, 28, 28)' d='M94.7 136.3C101.6 112.4 123.5 96 148.4 96L492.4 96C517.3 96 539.2 112.4 546.2 136.3L569.6 216.5C582.4 260.2 549.5 304 504 304C477.7 304 454.6 289.1 443.2 266.9C431.6 288.8 408.6 304 381.8 304C355.2 304 332.1 289 320.5 267C308.9 289 285.8 304 259.2 304C232.4 304 209.4 288.9 197.8 266.9C186.4 288.9 163.3 304 137 304C91.4 304 58.6 260.3 71.4 216.5L94.7 136.3zM160.4 416L480.4 416L480.4 349.6C488 351.2 495.9 352 503.9 352C518.2 352 531.9 349.4 544.4 344.8L544.4 496C544.4 522.5 522.9 544 496.4 544L144.4 544C117.9 544 96.4 522.5 96.4 496L96.4 344.8C108.9 351.2 145 351.2 160.4 349.6L160.4 416z'/></svg>">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -19,6 +19,7 @@
             try {
                 const saved = localStorage.getItem('theme');
                 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
                 if (saved === 'dark' || (!saved && prefersDark)) {
                     document.documentElement.classList.add('dark');
                     document.documentElement.classList.remove('light');
@@ -39,9 +40,17 @@
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Tahoma', 'Verdana', 'Geneva', 'sans-serif'] },
+                    fontFamily: {
+                        sans: ['Tahoma', 'Verdana', 'Geneva', 'sans-serif']
+                    },
                     colors: {
-                        brand: { red: '#b91c1c', darkred: '#7f1d1d', darkbg: '#0f0f0f', darknav: '#1a1a1a', darkcard: '#1e1e1e' }
+                        brand: {
+                            red: '#b91c1c',
+                            darkred: '#7f1d1d',
+                            darkbg: '#0f0f0f',
+                            darknav: '#1a1a1a',
+                            darkcard: '#1e1e1e'
+                        }
                     },
                     keyframes: {
                         ring: {
@@ -50,11 +59,11 @@
                             '20%': { transform: 'rotate(-10deg)' },
                             '30%': { transform: 'rotate(5deg)' },
                             '40%': { transform: 'rotate(-5deg)' },
-                            '50%': { transform: 'rotate(0)' },
+                            '50%': { transform: 'rotate(0)' }
                         }
                     },
                     animation: {
-                        'ring-bell': 'ring 2s ease-in-out infinite',
+                        'ring-bell': 'ring 2s ease-in-out infinite'
                     }
                 }
             }
@@ -62,40 +71,534 @@
     </script>
 
     <style>
-        html, body { -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
-        #sidebar { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
-        #sidebar-scroll { 
-            overscroll-behavior: contain; 
+        html, body {
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        #sidebar {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        #sidebar-scroll {
+            overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-y;
         }
-        
-        /* Hamburguesa ajustada al tamaño del título */
+
         .hamburger-line {
-            display: block; 
-            width: 20px; 
-            height: 2px; 
-            background-color: #ffffff; 
+            display: block;
+            width: 20px;
+            height: 2px;
+            background-color: #ffffff;
             border-radius: 2px;
             transition: all 0.3s ease-in-out;
         }
-        .is-open .line-1 { transform: translateY(8px) rotate(45deg); }
-        .is-open .line-2 { opacity: 0; transform: scaleX(0); }
-        .is-open .line-3 { transform: translateY(-8px) rotate(-45deg); }
-        
-        /* Transición suave para el perfil */
+
+        .is-open .line-1 {
+            transform: translateY(8px) rotate(45deg);
+        }
+
+        .is-open .line-2 {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+
+        .is-open .line-3 {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
         .profile-content {
             max-height: 0;
             overflow: hidden;
             transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
             opacity: 0;
         }
+
         .profile-content.open {
-            max-height: 200px; /* Aumentado para acomodar el rol */
+            max-height: 200px;
             opacity: 1;
+        }
+
+        /* =====================================
+           CENTRO DE AYUDA - DISEÑO TIENDA NUEVA
+        ===================================== */
+
+        #tn-help-launcher {
+            position: fixed;
+            left: 22px;
+            bottom: 22px;
+            z-index: 80;
+            width: 58px;
+            height: 58px;
+            border: 2px solid rgba(255,255,255,.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            background: linear-gradient(145deg, #dc2626, #991b1b);
+            box-shadow: 0 8px 28px rgba(0,0,0,.4);
+            cursor: pointer;
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        #tn-help-launcher:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 12px 32px rgba(185,28,28,.35);
+        }
+
+        #tn-help-launcher i {
+            font-size: 25px;
+        }
+
+        #tn-help-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 89;
+            background: rgba(0,0,0,.68);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .3s ease, visibility .3s ease;
+        }
+
+        #tn-help-overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* PANEL PRINCIPAL */
+
+        #tn-help-drawer {
+            position: fixed;
+            z-index: 90;
+            inset: 12px auto 12px 12px;
+            width: min(700px, calc(100vw - 24px));
+            display: flex;
+            flex-direction: column;
+            background: #101010;
+            color: #f4f4f5;
+            border: 2px solid #7f1d1d;
+            border-radius: 32px;
+            box-shadow:
+                0 20px 65px rgba(0,0,0,.65),
+                0 0 25px rgba(185,28,28,.12);
+            transform: translateX(-110%);
+            transition: transform .35s cubic-bezier(.2,.8,.2,1);
+            overflow: hidden;
+        }
+
+        #tn-help-drawer.is-open {
+            transform: translateX(0);
+        }
+
+        /* ENCABEZADO ROJO */
+
+        .tn-help-head {
+            position: relative;
+            padding: 30px 34px 26px;
+            color: #fff;
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 65%, #7f1d1d 100%);
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(255,255,255,.12);
+        }
+
+        .tn-help-head::after {
+            content: "";
+            position: absolute;
+            right: -35px;
+            bottom: -65px;
+            width: 220px;
+            height: 130px;
+            border-radius: 50%;
+            background: rgba(0,0,0,.08);
+            transform: rotate(-20deg);
+            pointer-events: none;
+        }
+
+        .tn-help-head-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tn-help-head h2 {
+            font-size: 32px;
+            line-height: 1.2;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+
+        .tn-help-head p {
+            line-height: 1.5;
+        }
+
+        .tn-help-close {
+            width: 54px;
+            height: 54px;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            color: #fff;
+            background: rgba(0,0,0,.3);
+            cursor: pointer;
+            transition: background .2s ease, transform .2s ease;
+        }
+
+        .tn-help-close:hover {
+            background: rgba(0,0,0,.55);
+            transform: rotate(90deg);
+        }
+
+        /* BUSCADOR */
+
+        .tn-help-search-wrap {
+            padding: 24px 30px 12px;
+            flex-shrink: 0;
+            background: #101010;
+        }
+
+        .tn-help-search-wrap .relative {
+            position: relative;
+        }
+
+        .tn-help-search-wrap > div > i {
+            left: 20px !important;
+            color: #f4f4f5 !important;
+            font-size: 21px !important;
+        }
+
+        #tn-help-search {
+            width: 100%;
+            height: 62px;
+            padding: 12px 48px 12px 58px;
+            border: 2px solid #3f3f46;
+            border-radius: 999px;
+            outline: none;
+            background: #191919;
+            color: #fff;
+            font-size: 16px;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        #tn-help-search::placeholder {
+            color: #a1a1aa;
+        }
+
+        #tn-help-search:focus {
+            border-color: #b91c1c;
+            box-shadow: 0 0 0 4px rgba(185,28,28,.12);
+        }
+
+        /* CONTENIDO DESPLAZABLE */
+
+        .tn-help-scroll {
+            overflow-y: auto;
+            padding: 12px 30px 28px;
+            flex: 1;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: #7f1d1d #181818;
+        }
+
+        .tn-help-scroll::-webkit-scrollbar {
+            width: 7px;
+        }
+
+        .tn-help-scroll::-webkit-scrollbar-track {
+            background: #181818;
+        }
+
+        .tn-help-scroll::-webkit-scrollbar-thumb {
+            background: #7f1d1d;
+            border-radius: 20px;
+        }
+
+        /* TÍTULOS DE LAS SECCIONES */
+
+        .tn-help-section-title {
+            margin: 20px 5px 16px;
+            color: #a1a1aa;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        /* TARJETAS */
+
+        .tn-help-card {
+            border: 2px solid #3f3f46;
+            border-radius: 25px;
+            margin-bottom: 14px;
+            overflow: hidden;
+            background: #141414;
+            transition: border-color .25s ease, background .25s ease;
+        }
+
+        .tn-help-card:hover {
+            border-color: #7f1d1d;
+            background: #181818;
+        }
+
+        .tn-help-card.is-current {
+            border-color: #525252;
+            box-shadow: 0 0 0 1px rgba(185,28,28,.08);
+        }
+
+        /* CABECERA DE CADA TARJETA */
+
+        .tn-help-card summary {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            padding: 19px 20px;
+            cursor: pointer;
+            list-style: none;
+            font-size: 19px;
+            font-weight: 800;
+            color: #fafafa;
+        }
+
+        .tn-help-card summary::-webkit-details-marker {
+            display: none;
+        }
+
+        /* ICONOS CIRCULARES ROJOS */
+
+        .tn-help-card summary .tn-help-icon {
+            width: 62px;
+            height: 62px;
+            min-width: 62px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #fff;
+            background: linear-gradient(145deg, #dc2626, #991b1b);
+            font-size: 24px;
+            flex-shrink: 0;
+            box-shadow: 0 5px 14px rgba(185,28,28,.2);
+        }
+
+        /* ETIQUETA ESTÁS AQUÍ */
+
+        .tn-help-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: auto;
+            padding: 9px 15px;
+            border-radius: 999px;
+            color: #fff;
+            background: #991b1b;
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* FLECHA */
+
+        .tn-help-card summary .tn-help-chevron {
+            margin-left: auto;
+            color: #fff;
+            font-size: 18px;
+            transition: transform .2s ease;
+            transform: rotate(-90deg);
+            flex-shrink: 0;
+        }
+
+        .tn-help-card[open] summary .tn-help-chevron {
+            transform: rotate(0deg);
+        }
+
+        /* TEXTO INTERIOR */
+
+        .tn-help-card-body {
+            padding: 0 25px 24px 95px;
+            font-size: 16px;
+            line-height: 1.65;
+            color: #e4e4e7;
+        }
+
+        .tn-help-card-body p {
+            margin: 0 0 14px;
+        }
+
+        .tn-help-card-body ul {
+            margin: 10px 0 0;
+            padding-left: 22px;
+            list-style: disc;
+        }
+
+        .tn-help-card-body li {
+            margin: 9px 0;
+            padding-left: 3px;
+        }
+
+        .tn-help-card-body li::marker {
+            color: #dc2626;
+            font-size: 1.2em;
+        }
+
+        /* RESULTADOS VACÍOS */
+
+        #tn-help-empty {
+            display: none;
+            padding: 35px 15px;
+            text-align: center;
+            color: #a1a1aa;
+            font-size: 15px;
+        }
+
+        /* BOTÓN INFERIOR */
+
+        .tn-help-footer {
+            flex-shrink: 0;
+            padding: 18px 30px 24px;
+            border-top: 1px solid #333;
+            background: #101010;
+        }
+
+        .tn-help-manual-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 13px;
+            width: 100%;
+            min-height: 66px;
+            padding: 15px 22px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 999px;
+            color: #fff;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            font-size: 17px;
+            font-weight: 800;
+            text-decoration: none;
+            box-shadow: 0 6px 18px rgba(185,28,28,.18);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .tn-help-manual-link i {
+            font-size: 23px;
+        }
+
+        .tn-help-manual-link:hover {
+            background: linear-gradient(135deg, #ef4444, #7f1d1d);
+            transform: translateY(-2px);
+            box-shadow: 0 9px 24px rgba(185,28,28,.3);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 600px) {
+            #tn-help-drawer {
+                inset: 6px auto 6px 6px;
+                width: calc(100vw - 12px);
+                border-radius: 24px;
+            }
+
+            .tn-help-head {
+                padding: 22px 20px;
+            }
+
+            .tn-help-head h2 {
+                font-size: 25px;
+            }
+
+            .tn-help-close {
+                width: 43px;
+                height: 43px;
+            }
+
+            .tn-help-search-wrap {
+                padding: 18px 16px 8px;
+            }
+
+            #tn-help-search {
+                height: 54px;
+                font-size: 14px;
+            }
+
+            .tn-help-scroll {
+                padding: 8px 16px 20px;
+            }
+
+            .tn-help-section-title {
+                font-size: 12px;
+            }
+
+            .tn-help-card {
+                border-radius: 19px;
+            }
+
+            .tn-help-card summary {
+                gap: 12px;
+                padding: 14px;
+                font-size: 15px;
+            }
+
+            .tn-help-card summary .tn-help-icon {
+                width: 46px;
+                height: 46px;
+                min-width: 46px;
+                font-size: 19px;
+            }
+
+            .tn-help-pill {
+                padding: 6px 9px;
+                font-size: 10px;
+            }
+
+            .tn-help-card-body {
+                padding: 0 17px 19px 72px;
+                font-size: 13px;
+            }
+
+            .tn-help-footer {
+                padding: 13px 16px 17px;
+            }
+
+            .tn-help-manual-link {
+                min-height: 55px;
+                font-size: 14px;
+            }
+
+            #tn-help-launcher {
+                left: 15px;
+                bottom: 15px;
+                width: 52px;
+                height: 52px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .tn-help-card summary {
+                gap: 9px;
+                font-size: 13px;
+            }
+
+            .tn-help-pill {
+                font-size: 9px;
+                padding: 5px 7px;
+            }
+
+            .tn-help-card-body {
+                padding-left: 17px;
+            }
         }
 
         /* ===================== ACCESIBILIDAD ===================== */
@@ -208,32 +711,36 @@
     <!-- FONDO OSCURO PARA MÓVIL -->
     <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 z-40 hidden transition-opacity backdrop-blur-sm"></div>
 
-    <!-- BARRA LATERAL (SIDEBAR) -->
+    <!-- BARRA LATERAL -->
     <aside id="sidebar" class="fixed inset-y-0 left-0 w-72 bg-zinc-50 dark:bg-brand-darknav shadow-2xl z-50 transform -translate-x-full flex flex-col overflow-hidden">
-        
-        <!-- Cabecera del Sidebar (ROJO SÓLIDO - Alineado 100%) -->
+
         <div class="w-full p-4 sm:p-5 text-white flex items-center justify-between gap-3 shrink-0" style="background-color: #b91c1c;">
             <a href="{% url 'informacion_tienda' %}" class="flex items-center gap-2.5 min-w-0">
                 <img src="{% static 'img/logo.png' %}" alt="Logo" class="w-8 h-8 object-contain rounded-full border-2 border-white/30 shrink-0">
                 <span class="text-lg font-bold tracking-wider uppercase truncate">Tienda Nueva</span>
             </a>
+
             <button id="close-sidebar" class="p-2 text-white hover:text-red-200 transition transform hover:rotate-90 duration-300 shrink-0 rounded-lg hover:bg-white/10">
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
         </div>
 
-        <!-- Contenido del Sidebar (Scrollable) -->
         <div id="sidebar-scroll" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2">
-            
+
             <p class="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Principal</p>
+
             <a href="{% url 'informacion_tienda' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-store w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Información
+                <i class="fa-solid fa-store w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Información
             </a>
+
             <a href="{% url 'catalogo_productos' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-tags w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Catálogo
+                <i class="fa-solid fa-tags w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Catálogo
             </a>
 
             {% if user.is_authenticated and user.is_staff %}
+
             <p class="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2 mt-6">Administración</p>
             {% if user.is_superuser %}
                 {% url 'caja_hoy' as url_caja %}
@@ -244,16 +751,23 @@
                 {% endif %}
             {% endif %}
             <a href="{% url 'lista_productos' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-box-open w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Productos
+                <i class="fa-solid fa-box-open w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Productos
             </a>
+
             <a href="{% url 'lista_categorias' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-tags w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Categorías
+                <i class="fa-solid fa-tags w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Categorías
             </a>
+
             <a href="{% url 'ver_consumo' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-chart-pie w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Consumos
+                <i class="fa-solid fa-chart-pie w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Consumos
             </a>
+
             <a href="{% url 'proveedores' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-truck-field w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Proveedores
+                <i class="fa-solid fa-truck w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Proveedores
             </a>
 
             {% comment %}
@@ -280,7 +794,7 @@
             {% endif %}
         </div>
 
-        <!-- Footer del Sidebar -->
+        <!-- FOOTER DEL MENÚ -->
         <div class="p-4 border-t border-zinc-200 dark:border-gray-800 space-y-2 shrink-0 bg-zinc-50 dark:bg-brand-darknav">
             
             <!-- Modo oscuro y accesibilidad -->
@@ -311,10 +825,13 @@
             </div>
 
             {% if user.is_authenticated %}
-            <!-- Perfil con Acordeón Animado -->
+
             <div class="border border-zinc-200 dark:border-gray-700 rounded-xl overflow-hidden bg-white dark:bg-brand-darkcard transition-all duration-300 hover:border-brand-red dark:hover:border-red-500 shadow-sm">
+
                 <button id="profile-btn" class="w-full flex items-center justify-between px-3 py-2.5 hover:bg-zinc-50 dark:hover:bg-red-950/20 transition focus:outline-none group">
+
                     <div class="flex items-center gap-2 min-w-0">
+
                         {% if user.perfil and user.perfil.foto %}
                             <img src="{{ user.perfil.foto.url }}" alt="{{ user.username }}" class="w-8 h-8 rounded-full object-cover shrink-0 border border-gray-200 dark:border-gray-700 group-hover:border-brand-red transition-colors">
                         {% else %}
@@ -322,24 +839,29 @@
                                 {{ user.username|first|upper }}
                             </div>
                         {% endif %}
+
                         <div class="text-left min-w-0">
                             <p class="text-xs font-bold truncate text-gray-800 dark:text-gray-200 group-hover:text-brand-red dark:group-hover:text-red-400 transition-colors">
                                 {% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}
                             </p>
                             <p class="text-[10px] text-gray-500 truncate">{{ user.email }}</p>
                         </div>
+
                     </div>
+
                     <i id="profile-chevron" class="fa-solid fa-chevron-down text-xs text-gray-500 transition-transform duration-300 group-hover:text-brand-red"></i>
                 </button>
-                
+
                 <div id="profile-content" class="profile-content border-t border-gray-100 dark:border-gray-700 bg-zinc-50 dark:bg-brand-darknav">
                     <div class="p-2 space-y-1.5">
                         
                         <!-- ROL ACTUAL -->
                         <div class="flex items-center justify-between px-2.5 py-1.5 bg-red-50 dark:bg-red-950/30 rounded-lg border border-red-100 dark:border-red-900/50 mb-2">
                             <span class="text-[9px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                                <i class="fa-solid fa-user-shield text-brand-red mr-1"></i> Rol
+                                <i class="fa-solid fa-user-shield text-brand-red mr-1"></i>
+                                Rol
                             </span>
+
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-red-100 text-brand-red dark:bg-red-900/60 dark:text-red-300 whitespace-nowrap">
                                 {% if user.is_superuser %}Super Admin
                                 {% elif user.is_staff %}Administrador
@@ -349,28 +871,36 @@
                         </div>
 
                         <a href="{% url 'editar_perfil' %}" class="w-full flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 text-xs font-semibold transition-colors">
-                            <i class="fa-regular fa-pen-to-square"></i> Editar perfil
+                            <i class="fa-regular fa-pen-to-square"></i>
+                            Editar perfil
                         </a>
+
                         <a href="{% url 'logout' %}" class="w-full flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-brand-red hover:text-white text-red-600 dark:text-red-400 text-xs font-bold transition-colors">
-                            <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            Cerrar Sesión
                         </a>
+
                     </div>
                 </div>
             </div>
+
             {% else %}
+
             <a href="{% url 'login' %}" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-red text-white hover:bg-brand-darkred font-bold transition mt-2 shadow-md hover:-translate-y-0.5 transform duration-200">
-                <i class="fa-regular fa-user w-5 text-center"></i> Iniciar Sesión
+                <i class="fa-regular fa-user w-5 text-center"></i>
+                Iniciar Sesión
             </a>
+
             {% endif %}
         </div>
     </aside>
 
-    <!-- BARRA SUPERIOR STICKY -->
+    <!-- BARRA SUPERIOR -->
     <header id="main-header" class="sticky top-0 w-full text-white shadow-md z-30 transition-all duration-300 border-none" style="background-color: #b91c1c;">
         <div class="px-3 sm:px-5 h-16 flex items-center justify-between">
-            
-            <!-- Hamburguesa y Logo -->
+
             <div class="flex items-center gap-4">
+
                 <button id="open-sidebar" class="p-1.5 rounded-lg transition-all duration-200 focus:outline-none active:scale-95 flex items-center justify-center hover:bg-white/20" aria-label="Abrir menú">
                     <div id="hamburger-icon" class="flex flex-col gap-[6px] items-center justify-center">
                         <span class="hamburger-line line-1"></span>
@@ -384,7 +914,6 @@
                 </a>
             </div>
 
-            <!-- Campanita de Notificaciones -->
             <div class="flex items-center gap-2 sm:gap-4 pr-1 sm:pr-3">
                 {% if user.is_authenticated %}{% campana as cp %}{% endif %}
                 <div class="relative" id="notification-container">
@@ -464,12 +993,14 @@
                                 <i class="fa-solid fa-list-ul mr-1" aria-hidden="true"></i> Ver historial completo
                             </a>
                         </div>
+
                     </div>
                 </div>
             </div>
         </div>
     </header>
 
+    <!-- CONTENIDO -->
     <main class="w-full flex-1 bg-zinc-100 dark:bg-brand-darkbg transition-colors duration-500">
         {% block content %}{% endblock %}
     </main>
@@ -517,7 +1048,8 @@
 
     <!-- LÓGICA JAVASCRIPT DEL LAYOUT BASE -->
     <script>
-        // 1. SIDEBAR Y ANIMACIÓN HAMBURGUESA
+        // 1. SIDEBAR Y MENÚ
+
         const sidebar = document.getElementById('sidebar');
         const openBtn = document.getElementById('open-sidebar');
         const closeBtn = document.getElementById('close-sidebar');
@@ -527,21 +1059,24 @@
         function openSidebar() {
             sidebar.classList.remove('-translate-x-full');
             backdrop.classList.remove('hidden');
-            hamburgerIcon.classList.add('is-open'); 
-            document.body.style.overflow = 'hidden'; 
+            hamburgerIcon.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
         }
+
         function closeSidebar() {
             sidebar.classList.add('-translate-x-full');
             backdrop.classList.add('hidden');
-            hamburgerIcon.classList.remove('is-open'); 
-            document.body.style.overflow = ''; 
+            hamburgerIcon.classList.remove('is-open');
+            document.body.style.overflow = '';
         }
 
-        if(openBtn) openBtn.addEventListener('click', openSidebar);
-        if(closeBtn) closeBtn.addEventListener('click', closeSidebar);
-        if(backdrop) backdrop.addEventListener('click', closeSidebar);
+        if (openBtn) openBtn.addEventListener('click', openSidebar);
+        if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+        if (backdrop) backdrop.addEventListener('click', closeSidebar);
 
-        // 2. ACORDEÓN DE PERFIL ANIMADO
+
+        // 2. ACORDEÓN DEL PERFIL
+
         const profileBtn = document.getElementById('profile-btn');
         const profileContent = document.getElementById('profile-content');
         const profileChevron = document.getElementById('profile-chevron');
@@ -549,7 +1084,10 @@
         if (profileBtn && profileContent) {
             profileBtn.addEventListener('click', () => {
                 profileContent.classList.toggle('open');
-                profileChevron.classList.toggle('rotate-180');
+
+                if (profileChevron) {
+                    profileChevron.classList.toggle('rotate-180');
+                }
             });
         }
 
@@ -586,6 +1124,7 @@
 
         function applyThemeIcons() {
             const isDark = htmlElement.classList.contains('dark');
+
             if (themeIcon) {
                 themeIcon.classList.toggle('fa-moon', !isDark);
                 themeIcon.classList.toggle('fa-sun', isDark);
@@ -595,13 +1134,20 @@
 
         document.getElementById('theme-toggle')?.addEventListener('click', () => {
             const isDark = htmlElement.classList.contains('dark');
+
             if (isDark) {
-                htmlElement.classList.remove('dark'); htmlElement.classList.add('light'); localStorage.setItem('theme', 'light');
+                htmlElement.classList.remove('dark');
+                htmlElement.classList.add('light');
+                localStorage.setItem('theme', 'light');
             } else {
-                htmlElement.classList.remove('light'); htmlElement.classList.add('dark'); localStorage.setItem('theme', 'dark');
+                htmlElement.classList.remove('light');
+                htmlElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
             }
+
             applyThemeIcons();
         });
+
         applyThemeIcons();
 
         // 6. ACCESIBILIDAD en el menú lateral (tamaño de letra, alto contraste y restablecer; todo queda guardado en el navegador)

@@ -1,0 +1,1027 @@
+
+{% extends 'layouts/base.html' %}
+
+{% block title %}Manual de usuario - Tienda Nueva{% endblock %}
+
+{% block content %}
+
+<div class="tn-manual min-h-screen px-4 py-8 sm:px-6 lg:px-8">
+
+    <div class="max-w-5xl mx-auto">
+
+        <!-- ENCABEZADO PRINCIPAL -->
+        <header class="relative overflow-hidden rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#151515] shadow-sm mb-8">
+
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-800 via-red-600 to-red-900"></div>
+
+            <div class="relative p-6 sm:p-9">
+
+                <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+
+                    <div class="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 bg-red-50 dark:bg-red-950/40 border border-red-100 dark:border-red-900/50">
+                        <i class="fa-solid fa-book-open text-3xl text-red-700 dark:text-red-400"></i>
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-red-700 dark:text-red-400">
+                            Tienda Nueva · Centro de documentación
+                        </span>
+
+                        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-white mt-2">
+                            Manual de usuario
+                        </h1>
+
+                        <p class="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 mt-2 max-w-2xl leading-relaxed">
+                            Aprende a utilizar las herramientas de Tienda Nueva, conoce sus funciones y consulta las instrucciones de cada sección.
+                        </p>
+                    </div>
+
+                    {% if pdf_url %}
+                    <a href="{{ pdf_url }}" target="_blank" rel="noopener"
+                       class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-bold transition-all shadow-lg shadow-red-900/10 active:scale-95 shrink-0">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        Ver PDF
+                    </a>
+                    {% endif %}
+
+                </div>
+
+                <!-- INFORMACIÓN INFERIOR -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-8 pt-6 border-t border-zinc-100 dark:border-zinc-800">
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+                            <i class="fa-solid fa-book text-zinc-500 dark:text-zinc-300"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400">Contenido</p>
+                            <p class="text-sm font-bold text-zinc-800 dark:text-zinc-200">Guía completa</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+                            <i class="fa-solid fa-layer-group text-zinc-500 dark:text-zinc-300"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400">Organización</p>
+                            <p class="text-sm font-bold text-zinc-800 dark:text-zinc-200">Por secciones</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+                            <i class="fa-solid fa-circle-question text-zinc-500 dark:text-zinc-300"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-zinc-400">Consulta</p>
+                            <p class="text-sm font-bold text-zinc-800 dark:text-zinc-200">Preguntas frecuentes</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </header>
+
+
+        <!-- ÍNDICE DE NAVEGACIÓN -->
+        <section class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#151515] p-5 sm:p-6 mb-8 shadow-sm">
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-950/40 flex items-center justify-center">
+                    <i class="fa-solid fa-list text-red-700 dark:text-red-400"></i>
+                </div>
+
+                <div>
+                    <h2 class="font-bold text-zinc-900 dark:text-white">Contenido del manual</h2>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">Selecciona un apartado para consultarlo.</p>
+                </div>
+            </div>
+
+            <nav class="flex flex-wrap gap-2" aria-label="Índice del manual">
+
+                <a href="#inicio" class="tn-manual-link">
+                    <i class="fa-solid fa-flag-checkered"></i>
+                    Primeros pasos
+                </a>
+
+                <a href="#roles" class="tn-manual-link">
+                    <i class="fa-solid fa-user-shield"></i>
+                    Roles
+                </a>
+
+                <a href="#catalogo" class="tn-manual-link">
+                    <i class="fa-solid fa-tags"></i>
+                    Catálogo
+                </a>
+
+                <a href="#admin" class="tn-manual-link">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    Administración
+                </a>
+
+                <a href="#faq" class="tn-manual-link">
+                    <i class="fa-solid fa-circle-question"></i>
+                    Preguntas frecuentes
+                </a>
+
+            </nav>
+        </section>
+
+
+        <!-- CONTENIDO -->
+        <div class="space-y-5">
+
+
+            <!-- PRIMEROS PASOS -->
+            <details id="inicio" open class="tn-manual-card group">
+
+                <summary class="tn-manual-summary">
+
+                    <div class="tn-manual-icon">
+                        <i class="fa-solid fa-flag-checkered"></i>
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <h2>Primeros pasos</h2>
+                        <p>Conoce cómo ingresar y comenzar a utilizar el sistema.</p>
+                    </div>
+
+                    <i class="fa-solid fa-chevron-down tn-manual-chevron"></i>
+
+                </summary>
+
+                <div class="tn-manual-body">
+
+                    <div class="tn-manual-info">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <div>
+                            <strong>Crear tu cuenta</strong>
+                            <p>En la pantalla de inicio de sesión elige <em>Registrarse</em>, completa tus datos y confirma.</p>
+                        </div>
+                    </div>
+
+                    <div class="tn-manual-info">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <div>
+                            <strong>Iniciar sesión</strong>
+                            <p>Usa tu usuario y contraseña. Si los olvidaste, usa la opción <em>Recuperar contraseña</em> y sigue las instrucciones que llegan a tu correo.</p>
+                        </div>
+                    </div>
+
+                    <div class="tn-manual-info">
+                        <i class="fa-solid fa-bars"></i>
+                        <div>
+                            <strong>Menú lateral</strong>
+                            <p>Toca el icono de las tres rayas (arriba a la izquierda) para abrir el menú. Desde ahí llegas a cada sección; en la parte inferior puedes cambiar entre <em>Modo Claro</em> y <em>Modo Oscuro</em> y abrir tu perfil.</p>
+                        </div>
+                    </div>
+
+                    <div class="tn-manual-info">
+                        <i class="fa-solid fa-bell"></i>
+                        <div>
+                            <strong>Notificaciones</strong>
+                            <p>La campana de la barra superior muestra los avisos recientes (por ejemplo, confirmaciones al guardar). Los avisos desaparecen solos a los 5 minutos; <em>Ver historial completo</em> abre la lista completa.</p>
+                        </div>
+                    </div>
+
+                    <div class="tn-manual-info">
+                        <i class="fa-solid fa-id-card"></i>
+                        <div>
+                            <strong>Tu perfil</strong>
+                            <p>En la parte inferior del menú toca tu nombre para ver tu rol, <em>Editar perfil</em> (datos y foto) o <em>Cerrar Sesión</em>.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </details>
+
+
+            <!-- ROLES -->
+            <details id="roles" class="tn-manual-card group">
+
+                <summary class="tn-manual-summary">
+
+                    <div class="tn-manual-icon">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <h2>Roles y permisos</h2>
+                        <p>Conoce las funciones disponibles para cada tipo de usuario.</p>
+                    </div>
+
+                    <i class="fa-solid fa-chevron-down tn-manual-chevron"></i>
+
+                </summary>
+
+                <div class="tn-manual-body">
+
+                    <p class="mb-4">Tu rol aparece al abrir tu perfil en el menú lateral.</p>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+
+                        <div class="tn-manual-role tn-manual-role-admin">
+
+                            <div class="flex items-center gap-2 mb-3">
+                                <i class="fa-solid fa-crown text-red-600 dark:text-red-400"></i>
+                                <strong>Super Admin</strong>
+                            </div>
+
+                            <p>Acceso total: productos, categorías, stock, ventas, consumos, proveedores, salidas, reporte de ingresos, grupos, usuarios y permisos.</p>
+
+                        </div>
+
+                        <div class="tn-manual-role">
+
+                            <div class="flex items-center gap-2 mb-3">
+                                <i class="fa-solid fa-users text-zinc-500 dark:text-zinc-300"></i>
+                                <strong>Otros usuarios</strong>
+                            </div>
+
+                            <p>Administrador, Trabajador y Cliente consultan la información de la tienda, el catálogo y el detalle de los productos, reciben notificaciones y editan su propio perfil. Las funciones de gestión se habilitan según el rol que asigne el Super Admin.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="tn-manual-notice mt-4">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <p>Si intentas entrar a una sección que tu rol no permite, el sistema te lo indicará. Pide al Super Admin que revise tus permisos.</p>
+                    </div>
+
+                </div>
+            </details>
+
+
+            <!-- CATÁLOGO -->
+            <details id="catalogo" class="tn-manual-card group">
+
+                <summary class="tn-manual-summary">
+
+                    <div class="tn-manual-icon">
+                        <i class="fa-solid fa-tags"></i>
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <h2>Catálogo y productos</h2>
+                        <p>Consulta la información y los productos disponibles en la tienda.</p>
+                    </div>
+
+                    <span class="tn-manual-tag">Todos los usuarios</span>
+
+                    <i class="fa-solid fa-chevron-down tn-manual-chevron"></i>
+
+                </summary>
+
+                <div class="tn-manual-body">
+
+                    <div class="tn-manual-info">
+                        <i class="fa-solid fa-store"></i>
+                        <div>
+                            <strong>Información</strong>
+                            <p>Datos generales de la tienda y su carrusel de imágenes.</p>
+                        </div>
+                    </div>
+
+                    <div class="tn-manual-info">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <div>
+                            <strong>Catálogo</strong>
+                            <p>Todos los productos disponibles. Usa el buscador (si no encuentras algo, revisa cómo escribiste el nombre o prueba con otra palabra) y filtra por categoría.</p>
+                        </div>
+                    </div>
+
+                    <div class="tn-manual-info">
+                        <i class="fa-solid fa-box"></i>
+                        <div>
+                            <strong>Detalle de producto</strong>
+                            <p>Toca un producto para ver su descripción, precio y unidad de medida.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </details>
+
+
+            <!-- ADMINISTRACIÓN -->
+            <details id="admin" class="tn-manual-card group">
+
+                <summary class="tn-manual-summary">
+
+                    <div class="tn-manual-icon">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <h2>Administración</h2>
+                        <p>Herramientas para gestionar el inventario y el funcionamiento de la tienda.</p>
+                    </div>
+
+                    <span class="tn-manual-tag tn-manual-tag-red">Super Admin</span>
+
+                    <i class="fa-solid fa-chevron-down tn-manual-chevron"></i>
+
+                </summary>
+
+                <div class="tn-manual-body space-y-6">
+
+                    <!-- PRODUCTOS -->
+                    <div class="tn-manual-subsection">
+                        <div class="tn-manual-subtitle">
+                            <i class="fa-solid fa-box-open"></i>
+                            <h3>Productos</h3>
+                        </div>
+
+                        <ul>
+                            <li>Crea un producto con <em>Nuevo</em>: nombre, categoría, precio, unidad de medida, descripción e imagen.</li>
+                            <li>Edita o elimina cada producto desde su fila.</li>
+                            <li>Ajusta el inventario con <em>aumentar</em> o <em>disminuir</em> stock.</li>
+                            <li>Registra una venta con el botón <em>Vender</em>: descuenta del stock automáticamente.</li>
+                        </ul>
+                    </div>
+
+                    <!-- CATEGORÍAS -->
+                    <div class="tn-manual-subsection">
+                        <div class="tn-manual-subtitle">
+                            <i class="fa-solid fa-tags"></i>
+                            <h3>Categorías</h3>
+                        </div>
+
+                        <p>Crea, edita y elimina categorías (por ejemplo: Lácteos, Aseo, Bebidas). Úsalas para ordenar los productos y filtrar el catálogo.</p>
+                    </div>
+
+                    <!-- CONSUMOS -->
+                    <div class="tn-manual-subsection">
+                        <div class="tn-manual-subtitle">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <h3>Consumos</h3>
+                        </div>
+
+                        <p>Registra los productos que consume el personal: elige a la persona, agrega los productos y cantidades, y guarda. Cada registro tiene su detalle y puede eliminarse.</p>
+                    </div>
+
+                    <!-- PROVEEDORES -->
+                    <div class="tn-manual-subsection">
+                        <div class="tn-manual-subtitle">
+                            <i class="fa-solid fa-truck"></i>
+                            <h3>Proveedores</h3>
+                        </div>
+
+                        <ul>
+                            <li>Registra un proveedor nuevo y edita sus datos cuando cambien.</li>
+                            <li><em>Desactivar</em> lo oculta sin borrarlo; <em>Activar</em> lo devuelve. <em>Eliminar</em> lo borra definitivamente.</li>
+                            <li>Anota cada visita de un proveedor desde su tarjeta.</li>
+                        </ul>
+                    </div>
+
+                    <!-- GRUPOS Y USUARIOS -->
+                    <div class="tn-manual-subsection">
+                        <div class="tn-manual-subtitle">
+                            <i class="fa-solid fa-users-gear"></i>
+                            <h3>Grupos y usuarios</h3>
+                        </div>
+
+                        <p>Crea grupos, agrega o quita usuarios de cada grupo y define sus permisos. Así controlas qué puede hacer cada persona.</p>
+                    </div>
+
+                    {% if user.is_superuser %}
+
+                    <!-- SALIDAS -->
+                    <div class="tn-manual-subsection">
+                        <div class="tn-manual-subtitle">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                            <h3>Salidas de inventario</h3>
+                        </div>
+
+                        <p>Registra la mercancía que sale del inventario indicando el motivo (puedes administrar la lista de motivos) y, si lo necesitas, una fotografía de evidencia de hasta 5 MB.</p>
+
+                        <a href="{% url 'lista_salidas' %}" class="tn-manual-action">
+                            Abrir Salidas
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
+                    </div>
+
+                    <!-- INFORME -->
+                    <div class="tn-manual-subsection">
+                        <div class="tn-manual-subtitle">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <h3>Reporte de ingresos</h3>
+                        </div>
+
+                        <p>Consulta los ingresos de la tienda filtrando por fechas.</p>
+
+                        <a href="{% url 'informe_ingresos' %}" class="tn-manual-action">
+                            Abrir reporte
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
+                    </div>
+
+                    {% else %}
+
+                    <div class="tn-manual-notice">
+                        <i class="fa-solid fa-lock"></i>
+                        <p>Las salidas de inventario y el reporte de ingresos son funciones de administración. Se muestran con enlace directo cuando inicias sesión como Super Admin.</p>
+                    </div>
+
+                    {% endif %}
+
+                </div>
+            </details>
+
+
+            <!-- PREGUNTAS FRECUENTES -->
+            <details id="faq" class="tn-manual-card group">
+
+                <summary class="tn-manual-summary">
+
+                    <div class="tn-manual-icon">
+                        <i class="fa-solid fa-circle-question"></i>
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <h2>Preguntas frecuentes</h2>
+                        <p>Soluciones a algunas dudas comunes durante el uso del sistema.</p>
+                    </div>
+
+                    <i class="fa-solid fa-chevron-down tn-manual-chevron"></i>
+
+                </summary>
+
+                <div class="tn-manual-body space-y-3">
+
+                    <div class="tn-manual-faq">
+                        <div class="tn-manual-faq-question">
+                            <i class="fa-solid fa-lock"></i>
+                            No veo las opciones de Administración en el menú.
+                        </div>
+                        <p>Esa sección solo aparece para cuentas con permisos de administración. Pide al Super Admin que revise tu rol.</p>
+                    </div>
+
+                    <div class="tn-manual-faq">
+                        <div class="tn-manual-faq-question">
+                            <i class="fa-solid fa-envelope"></i>
+                            No me llega el correo para recuperar la contraseña.
+                        </div>
+                        <p>Revisa la carpeta de spam y confirma que escribiste el correo con el que te registraste. Si sigue sin llegar, contacta al administrador.</p>
+                    </div>
+
+                    <div class="tn-manual-faq">
+                        <div class="tn-manual-faq-question">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            Cambié el stock por error.
+                        </div>
+                        <p>Usa <em>aumentar</em> o <em>disminuir</em> stock en el producto para corregir la cantidad.</p>
+                    </div>
+
+                    <div class="tn-manual-faq">
+                        <div class="tn-manual-faq-question">
+                            <i class="fa-solid fa-moon"></i>
+                            ¿Cómo cambio a modo oscuro?
+                        </div>
+                        <p>Abre el menú lateral y toca <em>Modo Oscuro</em> / <em>Modo Claro</em>. El sistema recuerda tu elección.</p>
+                    </div>
+
+                </div>
+            </details>
+
+        </div>
+
+
+        <!-- PIE DE PÁGINA -->
+        <footer class="mt-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#151515] p-6 text-center">
+
+            <div class="w-11 h-11 mx-auto rounded-xl bg-red-50 dark:bg-red-950/40 flex items-center justify-center mb-3">
+                <i class="fa-solid fa-headset text-red-700 dark:text-red-400 text-lg"></i>
+            </div>
+
+            <h3 class="font-bold text-zinc-900 dark:text-white">
+                ¿Necesitas más ayuda?
+            </h3>
+
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+                Si algo no está claro, escríbenos desde los datos de contacto al final de la página.
+            </p>
+
+        </footer>
+
+    </div>
+</div>
+
+
+<style>
+
+/* =========================================
+   MANUAL DE USUARIO - TIENDA NUEVA
+========================================= */
+
+.tn-manual {
+    color: #3f3f46;
+}
+
+.dark .tn-manual {
+    color: #d4d4d8;
+}
+
+/* ÍNDICE */
+
+.tn-manual-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border-radius: 10px;
+    background: #f4f4f5;
+    color: #52525b;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid #e4e4e7;
+    transition: all .2s ease;
+}
+
+.dark .tn-manual-link {
+    background: #202020;
+    color: #d4d4d8;
+    border-color: #333;
+}
+
+.tn-manual-link i {
+    color: #b91c1c;
+}
+
+.tn-manual-link:hover {
+    background: #b91c1c;
+    color: white;
+    border-color: #b91c1c;
+    transform: translateY(-1px);
+}
+
+.tn-manual-link:hover i {
+    color: white;
+}
+
+/* TARJETAS PRINCIPALES */
+
+.tn-manual-card {
+    background: white;
+    border: 1px solid #e4e4e7;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,.025);
+    scroll-margin-top: 100px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.dark .tn-manual-card {
+    background: #151515;
+    border-color: #303030;
+}
+
+.tn-manual-card[open] {
+    border-color: #b91c1c55;
+    box-shadow: 0 5px 22px rgba(0,0,0,.045);
+}
+
+.dark .tn-manual-card[open] {
+    border-color: #7f1d1d;
+    box-shadow: 0 5px 25px rgba(0,0,0,.2);
+}
+
+/* ENCABEZADOS DE TARJETAS */
+
+.tn-manual-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px;
+    cursor: pointer;
+    list-style: none;
+    transition: background .2s ease;
+}
+
+.tn-manual-summary::-webkit-details-marker {
+    display: none;
+}
+
+.tn-manual-summary:hover {
+    background: #fafafa;
+}
+
+.dark .tn-manual-summary:hover {
+    background: #1c1c1c;
+}
+
+.tn-manual-summary h2 {
+    color: #18181b;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+}
+
+.dark .tn-manual-summary h2 {
+    color: #fafafa;
+}
+
+.tn-manual-summary p {
+    color: #71717a;
+    font-size: 12px;
+    margin-top: 4px;
+    line-height: 1.5;
+}
+
+.dark .tn-manual-summary p {
+    color: #a1a1aa;
+}
+
+/* ICONOS */
+
+.tn-manual-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fee2e2;
+    font-size: 17px;
+}
+
+.dark .tn-manual-icon {
+    color: #f87171;
+    background: rgba(127,29,29,.2);
+    border-color: rgba(153,27,27,.3);
+}
+
+/* FLECHA */
+
+.tn-manual-chevron {
+    color: #a1a1aa;
+    font-size: 12px;
+    transition: transform .25s ease;
+    flex-shrink: 0;
+}
+
+.tn-manual-card[open] .tn-manual-chevron {
+    transform: rotate(180deg);
+    color: #b91c1c;
+}
+
+/* ETIQUETAS */
+
+.tn-manual-tag {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    padding: 6px 9px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 800;
+    background: #f4f4f5;
+    color: #52525b;
+}
+
+.dark .tn-manual-tag {
+    background: #27272a;
+    color: #d4d4d8;
+}
+
+.tn-manual-tag-red {
+    color: #b91c1c;
+    background: #fef2f2;
+}
+
+.dark .tn-manual-tag-red {
+    color: #fca5a5;
+    background: rgba(127,29,29,.25);
+}
+
+/* CUERPO */
+
+.tn-manual-body {
+    padding: 5px 20px 22px;
+    border-top: 1px solid #f4f4f5;
+    color: #52525b;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.dark .tn-manual-body {
+    border-color: #292929;
+    color: #c4c4cc;
+}
+
+.tn-manual-body strong {
+    color: #27272a;
+    font-weight: 800;
+}
+
+.dark .tn-manual-body strong {
+    color: #f4f4f5;
+}
+
+/* ELEMENTOS DE INFORMACIÓN */
+
+.tn-manual-info {
+    display: flex;
+    gap: 13px;
+    padding: 15px 0;
+    border-bottom: 1px solid #f4f4f5;
+}
+
+.dark .tn-manual-info {
+    border-color: #292929;
+}
+
+.tn-manual-info:last-child {
+    border-bottom: none;
+}
+
+.tn-manual-info > i {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 14px;
+    margin-top: 2px;
+}
+
+.dark .tn-manual-info > i {
+    background: rgba(127,29,29,.2);
+    color: #f87171;
+}
+
+.tn-manual-info strong {
+    display: block;
+    margin-bottom: 3px;
+}
+
+.tn-manual-info p {
+    color: #71717a;
+}
+
+.dark .tn-manual-info p {
+    color: #a1a1aa;
+}
+
+/* ROLES */
+
+.tn-manual-role {
+    padding: 17px;
+    border: 1px solid #e4e4e7;
+    border-radius: 13px;
+    background: #fafafa;
+}
+
+.dark .tn-manual-role {
+    background: #1c1c1c;
+    border-color: #333;
+}
+
+.tn-manual-role-admin {
+    background: #fff7f7;
+    border-color: #fecaca;
+}
+
+.dark .tn-manual-role-admin {
+    background: rgba(127,29,29,.12);
+    border-color: rgba(153,27,27,.4);
+}
+
+.tn-manual-role p {
+    font-size: 12px;
+    line-height: 1.8;
+    color: #71717a;
+}
+
+.dark .tn-manual-role p {
+    color: #a1a1aa;
+}
+
+/* AVISOS */
+
+.tn-manual-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 13px 15px;
+    border: 1px solid #e4e4e7;
+    border-radius: 11px;
+    background: #fafafa;
+    color: #71717a;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.dark .tn-manual-notice {
+    background: #202020;
+    border-color: #333;
+    color: #a1a1aa;
+}
+
+.tn-manual-notice i {
+    color: #b91c1c;
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+/* SUBSECCIONES DE ADMINISTRACIÓN */
+
+.tn-manual-subsection {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f4f4f5;
+}
+
+.dark .tn-manual-subsection {
+    border-color: #292929;
+}
+
+.tn-manual-subsection:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.tn-manual-subtitle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.tn-manual-subtitle i {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fef2f2;
+    color: #b91c1c;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.dark .tn-manual-subtitle i {
+    background: rgba(127,29,29,.2);
+    color: #f87171;
+}
+
+.tn-manual-subtitle h3 {
+    color: #27272a;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.dark .tn-manual-subtitle h3 {
+    color: #f4f4f5;
+}
+
+.tn-manual-subsection ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.tn-manual-subsection li {
+    position: relative;
+    padding-left: 19px;
+    margin: 7px 0;
+    color: #71717a;
+}
+
+.dark .tn-manual-subsection li {
+    color: #a1a1aa;
+}
+
+.tn-manual-subsection li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 10px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #b91c1c;
+}
+
+/* ENLACES DE ACCIÓN */
+
+.tn-manual-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 11px;
+    font-weight: 800;
+    transition: all .2s ease;
+}
+
+.dark .tn-manual-action {
+    background: rgba(127,29,29,.2);
+    color: #fca5a5;
+}
+
+.tn-manual-action:hover {
+    background: #b91c1c;
+    color: white;
+}
+
+/* PREGUNTAS FRECUENTES */
+
+.tn-manual-faq {
+    padding: 15px;
+    border: 1px solid #e4e4e7;
+    border-radius: 12px;
+    background: #fafafa;
+}
+
+.dark .tn-manual-faq {
+    background: #1c1c1c;
+    border-color: #333;
+}
+
+.tn-manual-faq-question {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #27272a;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.6;
+}
+
+.dark .tn-manual-faq-question {
+    color: #f4f4f5;
+}
+
+.tn-manual-faq-question i {
+    color: #b91c1c;
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.tn-manual-faq > p {
+    margin: 8px 0 0 25px;
+    color: #71717a;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.dark .tn-manual-faq > p {
+    color: #a1a1aa;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 640px) {
+
+    .tn-manual-summary {
+        padding: 16px;
+        gap: 11px;
+    }
+
+    .tn-manual-icon {
+        width: 39px;
+        height: 39px;
+        font-size: 15px;
+    }
+
+    .tn-manual-summary h2 {
+        font-size: 13px;
+    }
+
+    .tn-manual-summary p {
+        font-size: 11px;
+    }
+
+    .tn-manual-body {
+        padding: 5px 16px 18px;
+    }
+
+    .tn-manual-tag {
+        display: none;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tn-manual *,
+    .tn-manual *::before,
+    .tn-manual *::after {
+        transition-duration: .01ms !important;
+    }
+}
+
+</style>
+
+{% endblock %}
