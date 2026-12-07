@@ -20,4 +20,5 @@ urlpatterns = [
     path('api/productos/', views.buscar_productos_api, name='api_buscar_productos'),
     path('api/sugerencias/', views.buscar_sugerencias_api, name='api_buscar_sugerencias'),
     path('notificaciones/', views.ver_notificaciones, name='ver_notificaciones'),
+    path('manual/', views.manual_usuario, name='manual_usuario'),
 ]

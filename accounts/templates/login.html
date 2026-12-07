@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar Sesión - MiTienda</title>
-    
+
     {% load static %}
 
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -19,8 +18,8 @@
                             red: '#b91c1c',
                             darkred: '#7f1d1d',
                             hoverred: '#991b1b',
-                            darkbg: '#0f0f0f', 
-                            darknav: '#1a1a1a', 
+                            darkbg: '#0f0f0f',
+                            darknav: '#1a1a1a',
                             darkcard: '#1e1e1e',
                         }
                     },
@@ -37,18 +36,17 @@
         }
     </script>
 
-    <!-- Font Awesome Free CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
-    <!-- Google Fonts: Inter -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    
-    <style>
-        body { font-family: 'Inter', sans-serif; }
 
-        /* ===== AUTOFILL: mantiene los campos blancos / del color del tema ===== */
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
         input:-webkit-autofill,
         input:-webkit-autofill:hover,
         input:-webkit-autofill:focus,
@@ -59,6 +57,7 @@
             box-shadow: 0 0 0 1000px #ffffff inset !important;
             transition: background-color 9999s ease-in-out 0s;
         }
+
         .dark input:-webkit-autofill,
         .dark input:-webkit-autofill:hover,
         .dark input:-webkit-autofill:focus,
@@ -70,13 +69,13 @@
         }
     </style>
 
-    <!-- Script de inicialización rápida del tema -->
     <script>
         (function () {
             try {
                 const saved = localStorage.getItem('theme');
                 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
                 const html = document.documentElement;
+
                 if (saved === 'dark' || (!saved && prefersDark)) {
                     html.classList.add('dark');
                     html.classList.remove('light');
@@ -87,20 +86,22 @@
             } catch (e) {}
         })();
     </script>
+
+    <link rel="stylesheet" href="{% static 'css/centro_ayuda.css' %}">
 </head>
+
 <body class="h-full bg-slate-100 dark:bg-brand-darkbg text-slate-800 dark:text-slate-100 selection:bg-brand-red selection:text-white overflow-x-hidden min-h-screen relative flex items-center justify-center transition-colors duration-500">
 
-    <!-- IMAGEN DE FONDO A PANTALLA COMPLETA -->
+    <!-- FONDO -->
     <div class="fixed inset-0 w-full h-full z-0 overflow-hidden pointer-events-none">
         <div class="w-full h-full bg-cover bg-center opacity-95 transition-opacity duration-700 scale-105"
             style="background-image: url('{% get_media_prefix %}fondo_tienda.jpeg');">
         </div>
-        
-        <!-- Velo adaptativo -->
+
         <div class="absolute inset-0 bg-white/40 dark:bg-black/40 backdrop-blur-[1px] transition-colors duration-500"></div>
     </div>
 
-    <!-- BOTÓN DE CAMBIO DE TEMA FLOTANTE -->
+    <!-- BOTÓN DE TEMA -->
     <div class="fixed top-4 right-4 sm:top-6 sm:right-6 z-50">
         <button
             id="themeToggleBtn"
@@ -113,15 +114,12 @@
         </button>
     </div>
 
-    <!-- CONTENEDOR PRINCIPAL
-         Móvil: ocupa exactamente la pantalla (100dvh), sin scroll.
-         Desktop: igual que el original. -->
+    <!-- CONTENEDOR PRINCIPAL -->
     <div class="relative z-10 h-[100dvh] lg:h-auto lg:min-h-screen w-full flex flex-col lg:flex-row items-center justify-between px-5 pt-16 pb-3 sm:px-12 sm:pt-20 lg:p-20 max-w-7xl mx-auto gap-4 lg:gap-12 overflow-hidden lg:overflow-visible">
-        
-        <!-- COLUMNA IZQUIERDA: MENSAJE DE BIENVENIDA Y MARCA -->
+
+        <!-- COLUMNA IZQUIERDA -->
         <div class="w-full lg:w-1/2 space-y-3 lg:space-y-6 lg:my-auto text-center lg:text-left shrink-0">
-            
-            <!-- MARCA CON LOGO -->
+
             <div class="flex items-center justify-center lg:justify-start gap-3.5 group cursor-default">
                 <div class="relative w-10 h-10 lg:w-12 lg:h-12 rounded-full p-0.5 bg-gradient-to-tr from-brand-red to-red-500 shadow-xl flex items-center justify-center shrink-0">
                     <div class="absolute inset-0 rounded-full bg-brand-red/40 blur-md group-hover:bg-brand-red/70 transition-all"></div>
@@ -129,22 +127,22 @@
                         <img src="{% get_media_prefix %}logo.png" alt="Logo" class="w-full h-full object-cover">
                     </div>
                 </div>
+
                 <span class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight drop-shadow-md">
                     MiTienda<span class="text-brand-red">.</span>
                 </span>
             </div>
 
-            <!-- TÍTULOS -->
             <div class="space-y-2 lg:space-y-3">
                 <h1 class="text-4xl sm:text-7xl font-black text-slate-900 dark:text-white tracking-tight drop-shadow-md leading-none">
                     <span class="text-brand-red">¡</span>Bienvenido<span class="text-brand-red">!</span>
                 </h1>
+
                 <p class="text-sm sm:text-lg font-medium text-slate-700 dark:text-slate-100 tracking-wide drop-shadow-md max-w-md mx-auto lg:mx-0">
                     Que tengas un excelente recorrido visitando nuestra plataforma...
                 </p>
             </div>
 
-            <!-- BOTÓN VOLVER A LA TIENDA (solo desktop; en móvil va abajo) -->
             <div class="hidden lg:block pt-2">
                 <a href="{% url 'informacion_tienda' %}" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white/80 dark:bg-white/20 hover:bg-white backdrop-blur-xl border border-slate-300 dark:border-white/30 text-xs font-extrabold text-slate-800 dark:text-white shadow-xl hover:border-brand-red/50 transition-all active:scale-95">
                     <i class="fa-solid fa-arrow-left text-[10px]"></i>
@@ -153,11 +151,10 @@
             </div>
         </div>
 
-        <!-- COLUMNA DERECHA: TARJETA DE LOGIN TRANSLÚCIDA OPTIMIZADA -->
+        <!-- COLUMNA DERECHA: LOGIN -->
         <div class="w-full lg:w-[460px] shrink-0 lg:my-auto min-h-0 flex-1 lg:flex-none flex items-start lg:items-center justify-center">
             <div class="relative w-full max-h-full overflow-y-auto p-5 sm:p-10 rounded-[2rem] bg-white/80 dark:bg-brand-darkbg/55 backdrop-blur-xl border border-slate-300/80 dark:border-white/15 shadow-[0_25px_60px_rgba(0,0,0,0.2)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.6)] space-y-4 lg:space-y-6 transition-all duration-500">
-                
-                <!-- ALERTA DE ERROR DE DJANGO -->
+
                 {% if error %}
                 <div class="p-3.5 rounded-2xl bg-red-500/15 border border-brand-red/60 text-red-700 dark:text-red-200 text-xs flex items-center gap-2.5 shadow-lg">
                     <i class="fa-solid fa-circle-exclamation text-brand-red text-base shrink-0"></i>
@@ -165,15 +162,14 @@
                 </div>
                 {% endif %}
 
-                <!-- FORMULARIO -->
                 <form method="POST" action="{% url 'login' %}" class="space-y-4 lg:space-y-5">
                     {% csrf_token %}
 
-                    <!-- CAMPO USUARIO / CORREO -->
                     <div class="space-y-1.5">
                         <label for="email" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-wider pl-1">
                             Correo Electrónico
                         </label>
+
                         <div class="relative flex items-center">
                             <input
                                 type="email"
@@ -187,11 +183,11 @@
                         </div>
                     </div>
 
-                    <!-- CAMPO CONTRASEÑA -->
                     <div class="space-y-1.5">
                         <label for="password" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-wider pl-1">
                             Contraseña
                         </label>
+
                         <div class="relative flex items-center">
                             <input
                                 type="password"
@@ -202,6 +198,7 @@
                                 required
                                 class="w-full h-12 px-4 pr-11 rounded-2xl bg-white dark:bg-white/10 border border-slate-300 dark:border-white/20 text-slate-900 dark:text-white text-xs sm:text-sm font-medium placeholder:text-slate-400 focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/40 shadow-inner transition-all"
                             >
+
                             <button
                                 type="button"
                                 onclick="togglePasswordVisibility()"
@@ -213,47 +210,43 @@
                         </div>
                     </div>
 
-                    <!-- OPCIÓN RECORDARME -->
                     <div class="flex items-center pt-1">
                         <label class="flex items-center gap-2.5 cursor-pointer select-none group">
-                            <input 
-                                type="checkbox" 
-                                id="remember" 
-                                name="remember" 
+                            <input
+                                type="checkbox"
+                                id="remember"
+                                name="remember"
                                 class="w-4 h-4 rounded border-slate-400 dark:border-white/30 bg-white dark:bg-white/10 text-brand-red focus:ring-brand-red/30 cursor-pointer"
                             >
+
                             <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                                 Recordarme
                             </span>
                         </label>
                     </div>
 
-                    <!-- BOTÓN PRINCIPAL CON EFECTO SHINE -->
                     <div class="pt-1 lg:pt-2">
                         <button
                             type="submit"
                             class="relative overflow-hidden w-full h-12 bg-gradient-to-r from-brand-red via-red-600 to-brand-hoverred hover:opacity-95 text-white font-black text-xs sm:text-sm uppercase tracking-widest rounded-2xl shadow-xl shadow-brand-red/40 active:scale-[0.99] flex items-center justify-center gap-2.5 transition-all cursor-pointer group"
                         >
                             <span class="absolute top-0 -left-full w-1/2 h-full bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12 group-hover:animate-shine pointer-events-none"></span>
-                            
+
                             <span>INICIAR SESIÓN</span>
                             <i class="fa-solid fa-arrow-right text-xs sm:text-sm group-hover:translate-x-1 transition-transform"></i>
                         </button>
                     </div>
 
-                    <!-- Recuperar datos -->
                     <div class="text-center">
                         <a href="{% url 'recuperar_password' %}" class="text-sm text-brand-red hover:text-brand-darkred dark:hover:text-red-400 transition">
                             ¿Olvidaste tu contraseña?
                         </a>
                     </div>
-
                 </form>
 
-                <!-- ENLACES INFERIORES -->
                 <div class="pt-4 space-y-2 text-center text-xs border-t border-slate-300/80 dark:border-white/15">
                     <p class="text-slate-700 dark:text-slate-300">
-                        ¿No tienes una cuenta? 
+                        ¿No tienes una cuenta?
                         <a href="{% url 'registro' %}" class="font-extrabold text-slate-900 dark:text-white hover:text-brand-red underline transition-colors ml-1">
                             Regístrate aquí
                         </a>
@@ -263,12 +256,13 @@
             </div>
         </div>
 
-        <!-- PIE SOLO MÓVIL: Volver a la tienda + copyright -->
+        <!-- PIE MÓVIL -->
         <div class="lg:hidden shrink-0 w-full flex items-center justify-between gap-3">
             <a href="{% url 'informacion_tienda' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 dark:bg-white/20 backdrop-blur-xl border border-slate-300 dark:border-white/30 text-xs font-extrabold text-slate-800 dark:text-white shadow-xl active:scale-95 transition-all">
                 <i class="fa-solid fa-arrow-left text-[10px]"></i>
                 <span>Volver a la tienda</span>
             </a>
+
             <span class="text-[11px] font-bold text-slate-800 dark:text-slate-100 drop-shadow-md">
                 &copy; {% now "Y" %} MiTienda Inc.
             </span>
@@ -307,6 +301,7 @@
 
         function toggleTheme() {
             const html = document.documentElement;
+
             if (html.classList.contains('dark')) {
                 html.classList.remove('dark');
                 html.classList.add('light');
@@ -316,11 +311,14 @@
                 html.classList.add('dark');
                 localStorage.setItem('theme', 'dark');
             }
+
             updateThemeUI();
         }
 
         document.addEventListener('DOMContentLoaded', updateThemeUI);
     </script>
+
+    {% include 'layouts/_centro_ayuda.html' %}
 
 </body>
 </html>

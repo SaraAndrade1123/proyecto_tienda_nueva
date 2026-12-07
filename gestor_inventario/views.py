@@ -561,3 +561,19 @@ def buscar_sugerencias_api(request):
 @login_required
 def ver_notificaciones(request):
     return render(request, 'notificaciones.html')
+
+# =========================================================
+# MANUAL DE USUARIO (público: se puede consultar sin iniciar sesión)
+# =========================================================
+
+def manual_usuario(request):
+    """Muestra el manual de usuario.
+
+    Si existe el archivo static/docs/manual_usuario.pdf se ofrece además
+    un botón para abrir/descargar el PDF; si no, solo se muestra la guía en pantalla.
+    """
+    from django.contrib.staticfiles import finders
+    from django.templatetags.static import static
+
+    pdf_url = static('docs/manual_usuario.pdf') if finders.find('docs/manual_usuario.pdf') else None
+    return render(request, 'manual_usuario.html', {'pdf_url': pdf_url})

@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
@@ -6,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Tienda Nueva - Información{% endblock %}</title>
 
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640'><path fill='rgb(185, 28, 28)' d='M94.7 136.3C101.6 112.4 123.5 96 148.4 96L492.4 96C517.3 96 539.2 112.4 546.2 136.3L569.6 216.5C582.4 260.2 549.5 304 504 304C477.7 304 454.6 289.1 443.2 266.9C431.6 288.8 408.6 304 381.8 304C355.2 304 332.1 289 320.5 267C308.9 289 285.8 304 259.2 304C232.4 304 209.4 288.9 197.8 266.9C186.4 289 163.3 304 137 304C91.4 304 58.6 260.3 71.4 216.5L94.7 136.3zM160.4 416L480.4 416L480.4 349.6C488 351.2 495.9 352 503.9 352C518.2 352 531.9 349.4 544.4 344.8L544.4 496C544.4 522.5 522.9 544 496.4 544L144.4 544C117.9 544 96.4 522.5 96.4 496L96.4 344.8C108.9 349.4 122.5 352 136.9 352C145 352 152.8 351.2 160.4 349.6L160.4 416z'/></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640'><path fill='rgb(185, 28, 28)' d='M94.7 136.3C101.6 112.4 123.5 96 148.4 96L492.4 96C517.3 96 539.2 112.4 546.2 136.3L569.6 216.5C582.4 260.2 549.5 304 504 304C477.7 304 454.6 289.1 443.2 266.9C431.6 288.8 408.6 304 381.8 304C355.2 304 332.1 289 320.5 267C308.9 289 285.8 304 259.2 304C232.4 304 209.4 288.9 197.8 266.9C186.4 288.9 163.3 304 137 304C91.4 304 58.6 260.3 71.4 216.5L94.7 136.3zM160.4 416L480.4 416L480.4 349.6C488 351.2 495.9 352 503.9 352C518.2 352 531.9 349.4 544.4 344.8L544.4 496C544.4 522.5 522.9 544 496.4 544L144.4 544C117.9 544 96.4 522.5 96.4 496L96.4 344.8C108.9 351.2 145 351.2 160.4 349.6L160.4 416z'/></svg>">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -16,6 +17,7 @@
             try {
                 const saved = localStorage.getItem('theme');
                 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
                 if (saved === 'dark' || (!saved && prefersDark)) {
                     document.documentElement.classList.add('dark');
                     document.documentElement.classList.remove('light');
@@ -32,9 +34,17 @@
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Tahoma', 'Verdana', 'Geneva', 'sans-serif'] },
+                    fontFamily: {
+                        sans: ['Tahoma', 'Verdana', 'Geneva', 'sans-serif']
+                    },
                     colors: {
-                        brand: { red: '#b91c1c', darkred: '#7f1d1d', darkbg: '#0f0f0f', darknav: '#1a1a1a', darkcard: '#1e1e1e' }
+                        brand: {
+                            red: '#b91c1c',
+                            darkred: '#7f1d1d',
+                            darkbg: '#0f0f0f',
+                            darknav: '#1a1a1a',
+                            darkcard: '#1e1e1e'
+                        }
                     },
                     keyframes: {
                         ring: {
@@ -43,11 +53,11 @@
                             '20%': { transform: 'rotate(-10deg)' },
                             '30%': { transform: 'rotate(5deg)' },
                             '40%': { transform: 'rotate(-5deg)' },
-                            '50%': { transform: 'rotate(0)' },
+                            '50%': { transform: 'rotate(0)' }
                         }
                     },
                     animation: {
-                        'ring-bell': 'ring 2s ease-in-out infinite',
+                        'ring-bell': 'ring 2s ease-in-out infinite'
                     }
                 }
             }
@@ -55,112 +65,633 @@
     </script>
 
     <style>
-        html, body { -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
-        #sidebar { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
-        #sidebar-scroll { 
-            overscroll-behavior: contain; 
+        html, body {
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        #sidebar {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        #sidebar-scroll {
+            overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-y;
         }
-        
-        /* Hamburguesa ajustada al tamaño del título */
+
         .hamburger-line {
-            display: block; 
-            width: 20px; 
-            height: 2px; 
-            background-color: #ffffff; 
+            display: block;
+            width: 20px;
+            height: 2px;
+            background-color: #ffffff;
             border-radius: 2px;
             transition: all 0.3s ease-in-out;
         }
-        .is-open .line-1 { transform: translateY(8px) rotate(45deg); }
-        .is-open .line-2 { opacity: 0; transform: scaleX(0); }
-        .is-open .line-3 { transform: translateY(-8px) rotate(-45deg); }
-        
-        /* Transición suave para el perfil */
+
+        .is-open .line-1 {
+            transform: translateY(8px) rotate(45deg);
+        }
+
+        .is-open .line-2 {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+
+        .is-open .line-3 {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
         .profile-content {
             max-height: 0;
             overflow: hidden;
             transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
             opacity: 0;
         }
+
         .profile-content.open {
-            max-height: 200px; /* Aumentado para acomodar el rol */
+            max-height: 200px;
             opacity: 1;
+        }
+
+        /* =====================================
+           CENTRO DE AYUDA - DISEÑO TIENDA NUEVA
+        ===================================== */
+
+        #tn-help-launcher {
+            position: fixed;
+            left: 22px;
+            bottom: 22px;
+            z-index: 80;
+            width: 58px;
+            height: 58px;
+            border: 2px solid rgba(255,255,255,.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            background: linear-gradient(145deg, #dc2626, #991b1b);
+            box-shadow: 0 8px 28px rgba(0,0,0,.4);
+            cursor: pointer;
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        #tn-help-launcher:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 12px 32px rgba(185,28,28,.35);
+        }
+
+        #tn-help-launcher i {
+            font-size: 25px;
+        }
+
+        #tn-help-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 89;
+            background: rgba(0,0,0,.68);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .3s ease, visibility .3s ease;
+        }
+
+        #tn-help-overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* PANEL PRINCIPAL */
+
+        #tn-help-drawer {
+            position: fixed;
+            z-index: 90;
+            inset: 12px auto 12px 12px;
+            width: min(700px, calc(100vw - 24px));
+            display: flex;
+            flex-direction: column;
+            background: #101010;
+            color: #f4f4f5;
+            border: 2px solid #7f1d1d;
+            border-radius: 32px;
+            box-shadow:
+                0 20px 65px rgba(0,0,0,.65),
+                0 0 25px rgba(185,28,28,.12);
+            transform: translateX(-110%);
+            transition: transform .35s cubic-bezier(.2,.8,.2,1);
+            overflow: hidden;
+        }
+
+        #tn-help-drawer.is-open {
+            transform: translateX(0);
+        }
+
+        /* ENCABEZADO ROJO */
+
+        .tn-help-head {
+            position: relative;
+            padding: 30px 34px 26px;
+            color: #fff;
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 65%, #7f1d1d 100%);
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(255,255,255,.12);
+        }
+
+        .tn-help-head::after {
+            content: "";
+            position: absolute;
+            right: -35px;
+            bottom: -65px;
+            width: 220px;
+            height: 130px;
+            border-radius: 50%;
+            background: rgba(0,0,0,.08);
+            transform: rotate(-20deg);
+            pointer-events: none;
+        }
+
+        .tn-help-head-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tn-help-head h2 {
+            font-size: 32px;
+            line-height: 1.2;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+
+        .tn-help-head p {
+            line-height: 1.5;
+        }
+
+        .tn-help-close {
+            width: 54px;
+            height: 54px;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            color: #fff;
+            background: rgba(0,0,0,.3);
+            cursor: pointer;
+            transition: background .2s ease, transform .2s ease;
+        }
+
+        .tn-help-close:hover {
+            background: rgba(0,0,0,.55);
+            transform: rotate(90deg);
+        }
+
+        /* BUSCADOR */
+
+        .tn-help-search-wrap {
+            padding: 24px 30px 12px;
+            flex-shrink: 0;
+            background: #101010;
+        }
+
+        .tn-help-search-wrap .relative {
+            position: relative;
+        }
+
+        .tn-help-search-wrap > div > i {
+            left: 20px !important;
+            color: #f4f4f5 !important;
+            font-size: 21px !important;
+        }
+
+        #tn-help-search {
+            width: 100%;
+            height: 62px;
+            padding: 12px 48px 12px 58px;
+            border: 2px solid #3f3f46;
+            border-radius: 999px;
+            outline: none;
+            background: #191919;
+            color: #fff;
+            font-size: 16px;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        #tn-help-search::placeholder {
+            color: #a1a1aa;
+        }
+
+        #tn-help-search:focus {
+            border-color: #b91c1c;
+            box-shadow: 0 0 0 4px rgba(185,28,28,.12);
+        }
+
+        /* CONTENIDO DESPLAZABLE */
+
+        .tn-help-scroll {
+            overflow-y: auto;
+            padding: 12px 30px 28px;
+            flex: 1;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: #7f1d1d #181818;
+        }
+
+        .tn-help-scroll::-webkit-scrollbar {
+            width: 7px;
+        }
+
+        .tn-help-scroll::-webkit-scrollbar-track {
+            background: #181818;
+        }
+
+        .tn-help-scroll::-webkit-scrollbar-thumb {
+            background: #7f1d1d;
+            border-radius: 20px;
+        }
+
+        /* TÍTULOS DE LAS SECCIONES */
+
+        .tn-help-section-title {
+            margin: 20px 5px 16px;
+            color: #a1a1aa;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        /* TARJETAS */
+
+        .tn-help-card {
+            border: 2px solid #3f3f46;
+            border-radius: 25px;
+            margin-bottom: 14px;
+            overflow: hidden;
+            background: #141414;
+            transition: border-color .25s ease, background .25s ease;
+        }
+
+        .tn-help-card:hover {
+            border-color: #7f1d1d;
+            background: #181818;
+        }
+
+        .tn-help-card.is-current {
+            border-color: #525252;
+            box-shadow: 0 0 0 1px rgba(185,28,28,.08);
+        }
+
+        /* CABECERA DE CADA TARJETA */
+
+        .tn-help-card summary {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            padding: 19px 20px;
+            cursor: pointer;
+            list-style: none;
+            font-size: 19px;
+            font-weight: 800;
+            color: #fafafa;
+        }
+
+        .tn-help-card summary::-webkit-details-marker {
+            display: none;
+        }
+
+        /* ICONOS CIRCULARES ROJOS */
+
+        .tn-help-card summary .tn-help-icon {
+            width: 62px;
+            height: 62px;
+            min-width: 62px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #fff;
+            background: linear-gradient(145deg, #dc2626, #991b1b);
+            font-size: 24px;
+            flex-shrink: 0;
+            box-shadow: 0 5px 14px rgba(185,28,28,.2);
+        }
+
+        /* ETIQUETA ESTÁS AQUÍ */
+
+        .tn-help-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: auto;
+            padding: 9px 15px;
+            border-radius: 999px;
+            color: #fff;
+            background: #991b1b;
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* FLECHA */
+
+        .tn-help-card summary .tn-help-chevron {
+            margin-left: auto;
+            color: #fff;
+            font-size: 18px;
+            transition: transform .2s ease;
+            transform: rotate(-90deg);
+            flex-shrink: 0;
+        }
+
+        .tn-help-card[open] summary .tn-help-chevron {
+            transform: rotate(0deg);
+        }
+
+        /* TEXTO INTERIOR */
+
+        .tn-help-card-body {
+            padding: 0 25px 24px 95px;
+            font-size: 16px;
+            line-height: 1.65;
+            color: #e4e4e7;
+        }
+
+        .tn-help-card-body p {
+            margin: 0 0 14px;
+        }
+
+        .tn-help-card-body ul {
+            margin: 10px 0 0;
+            padding-left: 22px;
+            list-style: disc;
+        }
+
+        .tn-help-card-body li {
+            margin: 9px 0;
+            padding-left: 3px;
+        }
+
+        .tn-help-card-body li::marker {
+            color: #dc2626;
+            font-size: 1.2em;
+        }
+
+        /* RESULTADOS VACÍOS */
+
+        #tn-help-empty {
+            display: none;
+            padding: 35px 15px;
+            text-align: center;
+            color: #a1a1aa;
+            font-size: 15px;
+        }
+
+        /* BOTÓN INFERIOR */
+
+        .tn-help-footer {
+            flex-shrink: 0;
+            padding: 18px 30px 24px;
+            border-top: 1px solid #333;
+            background: #101010;
+        }
+
+        .tn-help-manual-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 13px;
+            width: 100%;
+            min-height: 66px;
+            padding: 15px 22px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 999px;
+            color: #fff;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            font-size: 17px;
+            font-weight: 800;
+            text-decoration: none;
+            box-shadow: 0 6px 18px rgba(185,28,28,.18);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .tn-help-manual-link i {
+            font-size: 23px;
+        }
+
+        .tn-help-manual-link:hover {
+            background: linear-gradient(135deg, #ef4444, #7f1d1d);
+            transform: translateY(-2px);
+            box-shadow: 0 9px 24px rgba(185,28,28,.3);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 600px) {
+            #tn-help-drawer {
+                inset: 6px auto 6px 6px;
+                width: calc(100vw - 12px);
+                border-radius: 24px;
+            }
+
+            .tn-help-head {
+                padding: 22px 20px;
+            }
+
+            .tn-help-head h2 {
+                font-size: 25px;
+            }
+
+            .tn-help-close {
+                width: 43px;
+                height: 43px;
+            }
+
+            .tn-help-search-wrap {
+                padding: 18px 16px 8px;
+            }
+
+            #tn-help-search {
+                height: 54px;
+                font-size: 14px;
+            }
+
+            .tn-help-scroll {
+                padding: 8px 16px 20px;
+            }
+
+            .tn-help-section-title {
+                font-size: 12px;
+            }
+
+            .tn-help-card {
+                border-radius: 19px;
+            }
+
+            .tn-help-card summary {
+                gap: 12px;
+                padding: 14px;
+                font-size: 15px;
+            }
+
+            .tn-help-card summary .tn-help-icon {
+                width: 46px;
+                height: 46px;
+                min-width: 46px;
+                font-size: 19px;
+            }
+
+            .tn-help-pill {
+                padding: 6px 9px;
+                font-size: 10px;
+            }
+
+            .tn-help-card-body {
+                padding: 0 17px 19px 72px;
+                font-size: 13px;
+            }
+
+            .tn-help-footer {
+                padding: 13px 16px 17px;
+            }
+
+            .tn-help-manual-link {
+                min-height: 55px;
+                font-size: 14px;
+            }
+
+            #tn-help-launcher {
+                left: 15px;
+                bottom: 15px;
+                width: 52px;
+                height: 52px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .tn-help-card summary {
+                gap: 9px;
+                font-size: 13px;
+            }
+
+            .tn-help-pill {
+                font-size: 9px;
+                padding: 5px 7px;
+            }
+
+            .tn-help-card-body {
+                padding-left: 17px;
+            }
         }
     </style>
 </head>
-<body class="bg-zinc-100 text-gray-800 dark:bg-brand-darkbg dark:text-gray-200 transition-colors duration-500 min-h-screen flex flex-col font-sans relative overflow-x-hidden">
+
+<body data-help-page="{{ request.resolver_match.url_name|default:'' }}"
+      class="bg-zinc-100 text-gray-800 dark:bg-brand-darkbg dark:text-gray-200 transition-colors duration-500 min-h-screen flex flex-col font-sans relative overflow-x-hidden">
 
     <!-- FONDO OSCURO PARA MÓVIL -->
     <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 z-40 hidden transition-opacity backdrop-blur-sm"></div>
 
-    <!-- BARRA LATERAL (SIDEBAR) -->
+    <!-- BARRA LATERAL -->
     <aside id="sidebar" class="fixed inset-y-0 left-0 w-72 bg-zinc-50 dark:bg-brand-darknav shadow-2xl z-50 transform -translate-x-full flex flex-col overflow-hidden">
-        
-        <!-- Cabecera del Sidebar (ROJO SÓLIDO - Alineado 100%) -->
+
         <div class="w-full p-4 sm:p-5 text-white flex items-center justify-between gap-3 shrink-0" style="background-color: #b91c1c;">
             <a href="/" class="flex items-center gap-2.5 min-w-0">
                 <img src="{% static 'img/logo.png' %}" alt="Logo" class="w-8 h-8 object-contain rounded-full border-2 border-white/30 shrink-0">
                 <span class="text-lg font-bold tracking-wider uppercase truncate">Tienda Nueva</span>
             </a>
+
             <button id="close-sidebar" class="p-2 text-white hover:text-red-200 transition transform hover:rotate-90 duration-300 shrink-0 rounded-lg hover:bg-white/10">
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
         </div>
 
-        <!-- Contenido del Sidebar (Scrollable) -->
         <div id="sidebar-scroll" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2">
-            
+
             <p class="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Principal</p>
+
             <a href="{% url 'informacion_tienda' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-store w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Información
+                <i class="fa-solid fa-store w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Información
             </a>
+
             <a href="{% url 'catalogo_productos' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-tags w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Catálogo
+                <i class="fa-solid fa-tags w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Catálogo
             </a>
 
             {% if user.is_authenticated and user.is_staff %}
+
             <p class="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2 mt-6">Administración</p>
+
             <a href="{% url 'lista_productos' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-box-open w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Productos
+                <i class="fa-solid fa-box-open w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Productos
             </a>
+
             <a href="{% url 'lista_categorias' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-tags w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Categorías
+                <i class="fa-solid fa-tags w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Categorías
             </a>
+
             <a href="{% url 'ver_consumo' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-chart-pie w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Consumos
+                <i class="fa-solid fa-chart-pie w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Consumos
             </a>
+
             <a href="{% url 'proveedores' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-truck-field w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Proveedores
+                <i class="fa-solid fa-truck w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Proveedores
             </a>
+
             <a href="{% url 'grupos' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-user-shield w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Grupos & Usuarios
+                <i class="fa-solid fa-user-shield w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Grupos &amp; Usuarios
             </a>
+
             <a href="/" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-cash-register w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Cierre de caja
+                <i class="fa-solid fa-cash-register w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Cierre de caja
             </a>
+
             {% endif %}
-            
-            <!-- SE HA ELIMINADO LA GUÍA DE ROLES Y PERMISOS AQUÍ -->
-            
+
+            <p class="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2 mt-6">Ayuda</p>
+
+            <a href="{% url 'manual_usuario' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
+                <i class="fa-solid fa-book-open w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
+                Manual de usuario
+            </a>
+
         </div>
 
-        <!-- Footer del Sidebar -->
+        <!-- FOOTER DEL MENÚ -->
         <div class="p-4 border-t border-zinc-200 dark:border-gray-800 space-y-2 shrink-0 bg-zinc-50 dark:bg-brand-darknav">
-            
+
             <button id="theme-toggle" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-200 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold transition focus:outline-none">
                 <i id="theme-icon" class="fa-solid fa-moon w-5 text-center text-brand-red"></i>
                 <span id="theme-text">Modo Oscuro</span>
             </button>
 
             {% if user.is_authenticated %}
-            <!-- Perfil con Acordeón Animado -->
+
             <div class="border border-zinc-200 dark:border-gray-700 rounded-xl overflow-hidden bg-white dark:bg-brand-darkcard transition-all duration-300 hover:border-brand-red dark:hover:border-red-500 shadow-sm">
+
                 <button id="profile-btn" class="w-full flex items-center justify-between px-3 py-2.5 hover:bg-zinc-50 dark:hover:bg-red-950/20 transition focus:outline-none group">
+
                     <div class="flex items-center gap-2 min-w-0">
+
                         {% if user.perfil and user.perfil.foto %}
                             <img src="{{ user.perfil.foto.url }}" alt="{{ user.username }}" class="w-8 h-8 rounded-full object-cover shrink-0 border border-gray-200 dark:border-gray-700 group-hover:border-brand-red transition-colors">
                         {% else %}
@@ -168,24 +699,28 @@
                                 {{ user.username|first|upper }}
                             </div>
                         {% endif %}
+
                         <div class="text-left min-w-0">
                             <p class="text-xs font-bold truncate text-gray-800 dark:text-gray-200 group-hover:text-brand-red dark:group-hover:text-red-400 transition-colors">
                                 {% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}
                             </p>
                             <p class="text-[10px] text-gray-500 truncate">{{ user.email }}</p>
                         </div>
+
                     </div>
+
                     <i id="profile-chevron" class="fa-solid fa-chevron-down text-xs text-gray-500 transition-transform duration-300 group-hover:text-brand-red"></i>
                 </button>
-                
+
                 <div id="profile-content" class="profile-content border-t border-gray-100 dark:border-gray-700 bg-zinc-50 dark:bg-brand-darknav">
                     <div class="p-2 space-y-1.5">
-                        
-                        <!-- ROL ACTUAL (Mejorado con icono fa-user-shield) -->
+
                         <div class="flex items-center justify-between px-2.5 py-1.5 bg-red-50 dark:bg-red-950/30 rounded-lg border border-red-100 dark:border-red-900/50 mb-2">
                             <span class="text-[9px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                                <i class="fa-solid fa-user-shield text-brand-red mr-1"></i> Rol
+                                <i class="fa-solid fa-user-shield text-brand-red mr-1"></i>
+                                Rol
                             </span>
+
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-red-100 text-brand-red dark:bg-red-900/60 dark:text-red-300 whitespace-nowrap">
                                 {% if user.is_superuser %}Super Admin
                                 {% elif user.is_staff %}Administrador
@@ -195,28 +730,36 @@
                         </div>
 
                         <a href="{% url 'editar_perfil' %}" class="w-full flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 text-xs font-semibold transition-colors">
-                            <i class="fa-regular fa-pen-to-square"></i> Editar perfil
+                            <i class="fa-regular fa-pen-to-square"></i>
+                            Editar perfil
                         </a>
+
                         <a href="{% url 'logout' %}" class="w-full flex items-center gap-2 px-2 py-2 rounded-lg hover:bg-brand-red hover:text-white text-red-600 dark:text-red-400 text-xs font-bold transition-colors">
-                            <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            Cerrar Sesión
                         </a>
+
                     </div>
                 </div>
             </div>
+
             {% else %}
+
             <a href="{% url 'login' %}" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-red text-white hover:bg-brand-darkred font-bold transition mt-2 shadow-md hover:-translate-y-0.5 transform duration-200">
-                <i class="fa-regular fa-user w-5 text-center"></i> Iniciar Sesión
+                <i class="fa-regular fa-user w-5 text-center"></i>
+                Iniciar Sesión
             </a>
+
             {% endif %}
         </div>
     </aside>
 
-    <!-- BARRA SUPERIOR STICKY -->
+    <!-- BARRA SUPERIOR -->
     <header id="main-header" class="sticky top-0 w-full text-white shadow-md z-30 transition-all duration-300 border-none" style="background-color: #b91c1c;">
         <div class="px-3 sm:px-5 h-16 flex items-center justify-between">
-            
-            <!-- Hamburguesa y Logo -->
+
             <div class="flex items-center gap-4">
+
                 <button id="open-sidebar" class="p-1.5 rounded-lg transition-all duration-200 focus:outline-none active:scale-95 flex items-center justify-center hover:bg-white/20" aria-label="Abrir menú">
                     <div id="hamburger-icon" class="flex flex-col gap-[6px] items-center justify-center">
                         <span class="hamburger-line line-1"></span>
@@ -230,32 +773,35 @@
                 </a>
             </div>
 
-            <!-- Campanita de Notificaciones -->
             <div class="flex items-center gap-2 sm:gap-4 pr-1 sm:pr-3">
+
                 <div class="relative" id="notification-container">
+
                     <button id="notification-btn" class="p-2 rounded-full hover:bg-white/20 transition-all duration-200 relative focus:outline-none active:scale-95 group">
                         <i class="fa-regular fa-bell text-xl text-white group-hover:animate-ring-bell"></i>
+
                         <span id="notification-count" class="hidden absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-black text-black bg-yellow-400 rounded-full border-2 border-brand-red dark:bg-brand-red dark:text-white dark:border-brand-darkcard shadow-lg">
                             0
                         </span>
                     </button>
 
-                    <!-- Dropdown de Notificaciones -->
                     <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white dark:bg-brand-darkcard text-gray-800 dark:text-gray-200 rounded-2xl shadow-2xl border border-red-100 dark:border-gray-800 overflow-hidden z-[100] transition-all transform origin-top-right">
-                        
+
                         <div class="p-3.5 border-b border-red-100 dark:border-gray-800 flex justify-between items-center bg-red-50 dark:bg-brand-darknav">
                             <h3 class="font-bold text-sm text-brand-red dark:text-white flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-brand-red dot-pulse"></span>
                                 Notificaciones
                             </h3>
                         </div>
-                        
+
                         <div id="notif-list" class="max-h-64 overflow-y-auto no-scrollbar"></div>
-                        
+
                         <div class="border-t border-red-100 dark:border-gray-800 p-2.5 text-center bg-zinc-50 dark:bg-brand-darknav">
                             <p id="notif-more-text" class="text-xs font-bold text-gray-500 mb-2 hidden"></p>
+
                             <a href="{% url 'ver_notificaciones' %}" class="w-full py-2.5 bg-brand-red text-white rounded-xl text-xs font-bold block hover:bg-brand-darkred transition-colors shadow-sm active:scale-95">
-                                <i class="fa-solid fa-list-ul mr-1"></i> Ver historial completo
+                                <i class="fa-solid fa-list-ul mr-1"></i>
+                                Ver historial completo
                             </a>
                         </div>
 
@@ -266,46 +812,140 @@
                             <p class="text-sm font-bold text-gray-800 dark:text-white">Estás al día</p>
                             <p class="text-xs mt-1">No tienes notificaciones pendientes.</p>
                         </div>
+
                     </div>
                 </div>
             </div>
         </div>
     </header>
 
+    <!-- CONTENIDO -->
     <main class="w-full flex-1 bg-zinc-100 dark:bg-brand-darkbg transition-colors duration-500">
         {% block content %}{% endblock %}
     </main>
 
-<!-- FOOTER -->
-<footer class="relative z-20 bg-brand-red dark:bg-brand-darknav text-white dark:text-gray-400 shadow-md mt-auto py-12 transition-colors duration-500">
-    <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-10 text-sm max-w-5xl text-left">
-        <div class="flex flex-col items-start text-left">
-            <h4 class="font-bold text-lg mb-4 text-white tracking-widest uppercase">Información Fiscal</h4>
-            <p class="leading-relaxed opacity-90"><i class="fa-solid fa-id-card mr-2"></i> NIT: -</p>
-            <p class="leading-relaxed opacity-90 mt-2">Régimen -</p>
+    <!-- FOOTER -->
+    <footer class="relative z-20 bg-brand-red dark:bg-brand-darknav text-white dark:text-gray-400 shadow-md mt-auto py-12 transition-colors duration-500">
+
+        <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-10 text-sm max-w-5xl text-left">
+
+            <div class="flex flex-col items-start text-left">
+                <h4 class="font-bold text-lg mb-4 text-white tracking-widest uppercase">Información Fiscal</h4>
+                <p class="leading-relaxed opacity-90"><i class="fa-solid fa-id-card mr-2"></i> NIT: -</p>
+                <p class="leading-relaxed opacity-90 mt-2">Régimen -</p>
+            </div>
+
+            <div class="flex flex-col items-start text-left">
+                <h4 class="font-bold text-lg mb-4 text-white tracking-widest uppercase">Ubicación</h4>
+                <p class="leading-relaxed opacity-90">Smz 7 mz 5 c 17 Las Américas</p>
+                <p class="leading-relaxed opacity-90">Casa de la moneda</p>
+            </div>
+
+            <div class="flex flex-col items-start text-left">
+                <h4 class="font-bold text-lg mb-4 text-white tracking-widest uppercase">Contacto</h4>
+                <p class="leading-relaxed opacity-90"><i class="fa-brands fa-whatsapp mr-2"></i> 3117150356</p>
+                <p class="leading-relaxed opacity-90"><i class="fa-solid fa-phone mr-2"></i> 3163980459</p>
+                <a href="mailto:luzmarinar883@gmail.com" class="hover:text-gray-200 dark:hover:text-red-400 transition mt-1 opacity-90">
+                    <i class="fa-solid fa-envelope mr-2"></i>
+                    luzmarinar883@gmail.com
+                </a>
+            </div>
+
         </div>
-        <div class="flex flex-col items-start text-left">
-            <h4 class="font-bold text-lg mb-4 text-white tracking-widest uppercase">Ubicación</h4>
-            <p class="leading-relaxed opacity-90">Smz 7 mz 5 c 17 Las Américas</p>
-            <p class="leading-relaxed opacity-90">Casa de la moneda</p>
+
+        <div class="text-center mt-12 pt-6 border-t border-white/20 dark:border-gray-600 text-xs opacity-75">
+            &copy; 1998 - 2026 Tienda Nueva. Todos los derechos reservados.
         </div>
-        <div class="flex flex-col items-start text-left">
-            <h4 class="font-bold text-lg mb-4 text-white tracking-widest uppercase">Contacto</h4>
-            <p class="leading-relaxed opacity-90"><i class="fa-brands fa-whatsapp mr-2"></i> 3117150356</p>
-            <p class="leading-relaxed opacity-90"><i class="fa-solid fa-phone mr-2"></i> 3163980459</p>
-            <a href="mailto:luzmarinar883@gmail.com" class="hover:text-gray-200 dark:hover:text-red-400 transition mt-1 opacity-90">
-                <i class="fa-solid fa-envelope mr-2"></i> luzmarinar883@gmail.com
+    </footer>
+
+    <!-- =====================================
+         CENTRO DE AYUDA CONTEXTUAL
+    ====================================== -->
+
+    <button id="tn-help-launcher"
+            type="button"
+            aria-label="Abrir centro de ayuda"
+            aria-controls="tn-help-drawer"
+            aria-expanded="false">
+        <i class="fa-solid fa-question"></i>
+    </button>
+
+    <div id="tn-help-overlay" aria-hidden="true"></div>
+
+    <aside id="tn-help-drawer" aria-hidden="true">
+
+        <div class="tn-help-head">
+            <div class="tn-help-head-row">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-red-100">
+                        TIENDA NUEVA
+                    </p>
+
+                    <h2 class="text-xl font-bold mt-1">
+                        Centro de ayuda
+                    </h2>
+
+                    <p class="text-xs text-red-100 mt-1">
+                        Encuentra ayuda para utilizar el sistema.
+                    </p>
+                </div>
+
+                <button id="tn-help-close"
+                        type="button"
+                        class="tn-help-close"
+                        aria-label="Cerrar centro de ayuda">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="tn-help-search-wrap">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+
+                <input id="tn-help-search"
+                       type="search"
+                       placeholder="Buscar en el centro de ayuda..."
+                       autocomplete="off">
+            </div>
+        </div>
+
+        <div class="tn-help-scroll">
+
+            <p class="tn-help-section-title" id="tn-help-current-label">
+                Ayuda de esta sección
+            </p>
+
+            <div id="tn-help-current"></div>
+
+            <p class="tn-help-section-title" id="tn-help-other-label">
+                Explorar otras secciones
+            </p>
+
+            <div id="tn-help-sections"></div>
+
+            <div id="tn-help-empty">
+                No encontramos resultados. Prueba con otra palabra.
+            </div>
+
+        </div>
+
+        <div class="tn-help-footer">
+            <a class="tn-help-manual-link" href="{% url 'manual_usuario' %}">
+                <i class="fa-solid fa-book-open"></i>
+                Abrir manual completo
             </a>
         </div>
-    </div>
-    <div class="text-center mt-12 pt-6 border-t border-white/20 dark:border-gray-600 text-xs opacity-75">
-        &copy; 1998 - 2026 Tienda Nueva. Todos los derechos reservados.
-    </div>
-</footer>
 
-    <!-- LÓGICA JAVASCRIPT -->
+    </aside>
+
+    <!-- =====================================
+         JAVASCRIPT
+    ====================================== -->
+
     <script>
-        // 1. SIDEBAR Y ANIMACIÓN HAMBURGUESA
+        // 1. SIDEBAR Y MENÚ
+
         const sidebar = document.getElementById('sidebar');
         const openBtn = document.getElementById('open-sidebar');
         const closeBtn = document.getElementById('close-sidebar');
@@ -315,21 +955,24 @@
         function openSidebar() {
             sidebar.classList.remove('-translate-x-full');
             backdrop.classList.remove('hidden');
-            hamburgerIcon.classList.add('is-open'); 
-            document.body.style.overflow = 'hidden'; 
+            hamburgerIcon.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
         }
+
         function closeSidebar() {
             sidebar.classList.add('-translate-x-full');
             backdrop.classList.add('hidden');
-            hamburgerIcon.classList.remove('is-open'); 
-            document.body.style.overflow = ''; 
+            hamburgerIcon.classList.remove('is-open');
+            document.body.style.overflow = '';
         }
 
-        if(openBtn) openBtn.addEventListener('click', openSidebar);
-        if(closeBtn) closeBtn.addEventListener('click', closeSidebar);
-        if(backdrop) backdrop.addEventListener('click', closeSidebar);
+        if (openBtn) openBtn.addEventListener('click', openSidebar);
+        if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+        if (backdrop) backdrop.addEventListener('click', closeSidebar);
 
-        // 2. ACORDEÓN DE PERFIL ANIMADO
+
+        // 2. ACORDEÓN DEL PERFIL
+
         const profileBtn = document.getElementById('profile-btn');
         const profileContent = document.getElementById('profile-content');
         const profileChevron = document.getElementById('profile-chevron');
@@ -337,11 +980,16 @@
         if (profileBtn && profileContent) {
             profileBtn.addEventListener('click', () => {
                 profileContent.classList.toggle('open');
-                profileChevron.classList.toggle('rotate-180');
+
+                if (profileChevron) {
+                    profileChevron.classList.toggle('rotate-180');
+                }
             });
         }
 
+
         // 3. NOTIFICACIONES
+
         const notifBtn = document.getElementById('notification-btn');
         const notifDropdown = document.getElementById('notification-dropdown');
         const notifList = document.getElementById('notif-list');
@@ -351,34 +999,49 @@
 
         const MAX_VISIBLE_NOTIFS = 3;
         const EXPIRATION_MS = 5 * 60 * 1000;
+
         const isAdmin = {% if user.is_authenticated and user.is_staff %}true{% else %}false{% endif %};
 
         let allNotifs = [];
+
         try {
             allNotifs = JSON.parse(localStorage.getItem('tienda_notifs') || '[]');
         } catch (e) {}
 
         const djangoMessages = [
             {% for message in messages %}
-                { text: "{{ message|escapejs }}", tags: "{{ message.tags|escapejs }}", timestamp: Date.now() },
+                {
+                    text: "{{ message|escapejs }}",
+                    tags: "{{ message.tags|escapejs }}",
+                    timestamp: Date.now()
+                },
             {% endfor %}
         ];
 
         let validNewMessages = djangoMessages.filter(msg => {
             if (isAdmin) return true;
-            return !msg.text.toLowerCase().includes('stock') && !msg.text.toLowerCase().includes('producto agregado');
+
+            return !msg.text.toLowerCase().includes('stock') &&
+                   !msg.text.toLowerCase().includes('producto agregado');
         });
 
         if (validNewMessages.length > 0) {
             allNotifs = [...validNewMessages, ...allNotifs];
+
             try {
                 localStorage.setItem('tienda_notifs', JSON.stringify(allNotifs));
             } catch (e) {}
         }
 
         function cleanAndRender() {
+            if (!notifList || !notifEmpty || !badge || !notifMoreText) return;
+
             const now = Date.now();
-            allNotifs = allNotifs.filter(n => (now - (n.timestamp || now)) < EXPIRATION_MS);
+
+            allNotifs = allNotifs.filter(n =>
+                (now - (n.timestamp || now)) < EXPIRATION_MS
+            );
+
             try {
                 localStorage.setItem('tienda_notifs', JSON.stringify(allNotifs));
             } catch (e) {}
@@ -397,7 +1060,7 @@
             badge.innerText = allNotifs.length > 9 ? '9+' : allNotifs.length;
 
             const displayNotifs = allNotifs.slice(0, MAX_VISIBLE_NOTIFS);
-            
+
             displayNotifs.forEach(notif => {
                 let icon = 'fa-circle-exclamation';
                 let iconColor = 'text-red-600 dark:text-red-400';
@@ -409,6 +1072,7 @@
                     iconColor = 'text-green-600 dark:text-green-400';
                     bgColor = 'bg-green-50 dark:bg-green-950/30';
                     borderColor = 'border-green-500';
+
                 } else if (notif.tags === 'warning') {
                     icon = 'fa-triangle-exclamation';
                     iconColor = 'text-yellow-600 dark:text-yellow-400';
@@ -418,14 +1082,21 @@
 
                 notifList.innerHTML += `
                     <div class="relative p-3.5 border-b border-gray-100 dark:border-gray-800 flex gap-3 hover:bg-red-50/50 dark:hover:bg-gray-800/50 transition-colors">
+
                         <div class="absolute left-0 top-0 bottom-0 w-1 ${borderColor}"></div>
+
                         <div class="shrink-0 w-8 h-8 rounded-full ${bgColor} flex items-center justify-center shadow-sm">
                             <i class="fa-solid ${icon} ${iconColor} text-sm"></i>
                         </div>
+
                         <div class="flex-1 min-w-0 pr-1">
-                            <p class="text-[13px] font-medium leading-snug text-gray-800 dark:text-gray-200">${notif.text}</p>
+                            <p class="text-[13px] font-medium leading-snug text-gray-800 dark:text-gray-200">
+                                ${notif.text}
+                            </p>
+
                             <p class="text-[10px] font-bold text-gray-400 dark:text-gray-500 mt-1 flex items-center gap-1">
-                                <i class="fa-regular fa-clock"></i> Hace un momento
+                                <i class="fa-regular fa-clock"></i>
+                                Hace un momento
                             </p>
                         </div>
                     </div>
@@ -434,50 +1105,419 @@
 
             if (allNotifs.length > MAX_VISIBLE_NOTIFS) {
                 notifMoreText.classList.remove('hidden');
+
                 const restantes = allNotifs.length - MAX_VISIBLE_NOTIFS;
-                notifMoreText.innerText = `Y ${restantes} notificacione${restantes === 1 ? '' : 's'} más que no se vieron...`;
+
+                notifMoreText.innerText =
+                    `Y ${restantes} notificacione${restantes === 1 ? '' : 's'} más que no se vieron...`;
             }
         }
 
         if (notifBtn && notifDropdown) {
-            notifBtn.addEventListener('click', (e) => { 
-                e.stopPropagation(); 
-                notifDropdown.classList.toggle('hidden'); 
+            notifBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                notifDropdown.classList.toggle('hidden');
             });
         }
 
         document.addEventListener('click', (e) => {
-            if (notifDropdown && !notifDropdown.contains(e.target) && !notifBtn.contains(e.target)) {
+            if (
+                notifDropdown &&
+                notifBtn &&
+                !notifDropdown.contains(e.target) &&
+                !notifBtn.contains(e.target)
+            ) {
                 notifDropdown.classList.add('hidden');
             }
         });
 
         cleanAndRender();
 
-        // 5. TEMA OSCURO / CLARO
+
+        // 4. TEMA CLARO Y OSCURO
+
         const htmlElement = document.documentElement;
         const themeIcon = document.getElementById('theme-icon');
         const themeText = document.getElementById('theme-text');
 
         function applyThemeIcons() {
             const isDark = htmlElement.classList.contains('dark');
+
             if (themeIcon) {
                 themeIcon.classList.toggle('fa-moon', !isDark);
                 themeIcon.classList.toggle('fa-sun', isDark);
             }
-            if (themeText) themeText.textContent = isDark ? 'Modo Claro' : 'Modo Oscuro';
+
+            if (themeText) {
+                themeText.textContent = isDark ? 'Modo Claro' : 'Modo Oscuro';
+            }
         }
 
         document.getElementById('theme-toggle')?.addEventListener('click', () => {
             const isDark = htmlElement.classList.contains('dark');
+
             if (isDark) {
-                htmlElement.classList.remove('dark'); htmlElement.classList.add('light'); localStorage.setItem('theme', 'light');
+                htmlElement.classList.remove('dark');
+                htmlElement.classList.add('light');
+                localStorage.setItem('theme', 'light');
             } else {
-                htmlElement.classList.remove('light'); htmlElement.classList.add('dark'); localStorage.setItem('theme', 'dark');
+                htmlElement.classList.remove('light');
+                htmlElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
             }
+
             applyThemeIcons();
         });
+
         applyThemeIcons();
+
+
+        // 5. CENTRO DE AYUDA CONTEXTUAL
+
+        (function () {
+
+            const launcher = document.getElementById('tn-help-launcher');
+            const drawer = document.getElementById('tn-help-drawer');
+            const overlay = document.getElementById('tn-help-overlay');
+            const helpCloseBtn = document.getElementById('tn-help-close');
+            const search = document.getElementById('tn-help-search');
+
+            const currentContainer = document.getElementById('tn-help-current');
+            const sectionsContainer = document.getElementById('tn-help-sections');
+            const empty = document.getElementById('tn-help-empty');
+
+            if (!launcher || !drawer || !overlay || !currentContainer || !sectionsContainer || !search || !helpCloseBtn) {
+                return;
+            }
+
+            const helpSections = [
+
+                {
+                    id: 'informacion',
+                    title: 'Información de la tienda',
+                    icon: 'fa-store',
+                    routes: ['informacion_tienda'],
+                    match: ['informacion'],
+                    content: `
+                        <p>En esta sección puedes consultar la información general de Tienda Nueva y el carrusel de imágenes.</p>
+                        <ul>
+                            <li>Si tienes permisos y aparecen las opciones, puedes agregar imágenes, eliminarlas o cambiar su orden.</li>
+                            <li>Usa el menú lateral para regresar al catálogo o a las demás secciones.</li>
+                        </ul>
+                    `
+                },
+
+                {
+                    id: 'catalogo',
+                    title: 'Catálogo',
+                    icon: 'fa-tags',
+                    routes: ['catalogo_productos'],
+                    match: ['catalogo'],
+                    content: `
+                        <p>El catálogo permite consultar los productos disponibles en la tienda.</p>
+                        <ul>
+                            <li>Usa el buscador para localizar un producto por su nombre.</li>
+                            <li>Filtra por categoría cuando necesites reducir los resultados.</li>
+                            <li>Abre un producto para consultar su descripción, precio y unidad de medida.</li>
+                        </ul>
+                    `
+                },
+
+                {
+                    id: 'productos',
+                    title: 'Productos e inventario',
+                    icon: 'fa-box-open',
+                    routes: ['lista_productos'],
+                    match: ['productos'],
+                    content: `
+                        <p>Esta sección permite administrar los productos y sus existencias.</p>
+                        <ul>
+                            <li>Usa la opción de nuevo producto para registrar sus datos, categoría, precio, unidad, descripción e imagen.</li>
+                            <li>Desde el listado puedes editar la información de un producto.</li>
+                            <li>Las opciones de aumentar o disminuir stock permiten ajustar las existencias.</li>
+                            <li>Al registrar una venta desde la opción correspondiente, el sistema descuenta las unidades del inventario.</li>
+                        </ul>
+                    `
+                },
+
+                {
+                    id: 'categorias',
+                    title: 'Categorías',
+                    icon: 'fa-layer-group',
+                    routes: ['lista_categorias'],
+                    match: ['categorias'],
+                    content: `
+                        <p>Las categorías sirven para organizar los productos y facilitar su búsqueda en el catálogo.</p>
+                        <ul>
+                            <li>Registra una categoría con un nombre claro.</li>
+                            <li>Modifica sus datos desde las opciones del listado.</li>
+                            <li>Antes de eliminar una categoría, verifica si está relacionada con productos.</li>
+                        </ul>
+                    `
+                },
+
+                {
+                    id: 'consumos',
+                    title: 'Consumos del personal',
+                    icon: 'fa-chart-pie',
+                    routes: ['ver_consumo', 'agregar_consumo', 'detalle_consumo'],
+                    match: ['consumo'],
+                    content: `
+                        <p>Los consumos registran productos utilizados por el personal y descuentan las cantidades correspondientes del inventario.</p>
+                        <ul>
+                            <li>Para crear un registro, selecciona a la persona, agrega productos y cantidades y guarda.</li>
+                            <li>Puedes buscar registros y filtrar por fechas.</li>
+                            <li>Abre el detalle para revisar los productos incluidos.</li>
+                            <li>Al eliminar un consumo desde la opción disponible, las cantidades se devuelven al inventario.</li>
+                        </ul>
+                    `
+                },
+
+                {
+                    id: 'proveedores',
+                    title: 'Proveedores',
+                    icon: 'fa-truck',
+                    routes: ['proveedores', 'nuevo_proveedor', 'editar_proveedor'],
+                    match: ['proveedor'],
+                    content: `
+                        <p>Administra los datos de las empresas proveedoras y sus visitas.</p>
+                        <ul>
+                            <li>Registra el nombre de la empresa, NIT, persona de contacto, teléfono y correo.</li>
+                            <li>Puedes añadir dirección y programar una visita.</li>
+                            <li>Desde la tarjeta del proveedor puedes registrar visitas de tipo pedido o entrega.</li>
+                            <li>Desactivar oculta temporalmente al proveedor; Activar lo devuelve al listado.</li>
+                        </ul>
+                    `
+                },
+
+                {
+                    id: 'grupos',
+                    title: 'Grupos y usuarios',
+                    icon: 'fa-user-shield',
+                    routes: ['grupos'],
+                    match: ['grupo', 'usuario'],
+                    content: `
+                        <p>Esta sección permite organizar usuarios en grupos y administrar permisos.</p>
+                        <ul>
+                            <li>Revisa el grupo al que pertenece cada usuario.</li>
+                            <li>Agrega o retira usuarios de los grupos según corresponda.</li>
+                            <li>Asigna únicamente los permisos necesarios para las tareas de cada persona.</li>
+                        </ul>
+                    `
+                },
+
+                {
+                    id: 'salidas',
+                    title: 'Salidas de inventario',
+                    icon: 'fa-arrow-right-from-bracket',
+                    routes: ['lista_salidas'],
+                    match: ['salida'],
+                    content: `
+                        <p>Las salidas permiten registrar mercancía que deja de formar parte del inventario.</p>
+                        <ul>
+                            <li>Indica los productos y las cantidades correspondientes.</li>
+                            <li>Selecciona el motivo de la salida.</li>
+                            <li>Cuando el formulario lo permita, puedes adjuntar una fotografía como evidencia.</li>
+                        </ul>
+                    `
+                },
+
+                {
+                    id: 'informe',
+                    title: 'Reporte de ingresos',
+                    icon: 'fa-chart-line',
+                    routes: ['informe_ingresos'],
+                    match: ['informe', 'ingresos'],
+                    content: `
+                        <p>El reporte permite consultar los ingresos de la tienda y revisar la información por periodos.</p>
+                        <ul>
+                            <li>Selecciona las fechas que deseas consultar.</li>
+                            <li>Revisa los resultados que muestra el sistema para el periodo elegido.</li>
+                        </ul>
+                    `
+                },
+
+                {
+                    id: 'notificaciones',
+                    title: 'Notificaciones',
+                    icon: 'fa-bell',
+                    routes: ['ver_notificaciones'],
+                    match: ['notificacion'],
+                    content: `
+                        <p>Las notificaciones muestran avisos del sistema, como confirmaciones y mensajes relacionados con las operaciones.</p>
+                        <ul>
+                            <li>La campana de la barra superior muestra avisos recientes.</li>
+                            <li>Los avisos emergentes se conservan durante unos minutos en el navegador.</li>
+                            <li>Usa “Ver historial completo” para abrir la página de notificaciones.</li>
+                        </ul>
+                    `
+                },
+
+                {
+                    id: 'manual',
+                    title: 'Manual y preguntas frecuentes',
+                    icon: 'fa-book-open',
+                    routes: ['manual_usuario'],
+                    match: ['manual'],
+                    content: `
+                        <p>El manual completo reúne los primeros pasos, los roles, el catálogo, la administración y las preguntas frecuentes.</p>
+                        <p>Usa el botón inferior de este panel para abrirlo en una página completa.</p>
+                    `
+                },
+
+                {
+                    id: 'general',
+                    title: 'Información general',
+                    icon: 'fa-circle-info',
+                    routes: ['home'],
+                    match: ['home'],
+                    content: `
+                        <p>Para comenzar, inicia sesión con tu usuario y contraseña. Si no recuerdas la contraseña, utiliza la opción de recuperación disponible en el acceso.</p>
+                        <ul>
+                            <li>Abre el menú de las tres líneas para acceder a las secciones disponibles.</li>
+                            <li>En la parte inferior del menú puedes cambiar entre modo claro y oscuro.</li>
+                            <li>Desde tu perfil puedes consultar tu rol, editar tus datos y cerrar sesión.</li>
+                            <li>Las opciones visibles dependen de los permisos asignados a tu cuenta.</li>
+                        </ul>
+                    `
+                }
+
+            ];
+
+            const routeName = (document.body.dataset.helpPage || '').toLowerCase();
+            const path = window.location.pathname.toLowerCase();
+
+            let currentId = helpSections.find(section =>
+                section.routes.includes(routeName)
+            )?.id;
+
+            if (!currentId) {
+                currentId = helpSections.find(section =>
+                    section.match.some(term => path.includes(term))
+                )?.id;
+            }
+
+            if (!currentId) {
+                currentId = 'general';
+            }
+
+            function cardMarkup(section, isCurrent) {
+
+                return `
+                    <details class="tn-help-card ${isCurrent ? 'is-current' : ''}"
+                             data-help-card="${section.id}"
+                             ${isCurrent ? 'open' : ''}>
+
+                        <summary>
+                            <span class="tn-help-icon">
+                                <i class="fa-solid ${section.icon}"></i>
+                            </span>
+
+                            <span>${section.title}</span>
+
+                            ${isCurrent ? '<span class="tn-help-pill">Estás aquí</span>' : ''}
+
+                            <i class="fa-solid fa-chevron-down tn-help-chevron"></i>
+                        </summary>
+
+                        <div class="tn-help-card-body">
+                            ${section.content}
+                        </div>
+
+                    </details>
+                `;
+            }
+
+            function render(query = '') {
+
+                const q = query.trim().toLocaleLowerCase('es');
+
+                const matching = helpSections.filter(section => {
+
+                    const text = (
+                        section.title + ' ' +
+                        section.content.replace(/<[^>]*>/g, ' ')
+                    ).toLocaleLowerCase('es');
+
+                    return text.includes(q);
+                });
+
+                const current = matching.find(section =>
+                    section.id === currentId
+                );
+
+                const others = matching.filter(section =>
+                    section.id !== currentId
+                );
+
+                currentContainer.innerHTML = current
+                    ? cardMarkup(current, true)
+                    : '';
+
+                sectionsContainer.innerHTML = others
+                    .map(section => cardMarkup(section, false))
+                    .join('');
+
+                const currentLabel = document.getElementById('tn-help-current-label');
+                const otherLabel = document.getElementById('tn-help-other-label');
+
+                currentLabel.style.display = current ? '' : 'none';
+                otherLabel.style.display = others.length ? '' : 'none';
+
+                empty.style.display = matching.length ? 'none' : 'block';
+            }
+
+            function openHelp() {
+
+                drawer.classList.add('is-open');
+                overlay.classList.add('is-open');
+
+                drawer.setAttribute('aria-hidden', 'false');
+                overlay.setAttribute('aria-hidden', 'false');
+
+                launcher.setAttribute('aria-expanded', 'true');
+
+                document.body.style.overflow = 'hidden';
+
+                render(search.value);
+
+                setTimeout(() => search.focus(), 120);
+            }
+
+            function closeHelp() {
+
+                drawer.classList.remove('is-open');
+                overlay.classList.remove('is-open');
+
+                drawer.setAttribute('aria-hidden', 'true');
+                overlay.setAttribute('aria-hidden', 'true');
+
+                launcher.setAttribute('aria-expanded', 'false');
+
+                document.body.style.overflow = '';
+
+                launcher.focus();
+            }
+
+            launcher.addEventListener('click', openHelp);
+            helpCloseBtn.addEventListener('click', closeHelp);
+            overlay.addEventListener('click', closeHelp);
+
+            search.addEventListener('input', () => {
+                render(search.value);
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
+                    closeHelp();
+                }
+            });
+
+            render();
+
+        })();
+
     </script>
+
 </body>
 </html>
