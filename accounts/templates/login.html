@@ -1,324 +1,446 @@
 <!DOCTYPE html>
-<html lang="es" class="light h-full">
+{% load static %}
+<html lang="es" class="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión - MiTienda</title>
-
-    {% load static %}
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            red: '#b91c1c',
-                            darkred: '#7f1d1d',
-                            hoverred: '#991b1b',
-                            darkbg: '#0f0f0f',
-                            darknav: '#1a1a1a',
-                            darkcard: '#1e1e1e',
-                        }
-                    },
-                    keyframes: {
-                        shine: {
-                            '100%': { left: '125%' }
-                        }
-                    },
-                    animation: {
-                        'shine': 'shine 1.5s ease-in-out infinite'
-                    }
-                }
-            }
-        }
-    </script>
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
+    <title>Iniciar sesión - Tienda Nueva</title>
+    <link rel="icon" href="{% static 'img/logo.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Caveat:wght@600;700&display=swap">
 
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-
-        input:-webkit-autofill,
-        input:-webkit-autofill:hover,
-        input:-webkit-autofill:focus,
-        input:-webkit-autofill:active {
-            -webkit-text-fill-color: #0f172a !important;
-            caret-color: #0f172a;
-            -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
-            box-shadow: 0 0 0 1000px #ffffff inset !important;
-            transition: background-color 9999s ease-in-out 0s;
-        }
-
-        .dark input:-webkit-autofill,
-        .dark input:-webkit-autofill:hover,
-        .dark input:-webkit-autofill:focus,
-        .dark input:-webkit-autofill:active {
-            -webkit-text-fill-color: #ffffff !important;
-            caret-color: #ffffff;
-            -webkit-box-shadow: 0 0 0 1000px #2a2a2a inset !important;
-            box-shadow: 0 0 0 1000px #2a2a2a inset !important;
-        }
-    </style>
-
+    <!-- El tema se pone antes de pintar la página, así no parpadea -->
     <script>
         (function () {
             try {
-                const saved = localStorage.getItem('theme');
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                const html = document.documentElement;
-
-                if (saved === 'dark' || (!saved && prefersDark)) {
-                    html.classList.add('dark');
-                    html.classList.remove('light');
-                } else {
-                    html.classList.remove('dark');
-                    html.classList.add('light');
-                }
+                var t = localStorage.getItem('theme');
+                var oscuro = t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', oscuro);
+                document.documentElement.classList.toggle('light', !oscuro);
             } catch (e) {}
         })();
     </script>
 
-    <link rel="stylesheet" href="{% static 'css/centro_ayuda.css' %}">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        :root {
+            --page: #faf4ec; --card: #ffffff; --ink: #1c1917; --muted: #6b645e; --line: #e7dcd8; --well: #f6f1ef;
+            --red: #b91c1c; --red-2: #7f1d1d; --link: #b91c1c; --soft: #fdeceb; --toldo-b: #ffffff;
+        }
+        .dark {
+            --page: #0f0f0f; --card: #1a1918; --ink: #f5f5f4; --muted: #a8a29e; --line: #34302d; --well: #242221;
+            --link: #f87171; --soft: #2b1816; --toldo-b: #f1ebe7;
+        }
+        html, body { margin: 0; min-height: 100%; }
+        body {
+            min-height: 100dvh; font-family: "Archivo", Verdana, Tahoma, sans-serif; color: var(--ink); background: var(--page);
+            -webkit-font-smoothing: antialiased; transition: background-color .3s, color .3s;
+        }
+        a { color: inherit; }
+        .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+        /* ---------- Botón de tema (redondo, arriba a la derecha) ---------- */
+        .tema {
+            position: fixed; top: 1rem; right: 1rem; z-index: 20;
+            display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
+            color: #fff; background: rgba(28, 25, 23, .35); border: 0; border-radius: 50%; cursor: pointer;
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); transition: transform .3s, background-color .2s;
+        }
+        .tema:hover { background: rgba(28, 25, 23, .55); transform: rotate(18deg); }
+        .tema svg { width: 1.2rem; height: 1.2rem; }
+        .tema .sol { display: none; }
+        .dark .tema .sol { display: block; }
+        .dark .tema .luna { display: none; }
+        .tema:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        @media (min-width: 960px) { .tema { color: var(--ink); background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 .5rem 1rem -.5rem rgba(0, 0, 0, .3); } .tema:hover { background: var(--well); } }
+
+        /* ---------- Armazón: vitrina (foto) + mostrador (formulario) ---------- */
+        .marco { min-height: 100dvh; display: flex; flex-direction: column; }
+        @media (min-width: 960px) { .marco { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); } }
+
+        .vitrina {
+            position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; min-height: 17rem;
+            padding: 4.25rem 1.25rem 4.75rem; color: #fff; overflow: hidden;
+            background:
+                /* celular: la foto se oscurece hacia abajo, donde van las letras, para que se lean bien */
+                linear-gradient(180deg, rgba(28, 25, 23, .35) 0%, rgba(28, 25, 23, .05) 20%, rgba(60, 9, 9, .72) 46%, rgba(45, 7, 7, .9) 68%, rgba(45, 7, 7, .94) 100%),
+                url("{% static 'img/fondo_tienda.webp' %}") 50% 40% / cover no-repeat, #7f1d1d;
+        }
+        .vitrina > * { position: relative; }
+        .volver {
+            position: absolute; top: 1rem; left: 1rem;
+            display: inline-flex; align-items: center; gap: .45rem; height: 2.75rem; padding: 0 1rem 0 .6rem;
+            font-size: .875rem; font-weight: 800; text-decoration: none; color: #fff;
+            background: rgba(28, 25, 23, .45); border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45);
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background-color .2s;
+        }
+        .volver svg { width: 1.1rem; height: 1.1rem; }
+        .volver:hover { background: rgba(28, 25, 23, .7); }
+        .volver:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+        /* ---------- La marca sobre la foto ---------- */
+        .marca { display: flex; align-items: center; gap: .9rem; }
+        .marca img { width: 4rem; height: 4rem; border-radius: 50%; box-shadow: 0 0 0 .25rem rgba(255, 255, 255, .9), 0 1rem 2rem -.5rem rgba(0, 0, 0, .6); }
+        .marca b { display: block; font-size: 2.1rem; font-weight: 800; font-stretch: 115%; letter-spacing: -.035em; line-height: .95; text-shadow: 0 2px 12px rgba(0, 0, 0, .45); }
+        .marca small { display: block; margin-top: .3rem; font-size: .875rem; font-weight: 600; opacity: .95; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+        .vitrina__txt { display: none; }
+
+        @media (min-width: 960px) {
+            /* en el computador, la marca y el saludo van arriba (debajo de «Volver a la tienda») */
+            .vitrina {
+                min-height: 100dvh; justify-content: flex-start; padding: 7.5rem 3.5rem 3.5rem;
+                background:
+                    linear-gradient(180deg, rgba(45, 7, 7, .92) 0%, rgba(60, 9, 9, .78) 24%, rgba(69, 10, 10, .45) 46%, rgba(28, 25, 23, .08) 72%, rgba(28, 25, 23, .15) 100%),
+                    url("{% static 'img/fondo_tienda.webp' %}") 50% 40% / cover no-repeat, #7f1d1d;
+            }
+            .volver { top: 2rem; left: 2.5rem; }
+            .marca img { width: 5.5rem; height: 5.5rem; }
+            .marca b { font-size: 3.5rem; }
+            .marca small { font-size: 1rem; }
+            .vitrina__txt { display: block; max-width: 30rem; margin: 2rem 0 0; font-size: 1.125rem; line-height: 1.5; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+            .vitrina__txt strong { display: block; margin-bottom: .4rem; font-size: clamp(1.75rem, .9rem + 1.2vw, 2.25rem); line-height: 1; font-weight: 800; font-stretch: 108%; letter-spacing: -.025em; }
+        }
+
+        /* ---------- Mostrador: la tarjeta con el toldo de la tienda ---------- */
+        .mostrador { position: relative; z-index: 2; flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 0 .9rem 2rem; margin-top: -3.25rem; }
+        @media (min-width: 960px) { .mostrador { align-items: center; margin-top: 0; padding: 5rem 2.5rem 3rem; } }
+
+        .tarjeta { position: relative; width: 100%; max-width: 27rem; padding-top: 2.6rem; }
+        /* el toldo: rayas rojas y blancas (como el del logo) con el borde de ondas */
+        .toldo {
+            position: absolute; top: 0; left: -.6rem; right: -.6rem; height: 3.85rem; z-index: 1;
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, .16) 0 .55rem, transparent .55rem, transparent 60%, rgba(127, 29, 29, .12) 100%),
+                repeating-linear-gradient(90deg, var(--red) 0 2.5rem, var(--toldo-b) 2.5rem 5rem) 50% 0;
+            border-radius: 1.1rem 1.1rem 0 0;
+            -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 1.25rem) no-repeat, radial-gradient(circle at 50% 0, #000 1.24rem, transparent 1.26rem) 0 100% / 2.5rem 1.25rem repeat-x;
+                    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 1.25rem) no-repeat, radial-gradient(circle at 50% 0, #000 1.24rem, transparent 1.26rem) 0 100% / 2.5rem 1.25rem repeat-x;
+        }
+        .toldo-sombra { position: absolute; top: 0; left: -.6rem; right: -.6rem; height: 3.85rem; z-index: 1; filter: drop-shadow(0 1.5px 0 rgba(127, 29, 29, .35)) drop-shadow(0 .6rem .6rem rgba(69, 10, 10, .25)); }
+        .toldo-sombra .toldo { left: 0; right: 0; }
+        .tarjeta__in {
+            position: relative; padding: 2.75rem 1.4rem 1.6rem;
+            background: var(--card); border-radius: 0 0 1.75rem 1.75rem;
+            box-shadow: 0 2rem 3rem -2rem rgba(69, 10, 10, .45), 0 0 0 1px rgba(127, 29, 29, .06);
+        }
+        .dark .tarjeta__in { box-shadow: 0 0 0 1px var(--line), 0 2rem 3rem -2rem rgba(0, 0, 0, .9); }
+        @media (min-width: 480px) { .tarjeta__in { padding: 3rem 2.25rem 2rem; } }
+
+        .eti { margin: 0; font-size: .75rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--link); }
+        h1 { margin: .45rem 0 0; font-size: clamp(2rem, 1.4rem + 2.2vw, 2.6rem); line-height: 1; font-weight: 800; font-stretch: 110%; letter-spacing: -.03em; }
+        .intro { margin: .6rem 0 1.5rem; line-height: 1.45; color: var(--muted); }
+
+        .aviso { display: flex; gap: .65rem; margin: 0 0 1.25rem; padding: .85rem 1rem; font-size: .9375rem; font-weight: 700; line-height: 1.35; color: var(--ink); background: var(--soft); border-radius: 1rem 1rem 1rem .3rem; }
+        .aviso::before { content: "!"; flex: none; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; font-size: .8125rem; font-weight: 900; color: #fff; background: var(--red); border-radius: 50%; }
+
+        .campo { margin-bottom: 1rem; }
+        .campo label { display: block; margin: 0 0 .4rem .2rem; font-size: .8125rem; font-weight: 800; }
+        .caja {
+            display: flex; align-items: center; gap: .65rem; height: 3.35rem; padding: 0 .5rem 0 1rem;
+            background: var(--well); border: 2px solid transparent; border-radius: 1.1rem; transition: border-color .15s, background-color .15s;
+        }
+        .caja:focus-within { border-color: var(--red); background: var(--card); }
+        .dark .caja:focus-within { border-color: #f87171; }
+        .caja > svg { flex: none; width: 1.15rem; height: 1.15rem; color: var(--muted); }
+        .caja input { flex: 1; min-width: 0; height: 100%; padding: 0; font: inherit; font-size: 1rem; font-weight: 600; color: var(--ink); background: transparent; border: 0; outline: 0; }
+        .caja input::placeholder { color: var(--muted); font-weight: 400; opacity: .8; }
+        .caja input:-webkit-autofill { -webkit-text-fill-color: var(--ink); -webkit-box-shadow: 0 0 0 100px var(--well) inset; transition: background-color 9999s; }
+        .ojo { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; color: var(--muted); background: transparent; border: 0; border-radius: .8rem; cursor: pointer; }
+        .ojo:hover { color: var(--ink); background: var(--line); }
+        .ojo svg { width: 1.15rem; height: 1.15rem; }
+        .ojo .abierto { display: none; }
+        .ojo[aria-pressed="true"] .abierto { display: block; }
+        .ojo[aria-pressed="true"] .cerrado { display: none; }
+        .ojo:focus-visible { outline: 3px solid var(--red); outline-offset: 1px; }
+
+        .fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin: .25rem 0 1.4rem; }
+        .recordar { position: relative; display: inline-flex; align-items: center; gap: .55rem; font-size: .875rem; font-weight: 700; cursor: pointer; }
+        .recordar input { position: absolute; opacity: 0; pointer-events: none; }
+        .recordar i { position: relative; width: 2.5rem; height: 1.5rem; border-radius: 999px; background: var(--line); transition: background-color .2s; }
+        .recordar i::after { content: ""; position: absolute; left: .2rem; top: .2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+        .recordar input:checked + i { background: var(--red); }
+        .recordar input:checked + i::after { transform: translateX(1rem); }
+        .recordar input:focus-visible + i { outline: 3px solid var(--red); outline-offset: 2px; }
+        .olvido { font-size: .875rem; font-weight: 700; color: var(--link); text-decoration: none; }
+        .olvido:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+        .entrar {
+            display: flex; align-items: center; justify-content: space-between; width: 100%; height: 3.6rem; padding: 0 .5rem 0 1.5rem;
+            font: inherit; font-size: 1.0625rem; font-weight: 800; color: #fff; background: var(--red); border: 0; border-radius: 999px; cursor: pointer;
+            box-shadow: 0 1rem 1.5rem -1rem rgba(185, 28, 28, .95); transition: background-color .15s, transform .15s;
+        }
+        .entrar span { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; color: var(--red); background: #fff; transition: transform .25s; }
+        .entrar span svg { width: 1.15rem; height: 1.15rem; }
+        .entrar:hover { background: var(--red-2); transform: translateY(-1px); }
+        .entrar:hover span { transform: translateX(3px); }
+        .entrar:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+
+        .nuevo { margin: 1.5rem 0 0; padding-top: 1.25rem; text-align: center; border-top: 2px dashed var(--line); }
+        .nuevo p { margin: 0 0 .65rem; font-size: .875rem; color: var(--muted); }
+        .nuevo a {
+            display: inline-flex; align-items: center; gap: .5rem; height: 2.9rem; padding: 0 1.4rem;
+            font-size: .9375rem; font-weight: 800; text-decoration: none; color: var(--ink); border-radius: 999px; box-shadow: inset 0 0 0 2px var(--line);
+            transition: background-color .15s, box-shadow .15s;
+        }
+        .nuevo a:hover { background: var(--well); box-shadow: inset 0 0 0 2px var(--red); }
+        .pie { margin: 1.25rem 0 0; text-align: center; font-size: .8125rem; color: var(--muted); }
+
+        /* el enlace de abajo es una etiqueta de precio (como las de categorías) */
+        .nuevo a {
+            position: relative; display: inline-flex; align-items: center; height: 2.9rem; padding: 0 2.5rem 0 1.25rem; box-shadow: none;
+            font-size: .9375rem; font-weight: 800; text-decoration: none; color: #fff; background: var(--red);
+            border-radius: .75rem 0 0 .75rem; clip-path: polygon(0 0, calc(100% - 1.15rem) 0, 100% 50%, calc(100% - 1.15rem) 100%, 0 100%);
+            transition: background-color .15s, transform .2s;
+        }
+        .nuevo a::after { content: ""; position: absolute; right: 1.2rem; top: 50%; width: .5rem; height: .5rem; margin-top: -.25rem; border-radius: 50%; background: var(--card); }
+        .nuevo a:hover { background: var(--red-2); box-shadow: none; transform: rotate(-2deg); }
+        .nuevo a:focus-visible { background: #450a0a; text-decoration: underline; text-underline-offset: 3px; }
+        .fiado { display: block; margin-top: .2rem; font-family: "Caveat", "Segoe Print", cursive; font-size: 1.3rem; font-weight: 700; color: var(--link); transform: rotate(-2deg); }
+        /* ==========================================================
+           Sin scroll: todo cabe en la pantalla
+           ========================================================== */
+        /* el botón de tema va sobre la foto, al lado de «Volver a la tienda» */
+        .tema { position: absolute; top: 1rem; right: 1rem; color: #fff; background: rgba(28, 25, 23, .45); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); }
+        .tema:hover { background: rgba(28, 25, 23, .7); }
+        .vitrina__pie { display: none; }
+
+        /* celular: todo más compacto para que el login quepa sin bajar */
+        @media (max-width: 959px) {
+            .vitrina { min-height: 13.5rem; padding-bottom: 4.5rem; }
+            .marca { gap: .7rem; }
+            .marca img { width: 3.25rem; height: 3.25rem; }
+            .marca b { font-size: 1.75rem; }
+            .marca small { margin-top: .2rem; font-size: .8125rem; }
+            .mostrador { padding-bottom: .75rem; }
+            .tarjeta__in { padding: 2.5rem 1.25rem 1.25rem; }
+            h1 { font-size: 2rem; }
+            .intro { display: none; }
+            .eti + h1 { margin-bottom: 1.1rem; }
+            .campo { margin-bottom: .8rem; }
+            .caja { height: 3.1rem; }
+            .fila { flex-wrap: nowrap; gap: .5rem; margin: .1rem 0 1rem; }
+            .recordar, .olvido { font-size: .8125rem; white-space: nowrap; }
+            .entrar { height: 3.3rem; }
+            .nuevo { display: flex; align-items: center; justify-content: center; gap: .75rem; margin-top: 1.1rem; padding-top: 1rem; }
+            .nuevo p { margin: 0; }
+            .pie { margin-top: .75rem; }
+            .fiado { font-size: 1.15rem; }
+        }
+
+        /* computador: la página mide lo mismo que la pantalla */
+        @media (min-width: 960px) {
+            .marco { height: 100dvh; min-height: 0; }
+            .vitrina { min-height: 0; height: 100dvh; }
+            .tema { top: 2rem; right: 2rem; color: #fff; background: rgba(28, 25, 23, .45); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); }
+            .tema:hover { background: rgba(28, 25, 23, .7); }
+            .mostrador { padding: 1rem 2rem; }
+            .tarjeta { padding-top: 2.35rem; }
+            .toldo-sombra, .toldo-sombra .toldo { height: 3.5rem; }
+            .tarjeta__in { padding: 2.4rem 2.25rem 1.5rem; }
+            h1 { font-size: 2.3rem; }
+            .intro { margin: .4rem 0 1.1rem; }
+            .campo { margin-bottom: .8rem; }
+            .campo label { margin-bottom: .3rem; }
+            .caja { height: 3.05rem; }
+            .fila { margin: .1rem 0 1rem; }
+            .entrar { height: 3.3rem; }
+            .entrar span { width: 2.4rem; height: 2.4rem; }
+            .nuevo { display: flex; align-items: center; justify-content: center; gap: .9rem; margin-top: 1.1rem; padding-top: 1rem; }
+            .nuevo p { margin: 0; }
+            .pie { display: none; }
+            /* la nota del fiado pasa abajo de la foto */
+            .vitrina__pie { display: block; margin: auto 0 0; font-size: .8125rem; font-weight: 600; opacity: .9; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+            .vitrina__pie .fiado { margin-top: .15rem; font-size: 1.6rem; color: #fff; transform: rotate(-2deg); transform-origin: left; }
+        }
+        /* pantallas bajitas (portátil pequeño): un poco más apretado */
+        @media (min-width: 960px) and (max-height: 660px) {
+            .eti { display: none; }
+            h1 { font-size: 2.05rem; }
+            .tarjeta__in { padding-top: 2.1rem; padding-bottom: 1.25rem; }
+            .intro { margin-bottom: .9rem; }
+            .caja { height: 2.85rem; }
+            .campo { margin-bottom: .65rem; }
+            .entrar { height: 3.1rem; }
+            .nuevo { margin-top: .9rem; padding-top: .8rem; }
+        }
+        /* celulares bajitos: un poco más apretado */
+        @media (max-width: 959px) and (max-height: 700px) {
+            .vitrina { min-height: 11rem; padding-top: 3.75rem; padding-bottom: 4.25rem; }
+            .marca img { width: 2.75rem; height: 2.75rem; }
+            .marca b { font-size: 1.5rem; }
+            .marca small { display: none; }
+            .tarjeta { padding-top: 2.2rem; }
+            .toldo-sombra, .toldo-sombra .toldo { height: 3.3rem; }
+            .tarjeta__in { padding-top: 2.1rem; padding-bottom: 1rem; }
+            .eti { display: none; }
+            h1 { font-size: 1.8rem; }
+            .eti + h1, h1 { margin-bottom: .9rem; }
+            .caja { height: 2.9rem; }
+            .campo { margin-bottom: .65rem; }
+            .entrar { height: 3.1rem; }
+            .nuevo { margin-top: .85rem; padding-top: .8rem; }
+            .pie { margin-top: .5rem; font-size: .75rem; }
+            .fiado { font-size: 1.05rem; }
+        }
+        /* botón principal: del tamaño de su texto y centrado */
+        .entrar { width: fit-content; min-width: 11rem; margin-inline: auto; gap: 1.1rem; padding: 0 .45rem 0 1.75rem; }
+        .acciones { justify-content: center; }
+        .acciones .entrar { flex: none; margin-inline: 0; }
+        @media (max-width: 959px) {
+            .acciones { display: flex; flex-direction: column; align-items: center; }
+        }
+
+        /* ---------- Celular: la foto llena el espacio que sobra (sin franja vacía abajo) ---------- */
+        @media (max-width: 959px) {
+            .marco { min-height: 100dvh; }
+            .vitrina { flex: 1 0 auto; justify-content: flex-end; }
+            .mostrador { flex: none; padding-bottom: .9rem; }
+        }
+
+        @media (max-width: 959px) {
+            .nuevo { flex-wrap: wrap; justify-content: center; gap: .5rem .75rem; text-align: center; }
+            .nuevo p { white-space: nowrap; }
+            .nuevo a { white-space: nowrap; }
+        }
+
+        @media (max-width: 959px) and (max-height: 680px) {
+            .tarjeta > .pie { display: none; }
+            .mostrador { padding-bottom: .6rem; }
+        }
+
+        /* ==========================================================
+           Animación al pasar entre login, registro y recuperar:
+           la tarjeta (con su toldo) se agranda o se achica en medio segundo
+           y la foto se acomoda a su nuevo tamaño. Funciona en Chrome, Edge,
+           Brave y Safari. En los demás navegadores la página cambia normal.
+           ========================================================== */
+        @view-transition { navigation: auto; }
+        /* cada parte se anima por separado para que nada salga doble */
+        .vitrina { view-transition-name: foto; }
+        .marca { view-transition-name: marca; }
+        .vitrina__txt { view-transition-name: saludo; }
+        .vitrina__pie { view-transition-name: pie-foto; }
+        .volver { view-transition-name: volver; }
+        .tema { view-transition-name: tema; }
+        .tarjeta { view-transition-name: tarjeta; }
+        .toldo-sombra { view-transition-name: toldo; }
+        ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+
+        /* la foto solo cambia de tamaño */
+        ::view-transition-old(foto) { display: none; }
+        ::view-transition-new(foto) { height: 100%; object-fit: cover; animation: none; }
+
+        /* la tarjeta es una ventana que se abre: el fondo crece y el contenido nuevo aparece encima */
+        ::view-transition-image-pair(tarjeta) { overflow: clip; border-radius: 0 0 1.75rem 1.75rem; background: linear-gradient(transparent 2.4rem, var(--card) 2.4rem); }
+        ::view-transition-old(tarjeta),
+        ::view-transition-new(tarjeta) { height: 100%; object-fit: none; object-position: 0 0; }
+        ::view-transition-old(tarjeta) { animation: .15s ease-in both vt-sale; }
+        ::view-transition-new(tarjeta) { animation: .3s .22s cubic-bezier(.22, .8, .3, 1) both vt-entra; }
+
+        /* el toldo se estira con la tarjeta */
+        ::view-transition-image-pair(toldo) { overflow: clip; }
+        ::view-transition-old(toldo),
+        ::view-transition-new(toldo) { height: 100%; object-fit: none; object-position: 50% 0; }
+
+        /* el saludo cambia de texto sin encimarse */
+        ::view-transition-old(saludo) { animation: .15s ease-in both vt-sale; }
+        ::view-transition-new(saludo) { animation: .3s .2s ease-out both vt-entra; }
+
+        ::view-transition-old(root),
+        ::view-transition-new(root) { animation-duration: .3s; }
+        @keyframes vt-sale { to { opacity: 0; } }
+        @keyframes vt-entra { from { opacity: 0; transform: translateY(.5rem); } }
+        @media (prefers-reduced-motion: reduce) {
+            ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+        }
+    </style>
 </head>
-
-<body class="h-full bg-slate-100 dark:bg-brand-darkbg text-slate-800 dark:text-slate-100 selection:bg-brand-red selection:text-white overflow-x-hidden min-h-screen relative flex items-center justify-center transition-colors duration-500">
-
-    <!-- FONDO -->
-    <div class="fixed inset-0 w-full h-full z-0 overflow-hidden pointer-events-none">
-        <div class="w-full h-full bg-cover bg-center opacity-95 transition-opacity duration-700 scale-105"
-            style="background-image: url('{% get_media_prefix %}fondo_tienda.jpeg');">
-        </div>
-
-        <div class="absolute inset-0 bg-white/40 dark:bg-black/40 backdrop-blur-[1px] transition-colors duration-500"></div>
-    </div>
-
-    <!-- BOTÓN DE TEMA -->
-    <div class="fixed top-4 right-4 sm:top-6 sm:right-6 z-50">
-        <button
-            id="themeToggleBtn"
-            onclick="toggleTheme()"
-            type="button"
-            class="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4.5 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-extrabold border border-slate-300 dark:border-white/20 bg-white/90 dark:bg-black/50 text-slate-800 dark:text-white hover:bg-white dark:hover:bg-black/70 backdrop-blur-xl shadow-2xl transition-all cursor-pointer group"
-        >
-            <i id="themeIcon" class="fa-solid fa-moon text-brand-red group-hover:rotate-12 transition-transform"></i>
-            <span id="themeText">Modo Oscuro</span>
-        </button>
-    </div>
-
-    <!-- CONTENEDOR PRINCIPAL -->
-    <div class="relative z-10 h-[100dvh] lg:h-auto lg:min-h-screen w-full flex flex-col lg:flex-row items-center justify-between px-5 pt-16 pb-3 sm:px-12 sm:pt-20 lg:p-20 max-w-7xl mx-auto gap-4 lg:gap-12 overflow-hidden lg:overflow-visible">
-
-        <!-- COLUMNA IZQUIERDA -->
-        <div class="w-full lg:w-1/2 space-y-3 lg:space-y-6 lg:my-auto text-center lg:text-left shrink-0">
-
-            <div class="flex items-center justify-center lg:justify-start gap-3.5 group cursor-default">
-                <div class="relative w-10 h-10 lg:w-12 lg:h-12 rounded-full p-0.5 bg-gradient-to-tr from-brand-red to-red-500 shadow-xl flex items-center justify-center shrink-0">
-                    <div class="absolute inset-0 rounded-full bg-brand-red/40 blur-md group-hover:bg-brand-red/70 transition-all"></div>
-                    <div class="w-full h-full rounded-full overflow-hidden bg-brand-darkbg flex items-center justify-center relative z-10">
-                        <img src="{% get_media_prefix %}logo.png" alt="Logo" class="w-full h-full object-cover">
-                    </div>
-                </div>
-
-                <span class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight drop-shadow-md">
-                    MiTienda<span class="text-brand-red">.</span>
-                </span>
-            </div>
-
-            <div class="space-y-2 lg:space-y-3">
-                <h1 class="text-4xl sm:text-7xl font-black text-slate-900 dark:text-white tracking-tight drop-shadow-md leading-none">
-                    <span class="text-brand-red">¡</span>Bienvenido<span class="text-brand-red">!</span>
-                </h1>
-
-                <p class="text-sm sm:text-lg font-medium text-slate-700 dark:text-slate-100 tracking-wide drop-shadow-md max-w-md mx-auto lg:mx-0">
-                    Que tengas un excelente recorrido visitando nuestra plataforma...
-                </p>
-            </div>
-
-            <div class="hidden lg:block pt-2">
-                <a href="{% url 'informacion_tienda' %}" class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white/80 dark:bg-white/20 hover:bg-white backdrop-blur-xl border border-slate-300 dark:border-white/30 text-xs font-extrabold text-slate-800 dark:text-white shadow-xl hover:border-brand-red/50 transition-all active:scale-95">
-                    <i class="fa-solid fa-arrow-left text-[10px]"></i>
-                    <span>Volver a la tienda</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- COLUMNA DERECHA: LOGIN -->
-        <div class="w-full lg:w-[460px] shrink-0 lg:my-auto min-h-0 flex-1 lg:flex-none flex items-start lg:items-center justify-center">
-            <div class="relative w-full max-h-full overflow-y-auto p-5 sm:p-10 rounded-[2rem] bg-white/80 dark:bg-brand-darkbg/55 backdrop-blur-xl border border-slate-300/80 dark:border-white/15 shadow-[0_25px_60px_rgba(0,0,0,0.2)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.6)] space-y-4 lg:space-y-6 transition-all duration-500">
-
-                {% if error %}
-                <div class="p-3.5 rounded-2xl bg-red-500/15 border border-brand-red/60 text-red-700 dark:text-red-200 text-xs flex items-center gap-2.5 shadow-lg">
-                    <i class="fa-solid fa-circle-exclamation text-brand-red text-base shrink-0"></i>
-                    <p class="font-bold leading-tight">{{ error }}</p>
-                </div>
-                {% endif %}
-
-                <form method="POST" action="{% url 'login' %}" class="space-y-4 lg:space-y-5">
-                    {% csrf_token %}
-
-                    <div class="space-y-1.5">
-                        <label for="email" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-wider pl-1">
-                            Correo Electrónico
-                        </label>
-
-                        <div class="relative flex items-center">
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                placeholder="ejemplo@correo.com"
-                                autocomplete="email"
-                                required
-                                class="w-full h-12 px-4 rounded-2xl bg-white dark:bg-white/10 border border-slate-300 dark:border-white/20 text-slate-900 dark:text-white text-xs sm:text-sm font-medium placeholder:text-slate-400 focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/40 shadow-inner transition-all"
-                            >
-                        </div>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label for="password" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-wider pl-1">
-                            Contraseña
-                        </label>
-
-                        <div class="relative flex items-center">
-                            <input
-                                type="password"
-                                id="password"
-                                name="password"
-                                placeholder="••••••••"
-                                autocomplete="current-password"
-                                required
-                                class="w-full h-12 px-4 pr-11 rounded-2xl bg-white dark:bg-white/10 border border-slate-300 dark:border-white/20 text-slate-900 dark:text-white text-xs sm:text-sm font-medium placeholder:text-slate-400 focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-brand-red/40 shadow-inner transition-all"
-                            >
-
-                            <button
-                                type="button"
-                                onclick="togglePasswordVisibility()"
-                                class="absolute right-4 text-slate-500 dark:text-slate-300 hover:text-brand-red transition-colors focus:outline-none cursor-pointer"
-                                title="Mostrar / Ocultar contraseña"
-                            >
-                                <i id="eyeIcon" class="fa-solid fa-eye-slash text-xs sm:text-sm"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center pt-1">
-                        <label class="flex items-center gap-2.5 cursor-pointer select-none group">
-                            <input
-                                type="checkbox"
-                                id="remember"
-                                name="remember"
-                                class="w-4 h-4 rounded border-slate-400 dark:border-white/30 bg-white dark:bg-white/10 text-brand-red focus:ring-brand-red/30 cursor-pointer"
-                            >
-
-                            <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
-                                Recordarme
-                            </span>
-                        </label>
-                    </div>
-
-                    <div class="pt-1 lg:pt-2">
-                        <button
-                            type="submit"
-                            class="relative overflow-hidden w-full h-12 bg-gradient-to-r from-brand-red via-red-600 to-brand-hoverred hover:opacity-95 text-white font-black text-xs sm:text-sm uppercase tracking-widest rounded-2xl shadow-xl shadow-brand-red/40 active:scale-[0.99] flex items-center justify-center gap-2.5 transition-all cursor-pointer group"
-                        >
-                            <span class="absolute top-0 -left-full w-1/2 h-full bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12 group-hover:animate-shine pointer-events-none"></span>
-
-                            <span>INICIAR SESIÓN</span>
-                            <i class="fa-solid fa-arrow-right text-xs sm:text-sm group-hover:translate-x-1 transition-transform"></i>
-                        </button>
-                    </div>
-
-                    <div class="text-center">
-                        <a href="{% url 'recuperar_password' %}" class="text-sm text-brand-red hover:text-brand-darkred dark:hover:text-red-400 transition">
-                            ¿Olvidaste tu contraseña?
-                        </a>
-                    </div>
-                </form>
-
-                <div class="pt-4 space-y-2 text-center text-xs border-t border-slate-300/80 dark:border-white/15">
-                    <p class="text-slate-700 dark:text-slate-300">
-                        ¿No tienes una cuenta?
-                        <a href="{% url 'registro' %}" class="font-extrabold text-slate-900 dark:text-white hover:text-brand-red underline transition-colors ml-1">
-                            Regístrate aquí
-                        </a>
-                    </p>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- PIE MÓVIL -->
-        <div class="lg:hidden shrink-0 w-full flex items-center justify-between gap-3">
-            <a href="{% url 'informacion_tienda' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 dark:bg-white/20 backdrop-blur-xl border border-slate-300 dark:border-white/30 text-xs font-extrabold text-slate-800 dark:text-white shadow-xl active:scale-95 transition-all">
-                <i class="fa-solid fa-arrow-left text-[10px]"></i>
-                <span>Volver a la tienda</span>
+<body>
+    <div class="marco">
+        <section class="vitrina" aria-label="Tienda Nueva">
+            <a class="volver" href="{% url 'informacion_tienda' %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                Volver a la tienda
             </a>
+            <button type="button" class="tema" id="tema" aria-label="Cambiar entre modo claro y oscuro">
+        <svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>
+        <svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+            <div class="marca">
+                <img src="{% static 'img/logo.png' %}" alt="">
+                <div><b>Tienda Nueva</b><small>Tu tienda de confianza</small></div>
+            </div>
+            <p class="vitrina__txt"><strong>¡Qué bueno verte!</strong>Entra para vender, revisar el inventario y cerrar la caja del día.</p>
+            <p class="vitrina__pie">&copy; {% now "Y" %} Tienda Nueva<span class="fiado">Hoy no se fía, mañana sí</span></p>
+        </section>
 
-            <span class="text-[11px] font-bold text-slate-800 dark:text-slate-100 drop-shadow-md">
-                &copy; {% now "Y" %} MiTienda Inc.
-            </span>
-        </div>
+        <main class="mostrador">
+            <div class="tarjeta">
+                <div class="toldo-sombra" aria-hidden="true"><div class="toldo"></div></div>
+                <div class="tarjeta__in">
+                    <p class="eti">Iniciar sesión</p>
+                    <h1>Entra a tu tienda</h1>
+                    <p class="intro">Usa el correo y la contraseña con los que te registraste.</p>
 
+                    {% if error %}<p class="aviso" role="alert">{{ error }}</p>{% endif %}
+
+                    <form method="POST" action="{% url 'login' %}">
+                        {% csrf_token %}
+                        <div class="campo">
+                            <label for="email">Correo electrónico</label>
+                            <div class="caja">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
+                                <input type="email" id="email" name="email" placeholder="ejemplo@correo.com" autocomplete="email" required>
+                            </div>
+                        </div>
+                        <div class="campo">
+                            <label for="password">Contraseña</label>
+                            <div class="caja">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+                                <input type="password" id="password" name="password" placeholder="Tu contraseña" autocomplete="current-password" required>
+                                <button type="button" class="ojo" id="ojo" aria-pressed="false" aria-label="Mostrar la contraseña">
+                                    <svg class="cerrado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0112 5c5 0 9 4.5 10 7a12 12 0 01-3 4.2M6.6 6.6C4.3 8 2.7 10.2 2 12c1 2.5 5 7 10 7 1.6 0 3.1-.5 4.4-1.2"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>
+                                    <svg class="abierto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="fila">
+                            <label class="recordar"><input type="checkbox" id="remember" name="remember"><i aria-hidden="true"></i>Recordarme</label>
+                            <a class="olvido" href="{% url 'recuperar_password' %}">¿Olvidaste tu contraseña?</a>
+                        </div>
+
+                        <button type="submit" class="entrar">
+                            Entrar
+                            <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                        </button>
+                    </form>
+
+                    <div class="nuevo">
+                        <p>¿Primera vez aquí?</p>
+                        <a href="{% url 'registro' %}">Crear una cuenta</a>
+                    </div>
+                </div>
+                <p class="pie">&copy; {% now "Y" %} Tienda Nueva<span class="fiado">Hoy no se fía, mañana sí</span></p>
+            </div>
+        </main>
     </div>
 
-    <!-- SCRIPTS -->
     <script>
-        function togglePasswordVisibility() {
-            const passwordInput = document.getElementById('password');
-            const eyeIcon = document.getElementById('eyeIcon');
-
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                eyeIcon.className = 'fa-solid fa-eye text-xs sm:text-sm text-brand-red';
-            } else {
-                passwordInput.type = 'password';
-                eyeIcon.className = 'fa-solid fa-eye-slash text-xs sm:text-sm';
-            }
-        }
-
-        function updateThemeUI() {
-            const isDark = document.documentElement.classList.contains('dark');
-            const icon = document.getElementById('themeIcon');
-            const text = document.getElementById('themeText');
-
-            if (isDark) {
-                icon.className = 'fa-solid fa-sun text-yellow-400';
-                text.textContent = 'Modo Claro';
-            } else {
-                icon.className = 'fa-solid fa-moon text-brand-red';
-                text.textContent = 'Modo Oscuro';
-            }
-        }
-
-        function toggleTheme() {
-            const html = document.documentElement;
-
-            if (html.classList.contains('dark')) {
-                html.classList.remove('dark');
-                html.classList.add('light');
-                localStorage.setItem('theme', 'light');
-            } else {
-                html.classList.remove('light');
-                html.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
-            }
-
-            updateThemeUI();
-        }
-
-        document.addEventListener('DOMContentLoaded', updateThemeUI);
+        document.getElementById('tema').addEventListener('click', function () {
+            var oscuro = !document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', oscuro);
+            document.documentElement.classList.toggle('light', !oscuro);
+            try { localStorage.setItem('theme', oscuro ? 'dark' : 'light'); } catch (e) {}
+        });
+        document.getElementById('ojo').addEventListener('click', function () {
+            var campo = document.getElementById('password'), ver = campo.type === 'password';
+            campo.type = ver ? 'text' : 'password';
+            this.setAttribute('aria-pressed', ver ? 'true' : 'false');
+            this.setAttribute('aria-label', ver ? 'Ocultar la contraseña' : 'Mostrar la contraseña');
+        });
     </script>
-
-    {% include 'layouts/_centro_ayuda.html' %}
-
 </body>
 </html>

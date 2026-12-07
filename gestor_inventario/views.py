@@ -1,20 +1,29 @@
 import json
+import logging
 
 from datetime import timedelta
 
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 from django.http import HttpResponse, JsonResponse
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.db.models import Q, Sum, Count
+from django.db import transaction
+from django.db.models import Q, Sum, Count, F
+from django.db.models.functions import Lower
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme, urlencode
+from django.core.paginator import Paginator
 from django.contrib import messages
 
-from django.utils.dateparse import parse_date
+from django.utils.dateparse import parse_date, parse_time
 
-from .models import (Proveedor, VisitaProveedor, ImagenCarrusel, ConsumoPersonal, DetalleConsumo)
-from productos.models import Producto
+from .models import (Proveedor, VisitaProveedor, DiaFijoProveedor, ImagenCarrusel, ConsumoPersonal, DetalleConsumo, Notificacion)
+from .templatetags.campana import con_leida, POCAS_UNIDADES
+from productos.models import Producto, Categoria
 from accounts.views import es_superadmin as es_admin
+
+logger = logging.getLogger(__name__)
 
 # =========================================================
 
@@ -94,20 +103,44 @@ def _tipo_valido(valor):
     return valor if valor in TIPOS_VISITA_VALIDOS else VisitaProveedor.ENTREGA
 
 
+class _VisitaFija:
+    """Visita que sale de los días fijos del proveedor (no se guarda, se calcula)."""
+    fijo = True
+
+    def __init__(self, proveedor, fecha, tipo):
+        self.proveedor = proveedor
+        self.fecha = fecha
+        self.tipo = tipo
+        self.id = f"f{proveedor.id}{fecha:%m%d}{tipo[0]}"
+
+    def get_tipo_display(self):
+        return 'Pedido' if self.tipo == VisitaProveedor.PEDIDO else 'Entrega'
+
+
+DIAS_ADELANTE = 14  # cuántos días hacia adelante se calculan los días fijos
+
+
 def _preparar(queryset, hoy):
     """
     Convierte el queryset en lista y le agrega a cada proveedor:
-    - proximas_visitas: todas las visitas con fecha >= hoy, ordenadas por fecha.
+    - proximas_visitas: visitas agendadas y las de sus días fijos, con fecha >= hoy, ordenadas.
     - siguiente_visita: la primera de ellas, o None.
     - visitas_hoy: las visitas cuya fecha es hoy.
     - tiene_visita_hoy: True si el proveedor llega hoy.
     """
     lista = list(queryset)
     for proveedor in lista:
-        proximas = sorted(
-            (v for v in proveedor.visitas.all() if v.fecha >= hoy),
-            key=lambda v: v.fecha
-        )
+        proximas = [v for v in proveedor.visitas.all() if v.fecha >= hoy]
+        ya = {(v.fecha, v.tipo) for v in proximas}
+        for dia in proveedor.dias_fijos.all():
+            for i in range(DIAS_ADELANTE):
+                fecha = hoy + timedelta(days=i)
+                for tipo, semana in ((VisitaProveedor.PEDIDO, dia.dia_pedido), (VisitaProveedor.ENTREGA, dia.dia_entrega)):
+                    if fecha.weekday() == semana and (fecha, tipo) not in ya:
+                        ya.add((fecha, tipo))
+                        proximas.append(_VisitaFija(proveedor, fecha, tipo))
+        # el mismo día va primero el pedido y después la entrega
+        proximas.sort(key=lambda v: (v.fecha, v.tipo != VisitaProveedor.PEDIDO))
         proveedor.proximas_visitas = proximas
         proveedor.siguiente_visita = proximas[0] if proximas else None
         proveedor.visitas_hoy = [v for v in proximas if v.fecha == hoy]
@@ -115,12 +148,43 @@ def _preparar(queryset, hoy):
     return lista
 
 
+def _leer_extra(request):
+    """Lee del formulario la forma de pedido, la página, el horario y las parejas de días fijos."""
+    forma = request.POST.get('forma_pedido', '')
+    if forma not in {valor for valor, _ in Proveedor.FORMAS_PEDIDO}:
+        forma = Proveedor.VISITA
+    pagina = request.POST.get('pagina_pedidos', '').strip()
+    if pagina and not pagina.startswith(('http://', 'https://')):
+        pagina = 'https://' + pagina
+    desde = parse_time(request.POST.get('entrega_desde', '') or '') if request.POST.get('entrega_desde') else None
+    hasta = parse_time(request.POST.get('entrega_hasta', '') or '') if request.POST.get('entrega_hasta') else None
+    if desde and hasta and hasta < desde:
+        desde, hasta = hasta, desde
+    parejas = []
+    for p, e in zip(request.POST.getlist('dia_pedido'), request.POST.getlist('dia_entrega')):
+        if p.isdigit() and e.isdigit() and int(p) < 7 and int(e) < 7 and (int(p), int(e)) not in parejas:
+            parejas.append((int(p), int(e)))
+    return {
+        'forma_pedido': forma,
+        'pagina_pedidos': pagina if forma == Proveedor.PAGINA else '',
+        'entrega_desde': desde,
+        'entrega_hasta': hasta,
+    }, parejas
+
+
+def _guardar_parejas(proveedor, parejas):
+    proveedor.dias_fijos.all().delete()
+    DiaFijoProveedor.objects.bulk_create(
+        [DiaFijoProveedor(proveedor=proveedor, dia_pedido=p, dia_entrega=e) for p, e in parejas]
+    )
+
+
 @login_required
 @user_passes_test(es_admin)
 def mostrar_proveedores(request):
     query = request.GET.get('q', '').strip()
 
-    proveedores = Proveedor.objects.prefetch_related('visitas').order_by('nombre_empresa')
+    proveedores = Proveedor.objects.prefetch_related('visitas', 'dias_fijos').order_by('nombre_empresa')
 
     if query:
         proveedores = proveedores.filter(
@@ -134,12 +198,13 @@ def mostrar_proveedores(request):
     activos = _preparar(proveedores.filter(activo=True), hoy)
     inactivos = _preparar(proveedores.filter(activo=False), hoy)
 
-    # Avisos emergentes: proveedores activos que llegan hoy (sin importar la búsqueda)
-    visitas_hoy = (
-        VisitaProveedor.objects
-        .filter(fecha=hoy, proveedor__activo=True)
-        .select_related('proveedor')
-        .order_by('proveedor__nombre_empresa')
+    # Avisos de hoy: proveedores activos que vienen hoy (agendados o por sus días fijos), sin importar la búsqueda
+    todos = activos if not query else _preparar(
+        Proveedor.objects.filter(activo=True).prefetch_related('visitas', 'dias_fijos'), hoy
+    )
+    visitas_hoy = sorted(
+        (v for p in todos for v in p.visitas_hoy),
+        key=lambda v: (v.proveedor.nombre_empresa, v.tipo != VisitaProveedor.PEDIDO)
     )
 
     datos = {
@@ -151,6 +216,28 @@ def mostrar_proveedores(request):
     }
 
     return render(request, 'proveedores/lista.html', datos)
+
+
+def _contexto_form(request, proveedor):
+    """Datos para dibujar el formulario: los días de la semana, las horas y las parejas ya guardadas o escritas."""
+    if request.method == 'POST':
+        parejas = [(p, e) for p, e in zip(request.POST.getlist('dia_pedido'), request.POST.getlist('dia_entrega'))]
+    elif proveedor:
+        parejas = [(str(d.dia_pedido), str(d.dia_entrega)) for d in proveedor.dias_fijos.all()]
+    else:
+        parejas = []
+    horas = []
+    for h in range(5, 21):
+        for m in (0, 30):
+            valor = f"{h:02d}:{m:02d}"
+            sufijo = 'a. m.' if h < 12 else 'p. m.'
+            horas.append((valor, f"{(h - 1) % 12 + 1}:{m:02d} {sufijo}"))
+    return {
+        'dias_semana': DiaFijoProveedor.DIAS,
+        'parejas': parejas,
+        'horas': horas,
+        'formas_pedido': Proveedor.FORMAS_PEDIDO,
+    }
 
 
 @login_required
@@ -170,6 +257,7 @@ def nuevo_proveedor(request):
         direccion = request.POST.get('direccion', '').strip()
         fecha_visita_texto = request.POST.get('fecha_visita', '').strip()
         tipo_visita = _tipo_valido(request.POST.get('tipo_visita'))
+        extra, parejas = _leer_extra(request)
 
         datos_form = request.POST
 
@@ -194,7 +282,9 @@ def nuevo_proveedor(request):
                     telefono=telefono,
                     email=email,
                     direccion=direccion or None,
+                    **extra,
                 )
+                _guardar_parejas(proveedor, parejas)
 
                 if fecha_visita:
                     VisitaProveedor.objects.create(
@@ -209,6 +299,7 @@ def nuevo_proveedor(request):
         request,
         'proveedores/registro_y_edicion.html',
         {
+            **_contexto_form(request, None),
             'error_nit': error_nit,
             'error_campos': error_campos,
             'error_fecha': error_fecha,
@@ -220,7 +311,10 @@ def nuevo_proveedor(request):
 @login_required
 @user_passes_test(es_admin)
 def editar_proveedor(request, id):
-    proveedor = get_object_or_404(Proveedor, id=id)
+    proveedor = Proveedor.objects.filter(id=id).first()
+    if proveedor is None:
+        messages.info(request, 'Ese proveedor ya no existe.')
+        return redirect('proveedores')
 
     # Un proveedor desactivado solo se puede volver a activar, no editar.
     if not proveedor.activo:
@@ -237,6 +331,7 @@ def editar_proveedor(request, id):
         telefono = request.POST.get('telefono', '').strip()
         email = request.POST.get('correo', '').strip()
         direccion = request.POST.get('direccion', '').strip()
+        extra, parejas = _leer_extra(request)
 
         datos_form = request.POST
 
@@ -253,7 +348,10 @@ def editar_proveedor(request, id):
             proveedor.telefono = telefono
             proveedor.email = email
             proveedor.direccion = direccion or None
+            for campo, valor in extra.items():
+                setattr(proveedor, campo, valor)
             proveedor.save()
+            _guardar_parejas(proveedor, parejas)
 
             return redirect('proveedores')
 
@@ -261,6 +359,7 @@ def editar_proveedor(request, id):
         request,
         'proveedores/registro_y_edicion.html',
         {
+            **_contexto_form(request, proveedor),
             'proveedor': proveedor,
             'error_nit': error_nit,
             'error_campos': error_campos,
@@ -273,7 +372,11 @@ def editar_proveedor(request, id):
 @user_passes_test(es_admin)
 @require_POST
 def eliminar_proveedor(request, id):
-    proveedor = get_object_or_404(Proveedor, id=id)
+    proveedor = Proveedor.objects.filter(id=id).first()
+    if proveedor is None:
+        # Ya no existe (por ejemplo, se tocó dos veces «Eliminar»): se vuelve a la lista sin error
+        messages.info(request, 'Ese proveedor ya no existe.')
+        return redirect('proveedores')
     proveedor.delete()
     return redirect('proveedores')
 
@@ -282,7 +385,11 @@ def eliminar_proveedor(request, id):
 @user_passes_test(es_admin)
 @require_POST
 def desactivar_proveedor(request, id):
-    proveedor = get_object_or_404(Proveedor, id=id)
+    proveedor = Proveedor.objects.filter(id=id).first()
+    if proveedor is None:
+        # Ya no existe (por ejemplo, se tocó dos veces «Eliminar»): se vuelve a la lista sin error
+        messages.info(request, 'Ese proveedor ya no existe.')
+        return redirect('proveedores')
     proveedor.activo = False
     proveedor.save(update_fields=['activo'])
     return redirect('proveedores')
@@ -292,7 +399,11 @@ def desactivar_proveedor(request, id):
 @user_passes_test(es_admin)
 @require_POST
 def activar_proveedor(request, id):
-    proveedor = get_object_or_404(Proveedor, id=id)
+    proveedor = Proveedor.objects.filter(id=id).first()
+    if proveedor is None:
+        # Ya no existe (por ejemplo, se tocó dos veces «Eliminar»): se vuelve a la lista sin error
+        messages.info(request, 'Ese proveedor ya no existe.')
+        return redirect('proveedores')
     proveedor.activo = True
     proveedor.save(update_fields=['activo'])
     return redirect('proveedores')
@@ -302,7 +413,11 @@ def activar_proveedor(request, id):
 @user_passes_test(es_admin)
 @require_POST
 def agregar_visita_proveedor(request, id):
-    proveedor = get_object_or_404(Proveedor, id=id)
+    proveedor = Proveedor.objects.filter(id=id).first()
+    if proveedor is None:
+        # Ya no existe (por ejemplo, se tocó dos veces «Eliminar»): se vuelve a la lista sin error
+        messages.info(request, 'Ese proveedor ya no existe.')
+        return redirect('proveedores')
     fecha_texto = request.POST.get('fecha', '').strip()
     fecha = parse_date(fecha_texto)
     tipo = _tipo_valido(request.POST.get('tipo_visita'))
@@ -381,95 +496,89 @@ def ver_consumo(request):
         'ver_todos': ver_todos,
     })
 
+class _ConsumoInvalido(Exception):
+    """Algo del consumo no sirve: se deshace todo (inventario incluido) y se avisa con este mensaje."""
+
+
 @login_required
 @user_passes_test(es_admin)
 def agregar_consumo(request):
     if request.method == 'POST':
         try:
             payload = json.loads(request.body)
-            persona_id = payload.get('persona_id')
-            fecha = payload.get('fecha') or timezone.localdate().isoformat()
-            items = payload.get('items', [])
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return JsonResponse({'ok': False, 'error': 'Datos inválidos.'}, status=400)
 
-            if not persona_id:
-                return JsonResponse(
-                    {'ok':False, 'error' : 'Debes seleccionar a una persona.'},
-                    status=400
-                )
+        persona_id = payload.get('persona_id')
+        if persona_id not in ConsumoPersonal.Personas.values:
+            return JsonResponse({'ok': False, 'error': 'Debes seleccionar a una persona.'}, status=400)
 
-            consumo = ConsumoPersonal.objects.create(
-                persona=persona_id,
-                fecha=fecha,
-                total=0,
-                activo=True
-            )
+        hoy = timezone.localdate()
+        fecha = parse_date(str(payload.get('fecha') or '')) or hoy
+        if fecha > hoy:
+            return JsonResponse({'ok': False, 'error': 'La fecha del consumo no puede ser futura.'}, status=400)
 
-            total = 0
-            for item in items:
-                producto_id = item.get('producto_id')
+        # Se juntan los renglones del mismo producto (si llega dos veces, se suma la cantidad)
+        cantidades = {}
+        for item in payload.get('items') or []:
+            try:
+                producto_id = int(item.get('producto_id'))
                 cantidad = int(item.get('cantidad', 0))
-                if cantidad <= 0:
-                    continue
+            except (TypeError, ValueError, AttributeError):
+                continue
+            if cantidad > 0:
+                cantidades[producto_id] = cantidades.get(producto_id, 0) + cantidad
+        if not cantidades:
+            return JsonResponse({'ok': False, 'error': 'Agrega al menos un producto a la canasta.'}, status=400)
 
-                try:
-                    producto = Producto.objects.get(pk=producto_id)
+        try:
+            # Todo o nada: si un producto no alcanza, no se descuenta NINGUNO y no queda el consumo.
+            with transaction.atomic():
+                consumo = ConsumoPersonal.objects.create(persona=persona_id, fecha=fecha, total=0, activo=True)
+                productos = Producto.objects.in_bulk(cantidades.keys())
+                total = 0
+                for producto_id, cantidad in cantidades.items():
+                    producto = productos.get(producto_id)
+                    if producto is None or not producto.activo:
+                        raise _ConsumoInvalido('Uno de los productos ya no está disponible. Revisa la canasta.')
+                    # Igual que en las ventas: una sola instrucción que solo descuenta si alcanza,
+                    # así dos personas a la vez nunca dejan el inventario en negativo.
+                    filas = Producto.objects.filter(
+                        pk=producto_id, activo=True, existencias__gte=cantidad
+                    ).update(existencias=F('existencias') - cantidad)
+                    if filas == 0:
+                        producto.refresh_from_db(fields=['existencias'])
+                        raise _ConsumoInvalido(
+                            f'No alcanza: de {producto.nombre} solo quedan {producto.existencias}.'
+                        )
+                    precio = int(producto.precio_unitario)
+                    subtotal = precio * cantidad
+                    DetalleConsumo.objects.create(
+                        consumo=consumo, producto=producto, cantidad=cantidad,
+                        precio_unitario=precio, subtotal=subtotal,
+                    )
+                    total += subtotal
+                consumo.total = total
+                consumo.save(update_fields=['total'])
+        except _ConsumoInvalido as e:
+            return JsonResponse({'ok': False, 'error': str(e)}, status=400)
+        except Exception:
+            logger.exception('No se pudo guardar el consumo de %s', persona_id)
+            return JsonResponse({'ok': False, 'error': 'No se pudo guardar el consumo. No se descontó nada, intenta otra vez.'}, status=500)
 
-                except Producto.DoesNotExist:
-                    continue
+        messages.success(request, f'Consumo registrado para {persona_id}: ' + '$' + f'{total:,}'.replace(',', '.') + '.')
+        return JsonResponse({'ok': True, 'consumo_id': consumo.id, 'redirect': reverse('ver_consumo')})
 
-                if producto.existencias < cantidad:
-                    consumo.delete()
-                    return JsonResponse({
-                        'ok': False,
-                        'error': f'No hay suficiente stock de {producto.nombre}. Quedan {producto.existencias} unidades.'
-                    }, status=400)
+    # Solo productos que se pueden sacar: activos y con unidades
+    productos = (Producto.objects.filter(activo=True, existencias__gt=0)
+                 .select_related('categoria').order_by(Lower('nombre')))
+    categorias = Categoria.objects.filter(productos__activo=True, productos__existencias__gt=0).distinct().order_by('nombre')
 
-                precio = int(producto.precio_unitario)
-                subtotal = precio * cantidad
-                
-                producto.existencias -= cantidad
-                producto.save(update_fields=['existencias'])
-
-                DetalleConsumo.objects.create(
-                    consumo=consumo,
-                    producto=producto,
-                    cantidad=cantidad,
-                    precio_unitario=precio,
-                    subtotal=subtotal
-                )
-                total += subtotal
-
-            if total == 0 and not consumo.detalles.exists():
-                consumo.delete()
-                return JsonResponse(
-                    {'ok' : False, 'error' : 'No se registró ningún producto válido'},
-                    status=400
-                )
-            consumo.total = total
-            consumo.save(update_fields=['total'])
-
-            messages.success(
-                request,
-                f'Consumo registrado para {persona_id} con un total de ${total:,}.'
-            )
-
-            return JsonResponse({
-                'ok': True,
-                'consumo_id': consumo.id,
-                'redirect': '/inventario/consumo/'
-            })
-        except json.JSONDecodeError:
-            return JsonResponse({'ok': False, 'error': 'Datos inválidos'}, status=400)
-        except Exception as e:
-            return JsonResponse({'ok': False, 'error': f'Error: {str(e)}'}, status=400)
-
-    productos = Producto.objects.all().order_by('nombre')
-
-    personas_choises = ConsumoPersonal.Personas.choices
-
-    return render(request, 'consumo-agregar.html',{
+    return render(request, 'consumo-agregar.html', {
         'productos': productos,
-        'personas_choices': personas_choises,
+        'categorias': categorias,
+        'personas_choices': ConsumoPersonal.Personas.choices,
+        'hoy': timezone.localdate(),
     })
 
 @login_required
@@ -491,23 +600,18 @@ def detalle_consumo(request, pk):
 @user_passes_test(es_admin)
 @require_POST
 def eliminar_consumo(request, pk):
-
-    try:
-        consumo = ConsumoPersonal.objects.get(pk=pk, activo=True)
-
+    with transaction.atomic():
+        # select_for_update: si dos personas borran a la vez, el inventario se devuelve una sola vez
+        consumo = ConsumoPersonal.objects.select_for_update().filter(pk=pk, activo=True).first()
+        if consumo is None:
+            messages.warning(request, 'Ese consumo ya no existe o ya se había borrado.')
+            return redirect('ver_consumo')
         for detalle in consumo.detalles.all():
-            producto = detalle.producto
-            producto.existencias += detalle.cantidad
-            producto.save(update_fields=['existencias'])
-
+            Producto.objects.filter(pk=detalle.producto_id).update(existencias=F('existencias') + detalle.cantidad)
         consumo.activo = False
         consumo.save(update_fields=['activo'])
 
-        messages.success(request, 'Consumo eliminado correctamente y stock devuleto al inventario.')
-
-    except ConsumoPersonal.DoesNotExist:
-        messages.warning(request, 'El consumo que intentas eliminar ya no existe o ya ha sido eliminado .')
-
+    messages.success(request, 'Consumo borrado. Las unidades volvieron al inventario.')
     return redirect('ver_consumo')
 
 # Auto completa los productos en el formulario
@@ -516,7 +620,7 @@ def eliminar_consumo(request, pk):
 def buscar_productos_api(request):
 
     q = request.GET.get('q','').strip()
-    productos_qs = Producto.objects.all()
+    productos_qs = Producto.objects.filter(activo=True, existencias__gt=0)
 
     if q:
         productos_qs = productos_qs.filter(nombre__icontains=q)
@@ -549,7 +653,7 @@ def buscar_sugerencias_api(request):
                 'texto': f"{texto}"
             })
 
-    productos = Producto.objects.filter(nombre__icontains=q)[:5]
+    productos = Producto.objects.filter(nombre__icontains=q, activo=True)[:5]
     for p in productos:
         sugerencias.append({
             'tipo': 'producto',
@@ -558,9 +662,29 @@ def buscar_sugerencias_api(request):
         })    
     return JsonResponse({'sugerencias': sugerencias})
 
-@login_required
-def ver_notificaciones(request):
-    return render(request, 'notificaciones.html')
+# =========================================================
+# NOTIFICACIONES (quedan guardadas en la base de datos)
+# =========================================================
+
+PERIODOS_NOTIF = {'hoy': 'Hoy', 'semana': 'Últimos 7 días', 'mes': 'Este mes', 'todo': 'Todo'}
+
+
+def _volver_a(request, por_defecto='ver_notificaciones'):
+    """A dónde volver después de marcar o borrar: solo direcciones de esta misma página."""
+    siguiente = request.POST.get('next') or request.GET.get('next') or ''
+    if siguiente and url_has_allowed_host_and_scheme(siguiente, allowed_hosts={request.get_host()},
+                                                     require_https=request.is_secure()):
+        return siguiente
+    return reverse(por_defecto)
+
+
+def _marcar_leidas(usuario, qs):
+    Leida = Notificacion.leida_por.through
+    ids = list(qs.exclude(leida_por=usuario).values_list('pk', flat=True))
+    Leida.objects.bulk_create([Leida(notificacion_id=i, user_id=usuario.pk) for i in ids], ignore_conflicts=True)
+    return len(ids)
+
+
 
 # =========================================================
 # MANUAL DE USUARIO (público: se puede consultar sin iniciar sesión)
@@ -577,3 +701,108 @@ def manual_usuario(request):
 
     pdf_url = static('docs/manual_usuario.pdf') if finders.find('docs/manual_usuario.pdf') else None
     return render(request, 'manual_usuario.html', {'pdf_url': pdf_url})
+    usuario = request.user
+    visibles = Notificacion.objects.para(usuario)
+
+    tipo = request.GET.get('tipo', '')
+    if tipo not in dict(Notificacion.TIPOS):
+        tipo = ''
+    periodo = request.GET.get('periodo', 'todo')
+    if periodo not in PERIODOS_NOTIF:
+        periodo = 'todo'
+    busqueda = request.GET.get('q', '').strip()[:100]
+    solo_sin_leer = request.GET.get('estado') == 'sin_leer'
+
+    hoy = timezone.localdate()
+    qs = visibles
+    if periodo == 'hoy':
+        qs = qs.filter(creada__date=hoy)
+    elif periodo == 'semana':
+        qs = qs.filter(creada__date__gte=hoy - timedelta(days=6))
+    elif periodo == 'mes':
+        qs = qs.filter(creada__year=hoy.year, creada__month=hoy.month)
+    if busqueda:
+        qs = qs.filter(Q(texto__icontains=busqueda) | Q(usuario_nombre__icontains=busqueda))
+
+    # Cuántos hay de cada tipo (con el periodo y la búsqueda ya puestos)
+    por_tipo = dict(qs.values_list('tipo').annotate(n=Count('id')).values_list('tipo', 'n'))
+    tipos = [{'clave': clave, 'nombre': nombre, 'n': por_tipo.get(clave, 0)}
+             for clave, nombre in Notificacion.TIPOS if por_tipo.get(clave) or clave == tipo]
+
+    if tipo:
+        qs = qs.filter(tipo=tipo)
+    if solo_sin_leer:
+        qs = qs.exclude(leida_por=usuario)
+
+    pagina = Paginator(con_leida(qs, usuario), 20).get_page(request.GET.get('pagina'))
+
+    filtros = {k: v for k, v in (('tipo', tipo), ('periodo', periodo if periodo != 'todo' else ''),
+                                 ('q', busqueda), ('estado', 'sin_leer' if solo_sin_leer else '')) if v}
+
+    stock = None
+    if usuario.is_staff or usuario.is_superuser:
+        bajos = Producto.objects.filter(activo=True, existencias__lte=POCAS_UNIDADES)
+        stock = {
+            'agotados': bajos.filter(existencias__lte=0).count(),
+            'pocos': bajos.filter(existencias__gt=0).count(),
+            'lista': bajos.order_by('existencias', 'nombre')[:12],
+        }
+
+    return render(request, 'notificaciones.html', {
+        'pagina': pagina,
+        'tipos': tipos,
+        'tipo': tipo,
+        'periodo': periodo,
+        'periodos': PERIODOS_NOTIF,
+        'busqueda': busqueda,
+        'solo_sin_leer': solo_sin_leer,
+        'filtros': filtros,
+        'filtros_qs': urlencode(filtros),
+        'hay_filtros': bool(filtros),
+        'no_leidas': visibles.exclude(leida_por=usuario).count(),
+        'leidas': visibles.filter(leida_por=usuario).count(),
+        'total': visibles.count(),
+        'stock': stock,
+        'hoy': hoy.isoformat(),
+    })
+
+
+@login_required
+def abrir_notificacion(request, id):
+    """Marca el aviso como leído y lleva a la página donde pasó."""
+    notif = get_object_or_404(Notificacion.objects.para(request.user), pk=id)
+    notif.leida_por.add(request.user)
+    destino = notif.enlace
+    if destino and url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()},
+                                                   require_https=request.is_secure()):
+        return redirect(destino)
+    return redirect('ver_notificaciones')
+
+
+@login_required
+@require_POST
+def leer_notificaciones(request):
+    n = _marcar_leidas(request.user, Notificacion.objects.para(request.user))
+    if n:
+        messages.info(request, f'Marcaste {n} aviso{"s" if n != 1 else ""} como leído{"s" if n != 1 else ""}.')
+    return redirect(_volver_a(request))
+
+
+@login_required
+@require_POST
+def borrar_notificacion(request, id):
+    notif = get_object_or_404(Notificacion.objects.para(request.user), pk=id)
+    notif.oculta_para.add(request.user)
+    return redirect(_volver_a(request))
+
+
+@login_required
+@require_POST
+def borrar_notificaciones_leidas(request):
+    usuario = request.user
+    leidas = list(Notificacion.objects.para(usuario).filter(leida_por=usuario).values_list('pk', flat=True))
+    Oculta = Notificacion.oculta_para.through
+    Oculta.objects.bulk_create([Oculta(notificacion_id=i, user_id=usuario.pk) for i in leidas], ignore_conflicts=True)
+    if leidas:
+        messages.info(request, f'Se borraron {len(leidas)} aviso{"s" if len(leidas) != 1 else ""} leído{"s" if len(leidas) != 1 else ""}.')
+    return redirect(_volver_a(request))

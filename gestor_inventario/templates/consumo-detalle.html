@@ -1,115 +1,146 @@
 {% extends 'layouts/base.html' %}
-{% block title %}Ticket de Consumo - Tienda Nueva{% endblock %}
+{% load static pesos %}
+{% block title %}Consumo #{{ consumo.id }} · {{ consumo.persona }} - Tienda Nueva{% endblock %}
 {% block content %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+    /* Detalle de un consumo: un tiquete de la tienda */
+    .cd, .cd-fuera {
+        --page: #f4f4f5; --card: #ffffff; --ink: #1c1917; --muted: #6b645e; --line: #ece4e1; --red: #b91c1c; --soft: #fdeceb; --papel: #fffdf6;
+        font-family: "Archivo", Verdana, Tahoma, sans-serif; color: var(--ink);
+    }
+    .dark .cd, .dark .cd-fuera { --page: #0f0f0f; --card: #1d1c1b; --ink: #f5f5f4; --muted: #a8a29e; --line: #2e2b29; --red: #ef4444; --soft: #2b1816; --papel: #1d1b19; }
+    .cd { background: var(--page); min-height: calc(100dvh - 4rem); display: flex; flex-direction: column; }
+    .cd *, .cd-fuera * { box-sizing: border-box; }
+    .cd button, .cd-fuera button { font: inherit; color: inherit; }
+    .cd a:focus-visible, .cd button:focus-visible, .cd-fuera button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 
-<div class="min-h-screen w-full bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 py-8 px-4 flex flex-col items-center print:bg-white print:py-0">
+    .cd-hero { flex: none; position: relative; overflow: hidden; color: #fff; background-color: #b91c1c; background-image: linear-gradient(180deg, rgba(45, 7, 7, .88) 0%, rgba(60, 9, 9, .74) 50%, rgba(69, 10, 10, .55) 100%), url("{% static 'img/tienda.jpg' %}"); background-size: cover; background-position: 50% 35%; padding: .7rem 1.25rem 3.2rem; }
+    .cd-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(circle 1.6rem at 75% 35%, rgba(254, 205, 205, .17) calc(100% - 1px), transparent 100%), radial-gradient(circle 6rem at 99% -30%, rgba(254, 205, 205, .1) calc(100% - 1px), transparent 100%), radial-gradient(circle 5rem at -3% 130%, rgba(127, 29, 29, .55) calc(100% - 1px), transparent 100%); }
+    @media (min-width: 900px) { .cd-hero { background-image: linear-gradient(90deg, rgba(45, 7, 7, .92) 0%, rgba(60, 9, 9, .72) 45%, rgba(69, 10, 10, .3) 100%), url("{% static 'img/tienda.jpg' %}"); background-position: 50% 30%; } }
+    .cd-hero__in { position: relative; max-width: 30rem; margin: 0 auto; display: flex; align-items: center; gap: .85rem; }
+    .cd-volver { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; color: #fff; text-decoration: none;
+        background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+    .cd-hero h1 { margin: 0; font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2rem); font-weight: 800; font-stretch: 110%; line-height: 1; letter-spacing: -.03em; }
+    .cd-hero p { margin: .2rem 0 0; font-size: .8rem; opacity: .9; }
 
-    <!-- NAVEGACIÓN SUPERIOR -->
-    <div class="w-full max-w-md flex items-center justify-between mb-6 print:hidden">
-        <a href="{% url 'ver_consumo' %}" class="w-10 h-10 bg-white dark:bg-zinc-900 rounded-full flex items-center justify-center shadow-sm border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
-            <i class="fa-solid fa-arrow-left"></i>
-        </a>
-        <span class="text-xs font-black uppercase tracking-widest text-zinc-400">Recibo de consumo</span>
-        <div class="w-10"></div>
-    </div>
+    .cd-wrap { flex: 1; width: 100%; max-width: 30rem; margin: -2.4rem auto 0; padding: 0 .75rem 1.5rem; position: relative; }
+    .cd-tiq { --p: var(--papel); position: relative; padding: 1.3rem 1.3rem 1.1rem; background: var(--p); filter: drop-shadow(0 .6rem 1rem rgba(0, 0, 0, .18)); }
+    .cd-tiq::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.7rem; height: .7rem;
+        background: linear-gradient(-45deg, var(--p) .5rem, transparent 0) 0 0 / 1rem 100%, linear-gradient(45deg, var(--p) .5rem, transparent 0) 0 0 / 1rem 100%; }
+    .cd-cab { text-align: center; }
+    .cd-ava { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; margin: 0 auto .5rem; border-radius: 50%; font-size: 1.2rem; font-weight: 800;
+        background: hsl(var(--h) 70% 90%); color: hsl(var(--h) 55% 32%); }
+    .dark .cd-ava { background: hsl(var(--h) 30% 22%); color: hsl(var(--h) 70% 78%); }
+    .cd-ava { --h: 0; }
+    [data-persona="Hogar"] { --h: 0; } [data-persona="Carlos"] { --h: 210; } [data-persona="Marina"] { --h: 320; } [data-persona="Fernando"] { --h: 140; } [data-persona="Oscar"] { --h: 35; } [data-persona="Sara"] { --h: 265; }
+    .cd-cab .cd-ava { display: grid; }
+    .cd-cab .cd-num { display: inline-block; font-size: .75rem; color: var(--red); }
+    .cd-cab b { display: block; font-size: 1.3rem; font-weight: 800; }
+    .cd-cab > span:not(.cd-ava):not(.cd-num) { display: block; font-size: .85rem; color: var(--muted); }
+    .cd-num { display: inline-block; margin-top: .45rem; padding: .15rem .6rem; border-radius: 999px; background: var(--soft); color: var(--red); font-size: .75rem; font-weight: 800; letter-spacing: .05em; }
+    .cd-corte { border: 0; border-top: 2px dashed var(--line); margin: .9rem 0; }
+    .cd-items { display: grid; gap: .1rem; max-height: 40vh; overflow-y: auto; }
+    .cd-item { display: flex; align-items: baseline; gap: .5rem; padding: .35rem 0; font-size: .92rem; }
+    .cd-item div { min-width: 0; }
+    .cd-item b { font-weight: 700; }
+    .cd-item small { display: block; font-size: .75rem; color: var(--muted); }
+    .cd-item em { flex: 1; min-width: 1rem; border-bottom: 2px dotted var(--line); transform: translateY(-.3rem); }
+    .cd-item span { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cd-total { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; }
+    .cd-total b { font-size: 1.7rem; color: var(--red); font-variant-numeric: tabular-nums; }
+    .cd-gracias { margin-top: .6rem; text-align: center; font-size: .75rem; color: var(--muted); }
 
-    <!-- EL TICKET -->
-    <div class="w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl shadow-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 relative print:shadow-none print:border-none print:max-w-full">
-        
-        <div class="absolute top-0 left-0 w-full h-2 bg-red-600 print:hidden"></div>
+    .cd-btns { display: flex; gap: .5rem; margin-top: 1.6rem; }
+    .cd-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; height: 2.85rem; border-radius: 999px; border: 2px solid #b91c1c; background: #b91c1c;
+        color: #fff !important; font-weight: 800; text-decoration: none; cursor: pointer; }
+    .cd-btn:hover { background: #7f1d1d; border-color: #7f1d1d; }
+    .cd-btn--linea { background: var(--card); color: var(--ink) !important; border-color: var(--line); }
+    .cd-btn--linea:hover { background: var(--page); border-color: var(--line); }
 
-        <div class="p-6 sm:p-8">
-            <!-- Cabecera del ticket -->
-            <div class="text-center pb-6 border-b-2 border-dashed border-zinc-200 dark:border-zinc-700">
-                <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4
-                    {% if consumo.persona == 'Hogar' %}
-                        bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400
-                    {% else %}
-                        bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400
-                    {% endif %}">
-                    {% if consumo.persona == 'Hogar' %}
-                        <i class="fa-solid fa-house text-2xl"></i>
-                    {% else %}
-                        <i class="fa-solid fa-receipt text-2xl"></i>
-                    {% endif %}
-                </div>
-                
-                <h1 class="text-2xl font-black text-zinc-900 dark:text-white">
-                    {% if consumo.persona == 'Hogar' %}Consumo del Hogar{% else %}{{ consumo.persona }}{% endif %}
-                </h1>
-                <p class="text-sm font-medium text-zinc-500 mt-1">{{ consumo.fecha|date:"l, d \d\e F \d\e Y" }}</p>
-                <div class="mt-3 inline-flex items-center gap-2 px-3 py-1 bg-zinc-100 dark:bg-zinc-800 rounded-full text-xs font-bold text-zinc-600 dark:text-zinc-400">
-                    <i class="fa-solid fa-hashtag"></i> Ticket #{{ consumo.id|stringformat:"05d" }}
-                </div>
+    .cd-dlg { width: min(24rem, calc(100vw - 2rem)); padding: 1.2rem; border: 0; border-radius: 1.4rem; color: var(--ink); background: var(--card); box-shadow: 0 1.5rem 3rem -1rem rgba(0, 0, 0, .45); }
+    .cd-dlg::backdrop { background: rgba(28, 25, 23, .55); }
+    .cd-dlg__ic { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: .7rem; border-radius: 1rem; background: var(--soft); color: var(--red); font-size: 1.2rem; }
+    .cd-dlg h2 { margin: 0 0 .3rem; font-size: 1.2rem; font-weight: 800; }
+    .cd-dlg p { margin: 0; font-size: .9rem; color: var(--muted); line-height: 1.45; }
+    .cd-dlg form { display: flex; gap: .5rem; margin-top: 1rem; }
+
+    @media print {
+        .cd-hero, .cd-btns { display: none !important; }
+        .cd-wrap { margin-top: 0; }
+        .cd-tiq { filter: none; }
+    }
+</style>
+
+<div class="cd">
+    <header class="cd-hero">
+        <div class="cd-hero__in">
+            <a class="cd-volver" href="{% url 'ver_consumo' %}" aria-label="Volver al historial de consumos"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+            <div>
+                <h1>Consumo #{{ consumo.id|stringformat:"05d" }}</h1>
+                <p>Historial de consumos</p>
             </div>
+        </div>
+    </header>
 
-            <!-- Lista de productos -->
-            <div class="py-6 space-y-4">
+    <div class="cd-wrap">
+        <article class="cd-tiq">
+            <div class="cd-cab">
+                <span class="cd-ava" data-persona="{{ consumo.persona }}" aria-hidden="true">{% if consumo.persona == 'Hogar' %}<i class="fa-solid fa-house"></i>{% else %}{{ consumo.persona|slice:":1" }}{% endif %}</span>
+                <b>{% if consumo.persona == 'Hogar' %}Consumo del hogar{% else %}{{ consumo.persona }}{% endif %}</b>
+                <span>{{ consumo.fecha|date:"l j \d\e F \d\e Y"|capfirst }}</span>
+                <span class="cd-num">TIQUETE #{{ consumo.id|stringformat:"05d" }}</span>
+            </div>
+            <hr class="cd-corte">
+            <div class="cd-items">
                 {% for d in detalles %}
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex-1">
-                        <p class="font-bold text-sm text-zinc-900 dark:text-zinc-100">{{ d.producto.nombre }}</p>
-                        <p class="text-xs text-zinc-500 mt-0.5">{{ d.cantidad }} x ${{ d.precio_unitario|floatformat:0 }}</p>
+                    <div class="cd-item">
+                        <div><b>{{ d.producto.nombre }}</b><small>{{ d.cantidad }} × ${{ d.precio_unitario|pesos }}</small></div>
+                        <em aria-hidden="true"></em>
+                        <span>${{ d.subtotal|pesos }}</span>
                     </div>
-                    <p class="font-black text-sm">${{ d.subtotal|floatformat:0 }}</p>
-                </div>
+                {% empty %}
+                    <p class="cd-gracias">Este consumo no tiene productos.</p>
                 {% endfor %}
             </div>
+            <hr class="cd-corte">
+            <div class="cd-total"><span>TOTAL</span><b>${{ consumo.total|pesos }}</b></div>
+            <p class="cd-gracias">Tienda Nueva · consumo de la casa</p>
+        </article>
 
-            <!-- Total -->
-            <div class="pt-6 border-t-2 border-dashed border-zinc-200 dark:border-zinc-700">
-                <div class="flex items-end justify-between">
-                    <span class="text-sm font-bold text-zinc-500 uppercase tracking-wider">Total</span>
-                    <span class="text-3xl font-black text-red-600 dark:text-red-500">${{ consumo.total|floatformat:0 }}</span>
-                </div>
-            </div>
+        <div class="cd-btns">
+            <button type="button" class="cd-btn cd-btn--linea" id="imprimir"><i class="fa-solid fa-print" aria-hidden="true"></i>Imprimir</button>
+            <button type="button" class="cd-btn" id="borrar"><i class="fa-solid fa-trash" aria-hidden="true"></i>Borrar</button>
         </div>
-
-        <!-- Código de barras falso -->
-        <div class="bg-zinc-50 dark:bg-zinc-800/50 p-4 flex flex-col items-center justify-center border-t border-zinc-100 dark:border-zinc-800 print:hidden">
-            <div class="flex gap-1 h-8 opacity-40">
-                <div class="w-1 bg-zinc-900 dark:bg-zinc-100"></div><div class="w-2 bg-zinc-900 dark:bg-zinc-100"></div><div class="w-1 bg-zinc-900 dark:bg-zinc-100"></div><div class="w-3 bg-zinc-900 dark:bg-zinc-100"></div><div class="w-1 bg-zinc-900 dark:bg-zinc-100"></div><div class="w-2 bg-zinc-900 dark:bg-zinc-100"></div><div class="w-1 bg-zinc-900 dark:bg-zinc-100"></div><div class="w-1 bg-zinc-900 dark:bg-zinc-100"></div><div class="w-3 bg-zinc-900 dark:bg-zinc-100"></div><div class="w-2 bg-zinc-900 dark:bg-zinc-100"></div><div class="w-1 bg-zinc-900 dark:bg-zinc-100"></div><div class="w-2 bg-zinc-900 dark:bg-zinc-100"></div>
-            </div>
-            <p class="text-[10px] font-mono mt-2 text-zinc-500 uppercase tracking-widest">Tienda Nueva</p>
-        </div>
-    </div>
-
-    <!-- ACCIONES TÁCTILES -->
-    <div class="w-full max-w-md flex gap-3 mt-6 print:hidden">
-        <button onclick="window.print()" class="flex-1 h-14 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-95">
-            <i class="fa-solid fa-print"></i> Imprimir
-        </button>
-        <button onclick="abrirModalEliminarConsumo('{{ consumo.id }}', '{{ consumo.persona|escapejs }}')" class="flex-1 h-14 bg-red-100 dark:bg-red-950/30 text-red-600 dark:text-red-400 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-95">
-            <i class="fa-solid fa-trash"></i> Eliminar
-        </button>
     </div>
 </div>
 
-<!-- MODAL ELIMINAR -->
-<div id="modalEliminarConsumo" class="hidden fixed inset-0 z-50 items-center justify-center p-4">
-    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="cerrarModalEliminarConsumo()"></div>
-    <div class="relative w-full max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl shadow-2xl p-6">
-        <div class="w-14 h-14 rounded-2xl bg-red-50 dark:bg-red-950/60 flex items-center justify-center text-red-600 mb-4"><i class="fa-solid fa-trash text-xl"></i></div>
-        <h2 class="text-xl font-black text-zinc-900 dark:text-white">¿Eliminar consumo?</h2>
-        <p class="text-sm text-zinc-500 mt-2">El stock de los productos volverá automáticamente al inventario.</p>
-        <form id="formEliminarConsumo" method="POST" class="flex gap-3 mt-6">
-            {% csrf_token %}
-            <button type="button" onclick="cerrarModalEliminarConsumo()" class="flex-1 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-xl font-bold text-sm">Cancelar</button>
-            <button type="submit" class="flex-1 h-12 bg-red-600 text-white rounded-xl font-bold text-sm shadow-md">Eliminar</button>
-        </form>
-    </div>
-</div>
+<dialog class="cd-dlg cd-fuera" id="dlg-borrar" aria-labelledby="dlg-borrar-t">
+    <span class="cd-dlg__ic" aria-hidden="true"><i class="fa-solid fa-trash"></i></span>
+    <h2 id="dlg-borrar-t">¿Borrar este consumo?</h2>
+    <p>Se borra el consumo de <b>{{ consumo.persona }}</b> por <b>${{ consumo.total|pesos }}</b>. Las unidades vuelven al inventario.</p>
+    <form method="post" action="{% url 'eliminar_consumo' consumo.id %}" id="form-borrar">
+        {% csrf_token %}
+        <button type="button" class="cd-btn cd-btn--linea" id="dlg-no">Cancelar</button>
+        <button type="submit" class="cd-btn"><i class="fa-solid fa-trash" aria-hidden="true"></i>Sí, borrar</button>
+    </form>
+</dialog>
 
 <script>
-function abrirModalEliminarConsumo(id, nombre) {
-    const urlBase = "{% url 'eliminar_consumo' 0 %}";
-    document.getElementById("formEliminarConsumo").action = urlBase.replace('/0/', '/' + id + '/');
-    const m = document.getElementById("modalEliminarConsumo");
-    m.classList.remove("hidden"); m.classList.add("flex"); document.body.classList.add("overflow-hidden");
-}
-function cerrarModalEliminarConsumo() {
-    const m = document.getElementById("modalEliminarConsumo");
-    m.classList.add("hidden"); m.classList.remove("flex"); document.body.classList.remove("overflow-hidden");
-}
+(function () {
+    var dlg = document.getElementById('dlg-borrar'), form = document.getElementById('form-borrar');
+    document.getElementById('imprimir').addEventListener('click', function () { window.print(); });
+    document.getElementById('borrar').addEventListener('click', function () { dlg.showModal(); });
+    document.getElementById('dlg-no').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    form.addEventListener('submit', function (e) {          // se envía una sola vez
+        if (form.dataset.enviado) { e.preventDefault(); return; }
+        form.dataset.enviado = '1';
+        form.querySelector('[type="submit"]').disabled = true;
+    });
+})();
 </script>
 {% endblock %}

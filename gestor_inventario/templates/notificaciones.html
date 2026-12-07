@@ -1,148 +1,320 @@
 {% extends 'layouts/base.html' %}
-{% block title %}Historial de Notificaciones - Tienda Nueva{% endblock %}
+{% load static campana %}
+{% block title %}Notificaciones - Tienda Nueva{% endblock %}
 {% block content %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+    /* Historial de notificaciones: lo que pasó en la tienda, guardado en la base de datos */
+    .nt, .nt-fuera {
+        --page: #f4f4f5; --board: #fbf6f5; --card: #ffffff; --ink: #1c1917; --muted: #6b645e; --line: #ece4e1; --red: #b91c1c; --soft: #fdeceb;
+        font-family: "Archivo", Verdana, Tahoma, sans-serif; color: var(--ink);
+    }
+    .dark .nt, .dark .nt-fuera { --page: #0f0f0f; --board: #151515; --card: #1d1c1b; --ink: #f5f5f4; --muted: #a8a29e; --line: #2e2b29; --red: #ef4444; --soft: #2b1816; }
+    .nt { background: var(--page); }
+    .nt *, .nt-fuera * { box-sizing: border-box; }
+    .nt button, .nt-fuera button { font: inherit; color: inherit; }
+    .nt a:focus-visible, .nt button:focus-visible, .nt input:focus-visible, .nt-fuera button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 
-<div class="min-h-screen w-full bg-zinc-100 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 py-8 px-4 sm:px-6 lg:px-10">
-    <div class="w-full max-w-4xl mx-auto space-y-6">
+    /* Banner con la foto de la tienda, igual que en el catálogo */
+    .nt-hero { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: #b91c1c; padding: 2.25rem 1.25rem 4.75rem; }
+    .nt-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+        background: radial-gradient(circle 2.25rem at 84% 35%, rgba(254, 205, 205, .17) calc(100% - 1px), transparent 100%), radial-gradient(circle 8rem at 96% -3%, rgba(254, 205, 205, .1) calc(100% - 1px), transparent 100%), radial-gradient(circle 9rem at -8% 66%, rgba(127, 29, 29, .55) calc(100% - 1px), transparent 100%); }
+    .nt-hero__foto { position: absolute; left: 0; right: 0; bottom: 0; height: 8.5rem; pointer-events: none;
+        background: linear-gradient(0deg, rgba(127, 29, 29, .12), rgba(185, 28, 28, .45)), url("{% static 'img/tienda.jpg' %}") 50% 40% / cover no-repeat;
+        -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 100%); mask-image: linear-gradient(to top, #000 30%, transparent 100%); }
+    .nt-hero__in { position: relative; z-index: 2; max-width: 64rem; margin: 0 auto; display: flex; align-items: flex-start; gap: .85rem; }
+    .nt-volver { flex: none; margin-top: .15rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; color: #fff; text-decoration: none;
+        background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+    .nt-hero__in > div { min-width: 0; }
+    .nt-eti { margin: 0 0 .2rem; font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+    .nt-hero h1 { margin: 0; font-size: clamp(2.5rem, 1.1rem + 4.2vw, 4rem); font-weight: 800; font-stretch: 110%; line-height: .92; letter-spacing: -.035em; }
+    .nt-sub { margin: .9rem 0 0; max-width: 34rem; font-size: 1.125rem; line-height: 1.45; }
+    @media (min-width: 900px) {
+        .nt-hero { padding: 2.75rem 2.5rem 4.25rem; }
+        .nt-hero__in { min-height: 11.5rem; align-items: center; }
+        .nt-volver { align-self: flex-start; margin-top: 1.6rem; }
+        .nt-hero__foto { left: auto; top: 0; height: auto; width: min(62%, 64rem);
+            background: linear-gradient(90deg, rgba(185, 28, 28, .6) 0%, rgba(127, 29, 29, .22) 55%, rgba(127, 29, 29, .08) 100%), url("{% static 'img/tienda.jpg' %}") 50% 22% / cover no-repeat;
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .5) 30%, #000 65%); mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .5) 30%, #000 65%); }
+    }
 
-        <!-- ENCABEZADO -->
-        <div class="relative overflow-hidden bg-brand-red rounded-3xl shadow-xl p-6 sm:p-8">
-            <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-white/10"></div>
-            <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-                <div>
-                    <div class="flex items-center gap-2 text-red-100 mb-2">
-                        <a href="{% url 'informacion_tienda' %}" class="hover:text-white transition-colors flex items-center gap-1 text-xs font-bold uppercase tracking-widest">
-                            <i class="fa-solid fa-arrow-left"></i> Volver
-                        </a>
+    .nt-wrap { position: relative; max-width: 64rem; margin: -2rem auto 0; padding: 0 .75rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+    @media (min-width: 640px) { .nt-wrap { padding: 0 1.5rem 1.5rem; } }
+
+    /* Cifras */
+    .nt-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+    .nt-cifra { min-width: 0; padding: .8rem 1rem; background: var(--card); border-radius: 1.1rem; box-shadow: 0 0 0 1px var(--line); }
+    .nt-cifra small { display: block; font-size: .72rem; font-weight: 700; color: var(--muted); }
+    .nt-cifra b { font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .nt-cifra--rojo b { color: var(--red); }
+
+    /* Mensaje después de marcar o borrar */
+    .nt-msg { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .7rem 1rem; border-radius: 1rem; background: var(--soft); font-size: .9rem; font-weight: 600; }
+    .nt-msg i { color: var(--red); }
+
+    /* Stock */
+    .nt-stock { padding: .9rem; background: #fefce8; border-radius: 1.3rem; box-shadow: 0 0 0 1px #fde68a; scroll-margin-top: 5rem; }
+    .dark .nt-stock { background: #1f1c0e; box-shadow: 0 0 0 1px #3f3a17; }
+    .nt-stock__cab { display: flex; align-items: center; gap: .6rem; margin-bottom: .7rem; }
+    .nt-stock__cab > i { flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #fde68a; color: #a16207; }
+    .dark .nt-stock__cab > i { background: #3f3a17; color: #facc15; }
+    .nt-stock__cab b { font-size: 1rem; }
+    .nt-stock__cab span { display: block; font-size: .8rem; color: var(--muted); }
+    .nt-stock__cab a { margin-left: auto; font-size: .8rem; font-weight: 800; color: var(--red); text-decoration: none; white-space: nowrap; }
+    .nt-stock ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: .45rem; margin: 0; padding: 0; list-style: none; }
+    .nt-prod { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .55rem .75rem; border-radius: .9rem; background: var(--card); color: var(--ink); text-decoration: none; box-shadow: 0 0 0 1px var(--line); font-size: .85rem; font-weight: 600; }
+    .nt-prod:hover { box-shadow: 0 0 0 2px #facc15; }
+    .nt-prod span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .nt-prod em { flex: none; font-style: normal; font-size: .72rem; font-weight: 800; padding: .15rem .5rem; border-radius: 999px; background: #fef3c7; color: #92400e; }
+    .nt-prod em.es-cero { background: #fee2e2; color: #991b1b; }
+    .dark .nt-prod em { background: #3f3a17; color: #fde68a; }
+    .dark .nt-prod em.es-cero { background: #3b1414; color: #fca5a5; }
+
+    /* Filtros */
+    .nt-filtro { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; padding: .7rem; background: var(--board); border-radius: 1.3rem; }
+    .nt-buscar { display: flex; align-items: center; gap: .3rem; padding: .3rem; background: var(--card); border-radius: 999px; box-shadow: 0 0 0 2px var(--line); }
+    .nt-buscar:focus-within { box-shadow: 0 0 0 2px var(--red); }
+    .nt-lupa { flex: none; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; color: var(--red); background: var(--soft); }
+    .nt-buscar input { flex: 1; min-width: 0; height: 2.3rem; border: 0; background: none; outline: 0; font: inherit; font-size: 1rem; color: var(--ink); }
+    .nt-buscar input::placeholder { color: var(--muted); }
+    .nt-buscar button { flex: none; height: 2.3rem; padding: 0 1rem; border: 0; border-radius: 999px; background: #b91c1c; color: #fff !important; font-weight: 800; cursor: pointer; }
+    .nt-chips { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+    .nt-chip { display: inline-flex; align-items: center; gap: .4rem; height: 2.2rem; padding: 0 .9rem; border-radius: 999px; font-size: .82rem; font-weight: 800; text-decoration: none; color: var(--ink);
+        background: var(--card); box-shadow: inset 0 0 0 2px var(--line); white-space: nowrap; flex: none; }
+    .nt-chip:hover { box-shadow: inset 0 0 0 2px #d6ccc8; }
+    .nt-chip[aria-current="true"] { color: #fff; background: #b91c1c; box-shadow: none; }
+    .nt-chip small { font-size: .72rem; font-weight: 700; opacity: .7; }
+    .nt-chip i { font-size: .75rem; }
+    .nt-punto { width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+    .nt-quitar { margin-left: auto; font-size: .8rem; font-weight: 800; color: var(--red); text-decoration: none; white-space: nowrap; }
+
+    /* Lista */
+    .nt-panel { display: flex; flex-direction: column; gap: .6rem; padding: .9rem; background: var(--board); border-radius: 1.3rem; }
+    .nt-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: 0 .2rem; }
+    .nt-cab h2 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+    .nt-cab h2 span { font-size: .85rem; font-weight: 600; color: var(--muted); }
+    .nt-acciones { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .nt-acciones form { margin: 0; }
+    .nt-btn { display: inline-flex; align-items: center; gap: .4rem; height: 2.2rem; padding: 0 .9rem; border: 0; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 2px var(--line);
+        font-size: .8rem; font-weight: 800; cursor: pointer; }
+    .nt-btn:hover { box-shadow: inset 0 0 0 2px var(--red); color: var(--red); }
+    .nt-lista { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+    .nt-dia { margin: .4rem .2rem 0; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .nt-dia:first-child { margin-top: 0; }
+    .nt-item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; padding: .75rem .7rem .75rem 1rem; background: var(--card); border-radius: 1.1rem; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+    .nt-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: .3rem; background: #22c55e; }
+    .nt-item--warning::before { background: #eab308; }
+    .nt-item--error::before { background: #ef4444; }
+    .nt-ico { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #dcfce7; color: #15803d; }
+    .nt-item--warning .nt-ico { background: #fef9c3; color: #a16207; }
+    .nt-item--error .nt-ico { background: #fee2e2; color: #b91c1c; }
+    .dark .nt-ico { background: #12301d; color: #4ade80; }
+    .dark .nt-item--warning .nt-ico { background: #3a3110; color: #facc15; }
+    .dark .nt-item--error .nt-ico { background: #3b1414; color: #f87171; }
+    .nt-txt { min-width: 0; color: inherit; text-decoration: none; }
+    .nt-txt b { display: block; font-size: .95rem; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+    .es-nueva .nt-txt b { font-weight: 800; }
+    .nt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .5rem; margin-top: .25rem; font-size: .75rem; color: var(--muted); }
+    .nt-meta > span + span::before { content: "·"; margin-right: .5rem; }
+    .nt-nueva { display: inline-flex; align-items: center; height: 1.1rem; padding: 0 .45rem; border-radius: 999px; background: #b91c1c; color: #fff; font-size: .64rem; font-weight: 800; font-style: normal; }
+    .nt-txt:hover b { color: var(--red); }
+    .nt-borrar { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%; background: var(--page); color: var(--muted); cursor: pointer; }
+    .nt-borrar:hover { background: var(--soft); color: var(--red); }
+    .nt-item form { margin: 0; }
+    .nt-vacio { padding: 2.5rem 1rem; text-align: center; background: var(--card); border-radius: 1.1rem; box-shadow: 0 0 0 1px var(--line); color: var(--muted); }
+    .nt-vacio i { display: block; font-size: 2rem; margin-bottom: .6rem; opacity: .45; }
+    .nt-vacio b { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: .2rem; }
+
+    /* Páginas */
+    .nt-pag { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; padding-top: .3rem; font-size: .85rem; color: var(--muted); }
+    .nt-pag a { display: inline-flex; align-items: center; gap: .35rem; height: 2.3rem; padding: 0 .95rem; border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 800; text-decoration: none; box-shadow: inset 0 0 0 2px var(--line); }
+    .nt-pag a:hover { color: var(--red); box-shadow: inset 0 0 0 2px var(--red); }
+
+    /* Ventanita para borrar las leídas */
+    .nt-dlg { width: min(24rem, calc(100vw - 2rem)); padding: 1.2rem; border: 0; border-radius: 1.4rem; color: var(--ink); background: var(--card); box-shadow: 0 1.5rem 3rem -1rem rgba(0, 0, 0, .45); }
+    .nt-dlg::backdrop { background: rgba(28, 25, 23, .55); }
+    .nt-dlg__ic { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: .7rem; border-radius: 1rem; background: var(--soft); color: var(--red); font-size: 1.2rem; }
+    .nt-dlg h2 { margin: 0 0 .3rem; font-size: 1.2rem; font-weight: 800; }
+    .nt-dlg p { margin: 0; font-size: .9rem; color: var(--muted); line-height: 1.45; }
+    .nt-dlg__btns { display: flex; gap: .5rem; margin-top: 1rem; }
+    .nt-dlg__btns button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; height: 2.75rem; border-radius: 999px; border: 2px solid #b91c1c; background: #b91c1c; color: #fff !important; font-weight: 800; cursor: pointer; }
+    .nt-dlg__btns button:hover { background: #7f1d1d; border-color: #7f1d1d; }
+    .nt-dlg__btns .nt-dlg__no { background: transparent; color: var(--ink) !important; border-color: var(--line); }
+    .nt-dlg__btns .nt-dlg__no:hover { background: var(--page); border-color: var(--line); }
+
+    @media (max-width: 640px) {
+        .nt-hero { padding: 1.5rem 1.1rem 4.25rem; }
+        .nt-volver { width: 2.1rem; height: 2.1rem; }
+        .nt-hero h1 { font-size: 2.3rem; }
+        .nt-sub { margin-top: .5rem; font-size: 1rem; }
+        .nt-cifra { padding: .55rem .6rem; }
+        .nt-cifra small { font-size: .66rem; }
+        .nt-cifra b { font-size: 1.05rem; }
+        .nt-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -.7rem; padding: .1rem .7rem; }
+        .nt-chips::-webkit-scrollbar { display: none; }
+        .nt-quitar { margin-left: .3rem; }
+        .nt-item { gap: .6rem; padding: .7rem .5rem .7rem .85rem; }
+        .nt-ico { width: 2.2rem; height: 2.2rem; }
+        .nt-stock__cab { flex-wrap: wrap; }
+        .nt-cab h2 { font-size: 1.1rem; }
+        .nt-btn { height: 2rem; padding: 0 .7rem; font-size: .75rem; }
+    }
+</style>
+
+<div class="nt">
+    <header class="nt-hero">
+        <div class="nt-hero__foto" aria-hidden="true"></div>
+        <div class="nt-hero__in">
+            <a class="nt-volver" href="{% url 'informacion_tienda' %}" aria-label="Volver al inicio"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+            <div>
+                <p class="nt-eti">Lo que pasó en la tienda</p>
+                <h1>Notificaciones</h1>
+                <p class="nt-sub">Ventas, consumos, salidas, caja y productos, con quién lo hizo y cuándo.</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="nt-wrap">
+        <section class="nt-cifras" aria-label="Resumen">
+            <div class="nt-cifra nt-cifra--rojo"><small>Sin leer</small><b>{{ no_leidas }}</b></div>
+            <div class="nt-cifra"><small>Leídas</small><b>{{ leidas }}</b></div>
+            <div class="nt-cifra"><small>Guardadas</small><b>{{ total }}</b></div>
+        </section>
+
+        {% for message in messages %}
+            <p class="nt-msg" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ message }}</p>
+        {% endfor %}
+
+        {% if stock and stock.lista %}
+            <section class="nt-stock" id="stock" aria-labelledby="nt-stock-t">
+                <div class="nt-stock__cab">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    <div>
+                        <b id="nt-stock-t">Revisa el stock</b>
+                        <span>{% if stock.agotados %}{{ stock.agotados }} agotado{{ stock.agotados|pluralize }}{% endif %}{% if stock.agotados and stock.pocos %} · {% endif %}{% if stock.pocos %}{{ stock.pocos }} con 5 o menos unidades{% endif %}</span>
                     </div>
-                    <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Centro de Notificaciones</h1>
-                    <p class="text-red-100 text-sm mt-1">Historial completo de tus alertas y movimientos.</p>
+                    <a href="{% url 'lista_productos' %}">Ver productos <i class="fa-solid fa-chevron-right" aria-hidden="true" style="font-size:.65rem"></i></a>
                 </div>
-                <div class="w-14 h-14 shrink-0 rounded-2xl bg-white/10 flex items-center justify-center text-white">
-                    <i class="fa-regular fa-bell text-2xl"></i>
+                <ul>
+                    {% for p in stock.lista %}
+                        <li><a class="nt-prod" href="{% url 'detalle_producto' p.id %}"><span>{{ p.nombre }}</span><em{% if p.existencias <= 0 %} class="es-cero"{% endif %}>{% if p.existencias <= 0 %}Agotado{% else %}Quedan {{ p.existencias }}{% endif %}</em></a></li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        <section class="nt-filtro" aria-label="Buscar y filtrar">
+            <form class="nt-buscar" method="get" role="search">
+                <span class="nt-lupa" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <label class="sr-only" for="nt-q">Buscar en las notificaciones</label>
+                <input type="search" id="nt-q" name="q" value="{{ busqueda }}" placeholder="Buscar un producto, una persona…" autocomplete="off">
+                {% if tipo %}<input type="hidden" name="tipo" value="{{ tipo }}">{% endif %}
+                {% if periodo != 'todo' %}<input type="hidden" name="periodo" value="{{ periodo }}">{% endif %}
+                {% if solo_sin_leer %}<input type="hidden" name="estado" value="sin_leer">{% endif %}
+                <button type="submit">Buscar</button>
+            </form>
+
+            <div class="nt-chips" role="group" aria-label="Cuándo">
+                {% for clave, nombre in periodos.items %}
+                    <a class="nt-chip" href="?{% if clave != 'todo' %}periodo={{ clave }}&amp;{% endif %}{% if tipo %}tipo={{ tipo }}&amp;{% endif %}{% if busqueda %}q={{ busqueda|urlencode }}&amp;{% endif %}{% if solo_sin_leer %}estado=sin_leer{% endif %}"{% if periodo == clave %} aria-current="true"{% endif %}>{{ nombre }}</a>
+                {% endfor %}
+                <a class="nt-chip" href="?{% if periodo != 'todo' %}periodo={{ periodo }}&amp;{% endif %}{% if tipo %}tipo={{ tipo }}&amp;{% endif %}{% if busqueda %}q={{ busqueda|urlencode }}&amp;{% endif %}{% if not solo_sin_leer %}estado=sin_leer{% endif %}"{% if solo_sin_leer %} aria-current="true"{% endif %}><span class="nt-punto" aria-hidden="true"></span>Sin leer</a>
+            </div>
+
+            <div class="nt-chips" role="group" aria-label="De qué parte de la tienda">
+                <a class="nt-chip" href="?{% if periodo != 'todo' %}periodo={{ periodo }}&amp;{% endif %}{% if busqueda %}q={{ busqueda|urlencode }}&amp;{% endif %}{% if solo_sin_leer %}estado=sin_leer{% endif %}"{% if not tipo %} aria-current="true"{% endif %}>Todas</a>
+                {% for t in tipos %}
+                    <a class="nt-chip" href="?tipo={{ t.clave }}{% if periodo != 'todo' %}&amp;periodo={{ periodo }}{% endif %}{% if busqueda %}&amp;q={{ busqueda|urlencode }}{% endif %}{% if solo_sin_leer %}&amp;estado=sin_leer{% endif %}"{% if tipo == t.clave %} aria-current="true"{% endif %}><i class="fa-solid {{ t.clave|icono_tipo }}" aria-hidden="true"></i>{{ t.nombre }} <small>{{ t.n }}</small></a>
+                {% endfor %}
+                {% if hay_filtros %}<a class="nt-quitar" href="{% url 'ver_notificaciones' %}">Quitar filtros</a>{% endif %}
+            </div>
+        </section>
+
+        <section class="nt-panel" aria-labelledby="nt-lista-t">
+            <div class="nt-cab">
+                <h2 id="nt-lista-t">Avisos <span>· {{ pagina.paginator.count }}</span></h2>
+                <div class="nt-acciones">
+                    {% if no_leidas %}
+                        <form method="post" action="{% url 'leer_notificaciones' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="nt-btn"><i class="fa-solid fa-check-double" aria-hidden="true"></i>Marcar leídas</button>
+                        </form>
+                    {% endif %}
+                    {% if leidas %}
+                        <button type="button" class="nt-btn" id="btn-borrar-leidas" aria-haspopup="dialog"><i class="fa-solid fa-broom" aria-hidden="true"></i>Borrar leídas</button>
+                    {% endif %}
                 </div>
             </div>
-        </div>
 
-        <!-- FILTROS -->
-        <div class="flex flex-wrap gap-2">
-            <button onclick="filtrarNotificaciones('todas')" class="px-4 py-2 rounded-xl text-sm font-bold bg-brand-red text-white shadow-md transition-all filter-btn" data-filter="todas">
-                Todas
-            </button>
-            <button onclick="filtrarNotificaciones('consumo')" class="px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-red-50 dark:hover:bg-zinc-700 transition-all filter-btn" data-filter="consumo">
-                <i class="fa-solid fa-cart-shopping mr-1"></i> Consumos
-            </button>
-            <button onclick="filtrarNotificaciones('retiro')" class="px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-red-50 dark:hover:bg-zinc-700 transition-all filter-btn" data-filter="retiro">
-                <i class="fa-solid fa-box-open mr-1"></i> Retiros
-            </button>
-            <button onclick="filtrarNotificaciones('otros')" class="px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-red-50 dark:hover:bg-zinc-700 transition-all filter-btn" data-filter="otros">
-                <i class="fa-solid fa-ellipsis mr-1"></i> Otros
-            </button>
-        </div>
+            {% if pagina.object_list %}
+                <ul class="nt-lista">
+                    {% for n in pagina.object_list %}
+                        {% ifchanged n.creada|date:"Y-m-d" %}
+                            <li class="nt-dia">{% if n.creada|date:"Y-m-d" == hoy %}Hoy{% else %}{{ n.creada|date:"l j \d\e F"|capfirst }}{% endif %}</li>
+                        {% endifchanged %}
+                        <li class="nt-item nt-item--{{ n.nivel }}{% if not n.leida %} es-nueva{% endif %}">
+                            <span class="nt-ico" aria-hidden="true"><i class="fa-solid {{ n.tipo|icono_tipo }}"></i></span>
+                            <a class="nt-txt" href="{% url 'abrir_notificacion' n.id %}">
+                                <b>{{ n.texto }}</b>
+                                <span class="nt-meta">
+                                    {% if not n.leida %}<em class="nt-nueva">Nueva</em>{% endif %}
+                                    <span>{{ n.creada|date:"g:i a" }}</span>
+                                    <span>{{ n.get_tipo_display }}</span>
+                                    {% if n.usuario_nombre %}<span>{{ n.usuario_nombre }}</span>{% endif %}
+                                </span>
+                            </a>
+                            <form method="post" action="{% url 'borrar_notificacion' n.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="nt-borrar" aria-label="Borrar este aviso" title="Borrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
 
-        <!-- LISTA DE NOTIFICACIONES -->
-        <div id="lista-notificaciones" class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl shadow-sm overflow-hidden min-h-[400px]">
-            <!-- Se llena con JS -->
-            <div class="p-10 text-center text-gray-400 dark:text-gray-500 hidden" id="no-notifs">
-                <i class="fa-regular fa-bell-slash text-4xl mb-3 opacity-30"></i>
-                <p class="text-sm font-bold">No hay notificaciones en esta categoría.</p>
-            </div>
-        </div>
-
+                {% if pagina.has_other_pages %}
+                    <nav class="nt-pag" aria-label="Páginas">
+                        {% if pagina.has_previous %}<a href="?{% if filtros_qs %}{{ filtros_qs }}&amp;{% endif %}pagina={{ pagina.previous_page_number }}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i>Más nuevas</a>{% endif %}
+                        <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+                        {% if pagina.has_next %}<a href="?{% if filtros_qs %}{{ filtros_qs }}&amp;{% endif %}pagina={{ pagina.next_page_number }}">Más viejas<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="nt-vacio">
+                    <i class="fa-regular fa-bell-slash" aria-hidden="true"></i>
+                    <b>{% if hay_filtros %}No hay avisos con esos filtros{% else %}Todavía no hay avisos{% endif %}</b>
+                    {% if hay_filtros %}Prueba con «Todo» o quita los filtros.{% else %}Cuando se venda, se registre un consumo o una salida, o se abra o cierre la caja, queda aquí.{% endif %}
+                </div>
+            {% endif %}
+        </section>
     </div>
 </div>
 
+{% if leidas %}
+    <dialog class="nt-dlg nt-fuera" id="dlg-leidas" aria-labelledby="dlg-leidas-t">
+        <span class="nt-dlg__ic" aria-hidden="true"><i class="fa-solid fa-broom"></i></span>
+        <h2 id="dlg-leidas-t">¿Borrar las leídas?</h2>
+        <p>Se quita{{ leidas|pluralize:"n" }} de tu lista {% if leidas == 1 %}el aviso{% else %}los {{ leidas }} avisos{% endif %} que ya leíste. A las demás personas no se les borra{{ leidas|pluralize:"n" }}.</p>
+        <form method="post" action="{% url 'borrar_notificaciones_leidas' %}" class="nt-dlg__btns">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="button" class="nt-dlg__no" id="dlg-leidas-no">Cancelar</button>
+            <button type="submit"><i class="fa-solid fa-broom" aria-hidden="true"></i>Sí, borrar</button>
+        </form>
+    </dialog>
+{% endif %}
+
 <script>
-    let historialNotifs = [];
-    try {
-        historialNotifs = JSON.parse(localStorage.getItem('tienda_notifs') || '[]');
-    } catch (e) {}
-
-    if (historialNotifs.length === 0) {
-        historialNotifs = [
-            { text: "Consumo registrado para Oscar con un total de $3,900.", tags: "success", type: "consumo", timestamp: Date.now() - 1000 * 60 * 10 },
-            { text: "Nuevo producto agregado al inventario: Arroz Diana.", tags: "success", type: "otros", timestamp: Date.now() - 1000 * 60 * 60 },
-            { text: "Stock bajo en Chocoramo (quedan 4).", tags: "warning", type: "retiro", timestamp: Date.now() - 1000 * 60 * 60 * 24 },
-            { text: "El consumo #102 ha sido eliminado y el stock devuelto.", tags: "error", type: "consumo", timestamp: Date.now() - 1000 * 60 * 60 * 48 },
-        ];
-    }
-
-    const listaContainer = document.getElementById('lista-notificaciones');
-    const noNotifs = document.getElementById('no-notifs');
-
-    function renderList(filter = 'todas') {
-        listaContainer.innerHTML = '';
-        noNotifs.classList.add('hidden');
-
-        let filtradas = historialNotifs;
-        if (filter !== 'todas') {
-            filtradas = historialNotifs.filter(n => n.type === filter);
-        }
-
-        if (filtradas.length === 0) {
-            listaContainer.appendChild(noNotifs);
-            noNotifs.classList.remove('hidden');
-            return;
-        }
-
-        filtradas.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-        filtradas.forEach(notif => {
-            let icon = 'fa-circle-exclamation';
-            let iconColor = 'text-red-600 dark:text-red-400';
-            let bgColor = 'bg-red-50 dark:bg-red-950/30';
-            let borderColor = 'border-red-500';
-
-            if (notif.tags === 'success') {
-                icon = 'fa-circle-check';
-                iconColor = 'text-green-600 dark:text-green-400';
-                bgColor = 'bg-green-50 dark:bg-green-950/30';
-                borderColor = 'border-green-500';
-            } else if (notif.tags === 'warning') {
-                icon = 'fa-triangle-exclamation';
-                iconColor = 'text-yellow-600 dark:text-yellow-400';
-                bgColor = 'bg-yellow-50 dark:bg-yellow-950/30';
-                borderColor = 'border-yellow-500';
-            }
-
-            const fecha = new Date(notif.timestamp || Date.now());
-            const horaStr = fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-            const fechaStr = fecha.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
-
-            listaContainer.innerHTML += `
-                <div class="relative p-5 border-b border-zinc-100 dark:border-zinc-800 flex gap-4 hover:bg-red-50/50 dark:hover:bg-zinc-800/50 transition-colors">
-                    <div class="absolute left-0 top-0 bottom-0 w-1.5 ${borderColor}"></div>
-                    
-                    <div class="shrink-0 w-10 h-10 rounded-full ${bgColor} flex items-center justify-center shadow-sm mt-1">
-                        <i class="fa-solid ${icon} ${iconColor} text-lg"></i>
-                    </div>
-                    
-                    <div class="flex-1 min-w-0 pr-2">
-                        <p class="text-[15px] font-medium leading-relaxed text-zinc-800 dark:text-zinc-200">${notif.text}</p>
-                        <p class="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 mt-1.5 flex items-center gap-1.5">
-                            <i class="fa-regular fa-calendar"></i> ${fechaStr} 
-                            <span class="w-1 h-1 rounded-full bg-zinc-300"></span>
-                            <i class="fa-regular fa-clock"></i> ${horaStr}
-                        </p>
-                    </div>
-                </div>
-            `;
-        });
-    }
-
-    function filtrarNotificaciones(filtro) {
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            if (btn.dataset.filter === filtro) {
-                btn.className = "px-4 py-2 rounded-xl text-sm font-bold bg-brand-red text-white shadow-md transition-all filter-btn";
-            } else {
-                btn.className = "px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-red-50 dark:hover:bg-zinc-700 transition-all filter-btn";
-            }
-        });
-
-        renderList(filtro);
-    }
-
-    renderList('todas');
+(function () {
+    var btn = document.getElementById('btn-borrar-leidas');
+    var dlg = document.getElementById('dlg-leidas');
+    if (!btn || !dlg || typeof dlg.showModal !== 'function') return;
+    btn.addEventListener('click', function () { dlg.showModal(); });
+    document.getElementById('dlg-leidas-no').addEventListener('click', function () { dlg.close(); btn.focus(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+})();
 </script>
-
 {% endblock %}

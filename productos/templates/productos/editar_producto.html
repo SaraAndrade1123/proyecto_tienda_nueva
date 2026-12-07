@@ -1,5 +1,5 @@
 {% extends 'layouts/base.html' %}
-{% load static i18n %}
+{% load static i18n fotos %}
 
 {% block title %}Editar producto - Tienda Nueva{% endblock %}
 
@@ -104,11 +104,9 @@
     --tone-d-soft: #2b1720;  --tone-d-strong: #46212f;
 }
 
-/* El tono lo decide el id de la categoría: cada categoría conserva su color */
-.cat [data-tono$="1"], .cat [data-tono$="5"], .cat [data-tono$="9"] { --tone-soft: var(--tone-a-soft); --tone-strong: var(--tone-a-strong); }
-.cat [data-tono$="2"], .cat [data-tono$="6"]                         { --tone-soft: var(--tone-b-soft); --tone-strong: var(--tone-b-strong); }
-.cat [data-tono$="3"], .cat [data-tono$="7"]                         { --tone-soft: var(--tone-c-soft); --tone-strong: var(--tone-c-strong); }
-.cat [data-tono$="0"], .cat [data-tono$="4"], .cat [data-tono$="8"] { --tone-soft: var(--tone-d-soft); --tone-strong: var(--tone-d-strong); }
+/* Cada categoría tiene su color: el tono (--h) sale del id con el filtro |tono, así no se acaban los colores */
+.cat [data-tono] { --tone-soft: hsl(var(--h, 0) 80% 93%); --tone-strong: hsl(var(--h, 0) 70% 82%); }
+.dark .cat [data-tono] { --tone-soft: hsl(var(--h, 0) 30% 13%); --tone-strong: hsl(var(--h, 0) 32% 22%); }
 
 
 /* ===== 2. BASE ==================================================== */
@@ -777,11 +775,11 @@
             <div class="cat-field{% if formulario.imagen.errors %} has-error{% endif %}">
                 <div class="cat-sr">{{ formulario.imagen }}</div>
 
-                <div id="zonaImagen" class="cat-drop" data-original="{% if producto.imagen %}{{ producto.imagen.url }}{% endif %}">
+                <div id="zonaImagen" class="cat-drop" data-original="{% if producto.imagen %}{{ producto.imagen|foto:800 }}{% endif %}">
 
                     <div id="previewContainer" class="cat-drop__prev" {% if not producto.imagen %}hidden{% endif %}>
                         <span class="cat-disc" aria-hidden="true"></span>
-                        <img id="previewImagen" {% if producto.imagen %}src="{{ producto.imagen.url }}"{% endif %} alt="Vista previa de la foto del producto">
+                        <img id="previewImagen" {% if producto.imagen %}src="{{ producto.imagen|foto:800 }}"{% endif %} alt="Vista previa de la foto del producto">
                     </div>
 
                     <div id="areaInstruccion" {% if producto.imagen %}hidden{% endif %}>
@@ -887,9 +885,16 @@
     var imagenActual = ($('zonaImagen') && $('zonaImagen').dataset.original) || '';
     var formatoPesos = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
 
+    // Igual que presentacion() en el modelo: cómo se escribe cada unidad con 1 y con varios
+    var NOMBRES_UNIDAD = {
+        'Unidad': ['unidad', 'unidades'], 'Gramos': ['gramo', 'gramos'], 'Kg': ['kg', 'kg'],
+        'Mililitros': ['mililitro', 'mililitros'], 'Litros': ['litro', 'litros'], 'Libras': ['libra', 'libras'],
+        'Onzas': ['onza', 'onzas'], 'Metro': ['metro', 'metros'], 'Centímetros': ['centímetro', 'centímetros'],
+        'Milímetros': ['milímetro', 'milímetros'], 'Par': ['par', 'pares'], 'Docena': ['docena', 'docenas']
+    };
     function unidadTexto(cant, unidad) {
-        var u = (unidad || '').toLowerCase();
-        return (cant === 1 && u !== 'kg' && u.length > 1) ? u.slice(0, -1) : u;
+        var n = NOMBRES_UNIDAD[unidad] || [(unidad || '').toLowerCase(), (unidad || '').toLowerCase()];
+        return cant === 1 ? n[0] : n[1];
     }
 
     function actualizarVistaPrevia() {
@@ -907,7 +912,7 @@
         } else { pv.size.hidden = true; }
 
         var cat = campos.categoria ? campos.categoria.value : '';
-        pv.card.dataset.tono = cat || '0';
+        pv.card.style.setProperty('--h', Math.floor((parseInt(cat, 10) || 0) * 137.508 % 360));   /* igual que el filtro |tono */
         if (cat) {
             pv.cat.firstElementChild.textContent = campos.categoria.options[campos.categoria.selectedIndex].text;
             pv.cat.hidden = false;
@@ -966,17 +971,42 @@
         };
 
         var valida = function (archivo) {
-            if (['image/jpeg', 'image/png'].indexOf(archivo.type) === -1) { msg.textContent = 'Solo se permiten imágenes JPG, JPEG o PNG.'; return false; }
-            if (archivo.size > 5 * 1024 * 1024) { msg.textContent = 'La imagen no puede superar los 5 MB.'; return false; }
+            if (['image/jpeg', 'image/png', 'image/webp'].indexOf(archivo.type) === -1) { msg.textContent = 'Solo se permiten fotos JPG, PNG o WEBP.'; return false; }
+            if (archivo.size > 15 * 1024 * 1024) { msg.textContent = 'La foto no puede pasar de 15 MB.'; return false; }
             msg.textContent = '';
             return true;
         };
 
+        /* La foto se achica aquí mismo (máximo 1200 px) antes de subirla: sube rápido desde el celular.
+           Si el navegador no puede, se sube como está y el servidor la achica igual. */
+        var achicar = function (archivo, listo) {
+            if (!window.createImageBitmap || !window.DataTransfer) { listo(archivo); return; }
+            createImageBitmap(archivo, { imageOrientation: 'from-image' }).then(function (bmp) {
+                var escala = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+                var lienzo = document.createElement('canvas');
+                lienzo.width = Math.round(bmp.width * escala);
+                lienzo.height = Math.round(bmp.height * escala);
+                lienzo.getContext('2d').drawImage(bmp, 0, 0, lienzo.width, lienzo.height);
+                lienzo.toBlob(function (blob) {
+                    if (!blob || blob.type !== 'image/webp' || blob.size >= archivo.size) { listo(archivo); return; }
+                    var nombre = archivo.name.replace(/\.[^.]+$/, '') + '.webp';
+                    listo(new File([blob], nombre, { type: 'image/webp' }));
+                }, 'image/webp', 0.82);
+            }).catch(function () { listo(archivo); });
+        };
+
         var cargar = function (archivo) {
             if (!valida(archivo)) { input.value = ''; return; }
-            var lector = new FileReader();
-            lector.onload = function (ev) { mostrar(ev.target.result, archivo.name, true); dirty = true; };
-            lector.readAsDataURL(archivo);
+            achicar(archivo, function (final) {
+                if (final !== archivo) {
+                    var dt = new DataTransfer();
+                    dt.items.add(final);
+                    input.files = dt.files;          // lo que se envía es la foto ya achicada
+                }
+                var lector = new FileReader();
+                lector.onload = function (ev) { mostrar(ev.target.result, archivo.name, true); dirty = true; };
+                lector.readAsDataURL(final);
+            });
         };
 
         btnElegir.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); input.click(); });

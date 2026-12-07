@@ -14,10 +14,12 @@ from django.db import DatabaseError, transaction
 from django.db.models import Count, F, Q
 from django.db.models import ProtectedError
 from django.http import JsonResponse
+from django.urls import reverse
 from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
 
 from .models import Producto, Categoria, Transaccion
+from gestor_inventario.notificaciones import avisar
 from .forms import ProductoForm, CategoriaForm
 
 logger = logging.getLogger(__name__)
@@ -82,7 +84,7 @@ def lista_productos(request):
     if not categoria_seleccionada.isdigit():          # un valor raro (?categoria=abc) ya no da error 500
         categoria_seleccionada = ''
 
-    productos = Producto.objects.select_related('categoria').all()
+    productos = Producto.objects.select_related('categoria').filter(activo=True)
 
     if busqueda:
         productos = productos.filter(Q(nombre__icontains=busqueda))
@@ -97,9 +99,33 @@ def lista_productos(request):
             'busqueda': busqueda,
             'categoria_seleccionada': categoria_seleccionada,
             'categorias': Categoria.objects.all(),
+            # Los suspendidos van aparte, al final de la lista (solo los ve el administrador)
+            'suspendidos': (
+                Producto.objects.filter(activo=False).select_related('categoria')
+                if request.user.is_superuser else Producto.objects.none()
+            ),
             **_paginar(request, productos, busqueda, categoria_seleccionada),
         }
     )
+
+
+@solo_superusuario
+@require_POST
+def suspender_producto(request, id):
+    # No borra nada: el producto deja de salir en el catálogo y en la lista y no se puede vender
+    producto = get_object_or_404(Producto, id=id)
+    Producto.objects.filter(pk=producto.pk).update(activo=False)
+    messages.success(request, f'{producto.nombre} quedó suspendido. Ya no sale en el catálogo.')
+    return redirect('lista_productos')
+
+
+@solo_superusuario
+@require_POST
+def reactivar_producto(request, id):
+    producto = get_object_or_404(Producto, id=id)
+    Producto.objects.filter(pk=producto.pk).update(activo=True)
+    messages.success(request, f'{producto.nombre} está activo otra vez y ya sale en el catálogo.')
+    return redirect('lista_productos')
 
 
 @solo_superusuario
@@ -189,7 +215,15 @@ def eliminar_producto(request, id):
 
     if request.method == 'POST':
 
-        producto.delete()
+        try:
+            producto.delete()
+        except ProtectedError:
+            # Tiene consumos u otros registros guardados: no se borra para no perder ese historial
+            messages.error(
+                request,
+                f'No se puede eliminar {producto.nombre} porque ya tiene consumos u otros registros guardados. Suspéndelo para que no salga en el catálogo.'
+            )
+            return redirect('lista_productos')
 
         messages.success(
             request,
@@ -259,6 +293,10 @@ def detalle_producto(request, id):
     ).filter(
         id=id
     ).first()
+
+    # Un producto suspendido solo lo ve el administrador (con un aviso); para los demás no existe
+    if producto is not None and not producto.activo and not request.user.is_superuser:
+        producto = None
 
     if producto is None:
 
@@ -421,7 +459,7 @@ def catalogo_productos(request):
     if not categoria_seleccionada.isdigit():          # un valor raro (?categoria=abc) ya no da error 500
         categoria_seleccionada = ''
 
-    productos = Producto.objects.select_related('categoria').all()
+    productos = Producto.objects.select_related('categoria').filter(activo=True)
 
     if busqueda:
         productos = productos.filter(nombre__icontains=busqueda)
@@ -499,11 +537,18 @@ def vender_producto(request, id):
             # si dos personas venden a la vez nunca se vende más de lo que hay.
             filas = Producto.objects.filter(
                 pk=producto.pk,
+                activo=True,
                 existencias__gte=cantidad
             ).update(existencias=F('existencias') - cantidad)
 
             if filas == 0:
                 producto.refresh_from_db()
+                if not producto.activo:
+                    return _responder_venta(
+                        request, es_ajax, False,
+                        f'{producto.nombre} está suspendido y no se puede vender.',
+                        existencias=producto.existencias
+                    )
                 return _responder_venta(
                     request, es_ajax, False,
                     f'No alcanza: de {producto.nombre} solo quedan {producto.existencias}.',
@@ -536,7 +581,11 @@ def vender_producto(request, id):
             existencias=producto.existencias
         )
 
-    # 4) Responder
+    # 4) Responder. Si viene del campo de venta (sin recargar) se guarda aquí en las notificaciones;
+    #    si no, el mensaje de la página se guarda solo al mostrarse.
+    if es_ajax:
+        avisar(request.user, f'Venta de {_pesos(transaccion.total)}: {cantidad} {producto.nombre}.',
+               tipo='venta', enlace=reverse('lista_productos'))
     return _responder_venta(
         request, es_ajax, True,
         f'Vendiste {cantidad} de {producto.nombre} por {_pesos(transaccion.total)}. '

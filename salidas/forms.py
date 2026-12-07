@@ -15,14 +15,14 @@ def fotos_habilitadas():
 
 class SalidaForm(forms.ModelForm):
     producto = forms.ModelChoiceField(
-        queryset=Producto.objects.filter(existencias__gt=0),
+        queryset=Producto.objects.filter(existencias__gt=0, activo=True),
         empty_label='Elige el producto',
-        error_messages={'required': 'Elige el producto que sale del inventario.',
+        error_messages={'required': 'Elige el producto.',
                         'invalid_choice': 'Ese producto no existe o ya no tiene existencias.'},
     )
     cantidad = forms.IntegerField(
         min_value=1,
-        error_messages={'required': 'Escribe cuántas unidades salen.',
+        error_messages={'required': 'Escribe cuántas salen.',
                         'min_value': 'La cantidad debe ser mayor que cero.',
                         'invalid': 'Escribe un número entero.'},
         widget=forms.TextInput(attrs={'inputmode': 'numeric', 'pattern': '[0-9]*', 'autocomplete': 'off', 'placeholder': 'Ej: 2'}),
@@ -31,7 +31,7 @@ class SalidaForm(forms.ModelForm):
         queryset=MotivoSalida.objects.all(),
         empty_label=None,
         widget=forms.RadioSelect,
-        error_messages={'required': 'Elige el motivo de la baja.',
+        error_messages={'required': 'Elige el motivo.',
                         'invalid_choice': 'Ese motivo ya no existe. Elige otro.'},
     )
 
@@ -45,13 +45,14 @@ class SalidaForm(forms.ModelForm):
             'foto': forms.ClearableFileInput(attrs={'accept': 'image/*'}),
         }
         error_messages = {
-            'descripcion': {'required': 'Describe lo que sucedió.'},
+            'descripcion': {'required': 'Cuenta qué pasó.'},
             'fecha': {'required': 'Indica la fecha de la baja.', 'invalid': 'Escribe una fecha válida.'},
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['producto'].queryset = Producto.objects.filter(existencias__gt=0)
+        # select_related: la lista de productos muestra la categoría de cada uno sin hacer una consulta por producto
+        self.fields['producto'].queryset = Producto.objects.filter(existencias__gt=0, activo=True).select_related('categoria')
         self.fields['producto'].label_from_instance = lambda p: f'{p.nombre} · quedan {p.existencias}'
         self.fields['fecha'].initial = timezone.localdate
         if not fotos_habilitadas():

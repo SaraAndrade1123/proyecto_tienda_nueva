@@ -1,5 +1,4 @@
-
-{% load static %}
+{% load static campana %}
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
@@ -11,6 +10,9 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 
     <script>
         (function () {
@@ -25,6 +27,10 @@
                     document.documentElement.classList.remove('dark');
                     document.documentElement.classList.add('light');
                 }
+                // Accesibilidad: el tamaño de letra y el alto contraste se aplican antes de que se vea la página
+                const nivel = parseInt(localStorage.getItem('a11y_texto') || '0', 10);
+                if (nivel >= -1 && nivel <= 4 && nivel !== 0) document.documentElement.style.fontSize = (100 + nivel * 12.5) + '%';
+                if (localStorage.getItem('a11y_contraste') === '1') document.documentElement.classList.add('a11y-contraste');
             } catch (e) {}
         })();
     </script>
@@ -594,11 +600,113 @@
                 padding-left: 17px;
             }
         }
+
+        /* ===================== ACCESIBILIDAD ===================== */
+        /* Alto contraste: oscurece los grises y los textos sin borrar los fondos suaves (en modo oscuro aclara los textos).
+           Va en <html> y no en <body> para que la barra de arriba no se mueva */
+        html.a11y-contraste { filter: url(#ac-filtro-claro); }
+        html.dark.a11y-contraste { filter: url(#ac-filtro-oscuro); }
+        .ac-filtros { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+        /* Botones "Oscuro" y "Ver mejor" del menú lateral */
+        .sb-dos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+        .sb-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .65rem .5rem; border-radius: .8rem; border: 0;
+            font: 700 .85rem "Archivo", Tahoma, sans-serif; background: #ececee; color: #374151; cursor: pointer; transition: background .2s, color .2s; }
+        .sb-btn:hover { background: #e2e2e5; }
+        .dark .sb-btn { background: #262626; color: #d1d5db; }
+        .dark .sb-btn:hover { background: #2f2f2f; }
+        .sb-btn i { color: #b91c1c; width: 1rem; text-align: center; }
+        .dark .sb-btn i { color: #f87171; }
+        .sb-btn[aria-expanded="true"] { background: #b91c1c; color: #fff; }
+        .sb-btn[aria-expanded="true"] i { color: #fff; }
+        .sb-btn:focus-visible, .ac-ctl button:focus-visible, .ac-fila--sw:focus-visible, .ac-reset:focus-visible { outline: 2px solid #b91c1c; outline-offset: 2px; }
+        .dark .sb-btn:focus-visible, .dark .ac-ctl button:focus-visible, .dark .ac-fila--sw:focus-visible, .dark .ac-reset:focus-visible { outline-color: #f87171; }
+
+        /* Lo que se abre con "Ver mejor" */
+        .ac-caja { font-family: "Archivo", Tahoma, sans-serif; border-radius: .9rem; background: #fff; box-shadow: inset 0 0 0 1px #e7e5e4; padding: .6rem .7rem; display: grid; gap: .45rem; color: #1c1917; }
+        .ac-caja[hidden] { display: none; }
+        .dark .ac-caja { background: #1e1e1e; box-shadow: inset 0 0 0 1px #2e2b29; color: #f5f5f4; }
+        .ac-fila { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .85rem; font-weight: 700; }
+        .ac-fila small { display: block; font-weight: 500; font-size: .72rem; opacity: .65; }
+        .ac-fila--sw { width: 100%; border: 0; background: none; padding: 0; font: inherit; font-size: .85rem; font-weight: 700; color: inherit; text-align: left; cursor: pointer; border-radius: .4rem; }
+        .ac-ctl { display: flex; align-items: center; gap: .3rem; }
+        .ac-ctl button { width: 1.9rem; height: 1.9rem; border-radius: .6rem; border: 0; font: 800 1.05rem "Archivo", Tahoma, sans-serif; background: #fee2e2; color: #b91c1c; cursor: pointer; }
+        .ac-ctl button:disabled { opacity: .4; cursor: default; }
+        .dark .ac-ctl button { background: #2b1614; color: #fca5a5; }
+        .ac-nivel { min-width: 3.4rem; text-align: center; font-size: .8rem; font-weight: 800; }
+        .ac-sw { width: 2.4rem; height: 1.35rem; border-radius: 999px; background: #d6d3d1; position: relative; flex-shrink: 0; transition: background .2s; }
+        .ac-sw::after { content: ""; position: absolute; top: .18rem; left: .18rem; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; transition: left .2s; }
+        .dark .ac-sw { background: #44403c; }
+        [aria-checked="true"] .ac-sw { background: #b91c1c; }
+        [aria-checked="true"] .ac-sw::after { left: 1.22rem; }
+        .ac-reset { border: 0; background: none; font: inherit; font-size: .78rem; font-weight: 700; color: #78716c; text-align: left; padding: .1rem 0; cursor: pointer; border-radius: .4rem; }
+        .ac-reset:hover { color: #b91c1c; }
+        .dark .ac-reset { color: #a8a29e; }
+        .dark .ac-reset:hover { color: #f87171; }
+
+        /* ===================== FOOTER: el toldo de la tienda ===================== */
+        .pie { --toldo-b: #ffffff; position: relative; z-index: 20; color: #fff; background: #b91c1c; margin-top: 2rem; font-family: "Archivo", Tahoma, sans-serif; transition: background-color .5s; }
+        .dark .pie { --toldo-b: #f1ebe7; background: #151313; color: #d6d3d1; }
+        /* toldo igual al del inicio de sesión: rayas rojas y blancas con el borde de ondas */
+        .pie__toldo { position: absolute; top: 0; left: 0; right: 0; height: 3.85rem; z-index: 1;
+            filter: drop-shadow(0 1.5px 0 rgba(127, 29, 29, .45)) drop-shadow(0 .6rem .6rem rgba(69, 10, 10, .35)); }
+        .pie__toldo::before { content: ""; position: absolute; inset: 0;
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, .16) 0 .55rem, transparent .55rem, transparent 60%, rgba(127, 29, 29, .12) 100%),
+                repeating-linear-gradient(90deg, #b91c1c 0 2.5rem, var(--toldo-b) 2.5rem 5rem) 50% 0;
+            -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 1.25rem) no-repeat, radial-gradient(circle at 50% 0, #000 1.24rem, transparent 1.26rem) 0 100% / 2.5rem 1.25rem repeat-x;
+                    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 1.25rem) no-repeat, radial-gradient(circle at 50% 0, #000 1.24rem, transparent 1.26rem) 0 100% / 2.5rem 1.25rem repeat-x; }
+        /* la vara de arriba del toldo: así se ve el borde aunque el fondo de la página sea claro */
+        .pie__toldo::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: .4rem; background: #7f1d1d; }
+        .dark .pie__toldo::after { background: #450a0a; }
+
+        .pie__in { max-width: 72rem; margin: 0 auto; padding: 5.4rem 1.5rem 1.2rem; display: grid; gap: 2rem; grid-template-columns: 1.3fr 1fr 1fr; }
+        .pie__marca { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .pie__logo { display: flex; flex-direction: column; align-items: center; gap: .55rem; color: inherit; text-decoration: none; }
+        .pie__logo img { width: 4rem; height: 4rem; border-radius: 50%; object-fit: contain; background: #fff; border: 2px solid rgba(255, 255, 255, .35); }
+        .pie__logo b { display: block; font-size: 1.25rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+        .pie__logo small { display: block; font-size: .8rem; opacity: .85; }
+        .pie h4 { font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; opacity: .75; margin-bottom: .85rem; }
+        .pie p { font-size: .92rem; line-height: 1.5; }
+        .pie a { color: inherit; text-decoration: none; }
+        .pie__sub { opacity: .8; }
+        .pill { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .85rem; border-radius: 999px; font-size: .85rem; font-weight: 700;
+            background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); margin-top: .55rem; transition: background .2s; }
+        .pill:hover { background: rgba(255, 255, 255, .2); }
+        .dark .pill { background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+        .dark .pill:hover { background: rgba(255, 255, 255, .1); }
+        .pie .pill--wa { background: #fff; color: #15803d; box-shadow: none; }
+        .dark .pie .pill--wa { background: #16a34a; color: #fff; }
+        .pie__lista { display: grid; gap: .1rem; }
+        .pie__lista .pill { margin-top: .4rem; width: fit-content; }
+        .pie__base { max-width: 72rem; margin: 0 auto; padding: 1rem 1.5rem 1.4rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+            font-size: .78rem; border-top: 1px solid rgba(255, 255, 255, .18); }
+        .pie__base span { grid-column: 2; text-align: center; opacity: .8; }
+        .pie__arriba { grid-column: 3; justify-self: end; display: inline-flex; align-items: center; gap: .4rem; font: inherit; font-weight: 700; border: 0; color: inherit; background: none; cursor: pointer; }
+        .pie__arriba i { width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .15); }
+        .pie a:focus-visible, .pie__arriba:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 999px; }
+        .pie__accs { display: none; }
+        /* celular */
+        @media (max-width: 767px) {
+            .pie__in { grid-template-columns: 1fr; gap: 1.1rem; padding: 4.6rem 1.1rem .9rem; text-align: center; }
+            .pie__contacto, .pie h4 { display: none; }
+            .pie__accs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+            .pie__accs a { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .7rem .3rem; border-radius: 1rem; background: rgba(255, 255, 255, .12); font-size: .78rem; font-weight: 700; }
+            .dark .pie__accs a { background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+            .pie__accs i { font-size: 1.25rem; }
+            .pie__dir { background: rgba(0, 0, 0, .15); border-radius: 1rem; padding: .8rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: .8rem; text-align: left; }
+            .dark .pie__dir { background: rgba(255, 255, 255, .04); }
+            .pie__dir .pill { margin: 0; flex-shrink: 0; }
+            .pie__base { display: flex; flex-direction: column; text-align: center; gap: .6rem; padding: .8rem 1rem 1.1rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) { .ac-sw, .ac-sw::after, .sb-btn, .pill { transition: none; } }
+        @media print { .pie { display: none !important; } html.a11y-contraste { filter: none; } }
     </style>
 </head>
-
-<body data-help-page="{{ request.resolver_match.url_name|default:'' }}"
-      class="bg-zinc-100 text-gray-800 dark:bg-brand-darkbg dark:text-gray-200 transition-colors duration-500 min-h-screen flex flex-col font-sans relative overflow-x-hidden">
+<body class="bg-zinc-100 text-gray-800 dark:bg-brand-darkbg dark:text-gray-200 transition-colors duration-500 min-h-screen flex flex-col font-sans relative overflow-x-hidden" data-admin="{% if user.is_authenticated and user.is_staff %}1{% else %}0{% endif %}">
+    <!-- Filtros del alto contraste (panel de accesibilidad) -->
+    <svg class="ac-filtros" aria-hidden="true" focusable="false"><filter id="ac-filtro-claro" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 .04 .1 .17 .25 .34 .45 .57 .71 .86 1"/><feFuncG type="table" tableValues="0 .04 .1 .17 .25 .34 .45 .57 .71 .86 1"/><feFuncB type="table" tableValues="0 .04 .1 .17 .25 .34 .45 .57 .71 .86 1"/></feComponentTransfer></filter><filter id="ac-filtro-oscuro" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 .1 .22 .36 .5 .63 .74 .83 .9 .96 1"/><feFuncG type="table" tableValues="0 .1 .22 .36 .5 .63 .74 .83 .9 .96 1"/><feFuncB type="table" tableValues="0 .1 .22 .36 .5 .63 .74 .83 .9 .96 1"/></feComponentTransfer></filter></svg>
 
     <!-- FONDO OSCURO PARA MÓVIL -->
     <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 z-40 hidden transition-opacity backdrop-blur-sm"></div>
@@ -607,7 +715,7 @@
     <aside id="sidebar" class="fixed inset-y-0 left-0 w-72 bg-zinc-50 dark:bg-brand-darknav shadow-2xl z-50 transform -translate-x-full flex flex-col overflow-hidden">
 
         <div class="w-full p-4 sm:p-5 text-white flex items-center justify-between gap-3 shrink-0" style="background-color: #b91c1c;">
-            <a href="/" class="flex items-center gap-2.5 min-w-0">
+            <a href="{% url 'informacion_tienda' %}" class="flex items-center gap-2.5 min-w-0">
                 <img src="{% static 'img/logo.png' %}" alt="Logo" class="w-8 h-8 object-contain rounded-full border-2 border-white/30 shrink-0">
                 <span class="text-lg font-bold tracking-wider uppercase truncate">Tienda Nueva</span>
             </a>
@@ -634,7 +742,14 @@
             {% if user.is_authenticated and user.is_staff %}
 
             <p class="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2 mt-6">Administración</p>
-
+            {% if user.is_superuser %}
+                {% url 'caja_hoy' as url_caja %}
+                {% if url_caja %}
+                <a href="{{ url_caja }}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
+                    <i class="fa-solid fa-cash-register w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Apertura y cierre de caja
+                </a>
+                {% endif %}
+            {% endif %}
             <a href="{% url 'lista_productos' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
                 <i class="fa-solid fa-box-open w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
                 Productos
@@ -655,34 +770,59 @@
                 Proveedores
             </a>
 
-            <a href="{% url 'grupos' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-user-shield w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
-                Grupos &amp; Usuarios
-            </a>
-
-            <a href="/" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-cash-register w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
-                Cierre de caja
-            </a>
-
+            {% comment %}
+                Solo el administrador (superusuario) puede entrar a estas páginas, así que solo a él le salen.
+                Con «url ... as» el enlace no aparece si esa app todavía no está en el proyecto, en vez de dañar todas las páginas.
+            {% endcomment %}
+            {% if user.is_superuser %}
+                {% url 'lista_salidas' as url_salidas %}
+                {% url 'informe_ingresos' as url_informes %}
+                {% if url_salidas %}
+                <a href="{{ url_salidas }}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
+                    <i class="fa-solid fa-dolly w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Salidas
+                </a>
+                {% endif %}
+                {% if url_informes %}
+                <a href="{{ url_informes }}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
+                    <i class="fa-solid fa-chart-line w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Informes
+                </a>
+                {% endif %}
+                <a href="{% url 'grupos' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
+                    <i class="fa-solid fa-user-shield w-5 text-center text-brand-red group-hover:text-white transition-colors"></i> Grupos & Usuarios
+                </a>
             {% endif %}
-
-            <p class="px-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2 mt-6">Ayuda</p>
-
-            <a href="{% url 'manual_usuario' %}" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-brand-red hover:text-white text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 font-semibold transition-all duration-200 group">
-                <i class="fa-solid fa-book-open w-5 text-center text-brand-red group-hover:text-white transition-colors"></i>
-                Manual de usuario
-            </a>
-
+            {% endif %}
         </div>
 
         <!-- FOOTER DEL MENÚ -->
         <div class="p-4 border-t border-zinc-200 dark:border-gray-800 space-y-2 shrink-0 bg-zinc-50 dark:bg-brand-darknav">
-
-            <button id="theme-toggle" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-200 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold transition focus:outline-none">
-                <i id="theme-icon" class="fa-solid fa-moon w-5 text-center text-brand-red"></i>
-                <span id="theme-text">Modo Oscuro</span>
-            </button>
+            
+            <!-- Modo oscuro y accesibilidad -->
+            <div class="sb-dos">
+                <button type="button" id="theme-toggle" class="sb-btn">
+                    <i id="theme-icon" class="fa-solid fa-moon" aria-hidden="true"></i>
+                    <span id="theme-text">Oscuro</span>
+                </button>
+                <button type="button" id="ac-abrir" class="sb-btn" aria-expanded="false" aria-controls="ac-caja">
+                    <i class="fa-solid fa-universal-access" aria-hidden="true"></i>
+                    <span>Ver mejor</span>
+                </button>
+            </div>
+            <div class="ac-caja" id="ac-caja" hidden>
+                <div class="ac-fila">
+                    <span id="ac-texto-t">Letra</span>
+                    <div class="ac-ctl" role="group" aria-labelledby="ac-texto-t">
+                        <button type="button" id="ac-menos" aria-label="Letra más pequeña">&minus;</button>
+                        <span class="ac-nivel" id="ac-nivel" aria-live="polite">Normal</span>
+                        <button type="button" id="ac-mas" aria-label="Letra más grande">+</button>
+                    </div>
+                </div>
+                <button type="button" class="ac-fila ac-fila--sw" id="ac-contraste" role="switch" aria-checked="false">
+                    <span>Alto contraste<small>Colores más marcados</small></span>
+                    <span class="ac-sw" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="ac-reset" id="ac-reset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Volver a como estaba</button>
+            </div>
 
             {% if user.is_authenticated %}
 
@@ -714,7 +854,8 @@
 
                 <div id="profile-content" class="profile-content border-t border-gray-100 dark:border-gray-700 bg-zinc-50 dark:bg-brand-darknav">
                     <div class="p-2 space-y-1.5">
-
+                        
+                        <!-- ROL ACTUAL -->
                         <div class="flex items-center justify-between px-2.5 py-1.5 bg-red-50 dark:bg-red-950/30 rounded-lg border border-red-100 dark:border-red-900/50 mb-2">
                             <span class="text-[9px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                 <i class="fa-solid fa-user-shield text-brand-red mr-1"></i>
@@ -768,49 +909,89 @@
                     </div>
                 </button>
 
-                <a href="/" class="flex items-center gap-2 text-lg font-bold tracking-widest uppercase hover:text-red-200 transition-colors duration-200">
+                <a href="{% url 'informacion_tienda' %}" class="flex items-center gap-2 text-lg font-bold tracking-widest uppercase hover:text-red-200 transition-colors duration-200">
                     <span>Tienda Nueva</span>
                 </a>
             </div>
 
             <div class="flex items-center gap-2 sm:gap-4 pr-1 sm:pr-3">
-
+                {% if user.is_authenticated %}{% campana as cp %}{% endif %}
                 <div class="relative" id="notification-container">
-
-                    <button id="notification-btn" class="p-2 rounded-full hover:bg-white/20 transition-all duration-200 relative focus:outline-none active:scale-95 group">
-                        <i class="fa-regular fa-bell text-xl text-white group-hover:animate-ring-bell"></i>
-
-                        <span id="notification-count" class="hidden absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-black text-black bg-yellow-400 rounded-full border-2 border-brand-red dark:bg-brand-red dark:text-white dark:border-brand-darkcard shadow-lg">
-                            0
-                        </span>
+                    <button id="notification-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="notification-dropdown"
+                            aria-label="Notificaciones{% if cp.no_leidas %}: {{ cp.no_leidas }} sin leer{% endif %}"
+                            class="p-2 rounded-full hover:bg-white/20 transition-all duration-200 relative focus:outline-none active:scale-95 group">
+                        <i class="fa-regular fa-bell text-xl text-white group-hover:animate-ring-bell" aria-hidden="true"></i>
+                        {% if cp.no_leidas %}
+                            <span id="notification-count" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-black text-black bg-yellow-400 rounded-full border-2 border-brand-red dark:bg-brand-red dark:text-white dark:border-brand-darkcard shadow-lg">{% if cp.no_leidas > 9 %}9+{% else %}{{ cp.no_leidas }}{% endif %}</span>
+                        {% elif cp.stock_total %}
+                            <span class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-yellow-400 border-2 border-brand-red" aria-hidden="true"></span>
+                        {% endif %}
                     </button>
 
-                    <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white dark:bg-brand-darkcard text-gray-800 dark:text-gray-200 rounded-2xl shadow-2xl border border-red-100 dark:border-gray-800 overflow-hidden z-[100] transition-all transform origin-top-right">
+                    <!-- Lista de notificaciones (se guardan en la base de datos) -->
+                    <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-[min(22rem,calc(100vw-1.5rem))] bg-white dark:bg-brand-darkcard text-gray-800 dark:text-gray-200 rounded-2xl shadow-2xl border border-red-100 dark:border-gray-800 overflow-hidden z-[100] origin-top-right">
 
-                        <div class="p-3.5 border-b border-red-100 dark:border-gray-800 flex justify-between items-center bg-red-50 dark:bg-brand-darknav">
+                        <div class="px-3.5 py-3 border-b border-red-100 dark:border-gray-800 flex justify-between items-center gap-2 bg-red-50 dark:bg-brand-darknav">
                             <h3 class="font-bold text-sm text-brand-red dark:text-white flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-brand-red dot-pulse"></span>
-                                Notificaciones
+                                {% if cp.no_leidas %}<span class="w-2 h-2 rounded-full bg-brand-red dot-pulse"></span>{% endif %}
+                                Notificaciones{% if cp.no_leidas %} <span class="text-xs font-bold text-gray-500 dark:text-gray-400">· {{ cp.no_leidas }} sin leer</span>{% endif %}
                             </h3>
+                            {% if cp.no_leidas %}
+                                <form method="post" action="{% url 'leer_notificaciones' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="text-[11px] font-bold text-brand-red dark:text-red-300 hover:underline whitespace-nowrap">
+                                        <i class="fa-solid fa-check-double mr-0.5" aria-hidden="true"></i> Marcar leídas
+                                    </button>
+                                </form>
+                            {% endif %}
                         </div>
 
-                        <div id="notif-list" class="max-h-64 overflow-y-auto no-scrollbar"></div>
+                        {% if cp.stock_total %}
+                            <a href="{% url 'ver_notificaciones' %}#stock" class="flex items-center gap-3 px-3.5 py-2.5 bg-yellow-50 dark:bg-yellow-950/20 border-b border-yellow-100 dark:border-gray-800 hover:bg-yellow-100 dark:hover:bg-yellow-950/40 transition-colors">
+                                <span class="shrink-0 w-8 h-8 rounded-full bg-yellow-100 dark:bg-yellow-950/50 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation text-yellow-600 dark:text-yellow-400 text-sm" aria-hidden="true"></i></span>
+                                <span class="flex-1 min-w-0 text-[13px] leading-snug">
+                                    <b class="font-bold">Revisa el stock:</b>
+                                    {% if cp.stock.agotados %}{{ cp.stock.agotados }} agotado{{ cp.stock.agotados|pluralize }}{% endif %}{% if cp.stock.agotados and cp.stock.pocos %} · {% endif %}{% if cp.stock.pocos %}{{ cp.stock.pocos }} con pocas unidades{% endif %}
+                                </span>
+                                <i class="fa-solid fa-chevron-right text-[10px] text-gray-400" aria-hidden="true"></i>
+                            </a>
+                        {% endif %}
+
+                        {% if cp.ultimas %}
+                            <ul class="max-h-72 overflow-y-auto no-scrollbar">
+                                {% for n in cp.ultimas %}
+                                    <li>
+                                        <a href="{% url 'abrir_notificacion' n.id %}" class="relative px-3.5 py-3 border-b border-gray-100 dark:border-gray-800 flex gap-3 hover:bg-red-50/60 dark:hover:bg-gray-800/50 transition-colors{% if n.leida %} opacity-70{% endif %}">
+                                            <span class="absolute left-0 top-0 bottom-0 w-1 {% if n.nivel == 'warning' %}bg-yellow-500{% elif n.nivel == 'error' %}bg-red-500{% else %}bg-green-500{% endif %}"></span>
+                                            <span class="shrink-0 w-8 h-8 rounded-full flex items-center justify-center {% if n.nivel == 'warning' %}bg-yellow-50 text-yellow-600 dark:bg-yellow-950/30 dark:text-yellow-400{% elif n.nivel == 'error' %}bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400{% else %}bg-green-50 text-green-600 dark:bg-green-950/30 dark:text-green-400{% endif %}">
+                                                <i class="fa-solid {{ n.tipo|icono_tipo }} text-sm" aria-hidden="true"></i>
+                                            </span>
+                                            <span class="flex-1 min-w-0 pr-1">
+                                                <span class="block text-[13px] leading-snug text-gray-800 dark:text-gray-200 {% if n.leida %}font-medium{% else %}font-bold{% endif %}">{{ n.texto }}</span>
+                                                <span class="text-[10px] font-bold text-gray-400 dark:text-gray-500 mt-1 flex items-center gap-1">
+                                                    <i class="fa-regular fa-clock" aria-hidden="true"></i> Hace {{ n.creada|timesince }}{% if n.usuario_nombre and n.usuario_id != user.id %} · {{ n.usuario_nombre }}{% endif %}
+                                                </span>
+                                            </span>
+                                            {% if not n.leida %}<span class="shrink-0 mt-1.5 w-2 h-2 rounded-full bg-brand-red" title="Sin leer"></span>{% endif %}
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% elif not cp.stock_total %}
+                            <div class="p-8 text-center text-gray-400 dark:text-gray-500 bg-red-50/30 dark:bg-transparent">
+                                <div class="w-14 h-14 mx-auto bg-red-100 dark:bg-red-950/30 rounded-full flex items-center justify-center mb-3 text-brand-red dark:text-red-400">
+                                    <i class="fa-regular fa-face-laugh-beam text-2xl" aria-hidden="true"></i>
+                                </div>
+                                <p class="text-sm font-bold text-gray-800 dark:text-white">Estás al día</p>
+                                <p class="text-xs mt-1">Todavía no hay avisos.</p>
+                            </div>
+                        {% endif %}
 
                         <div class="border-t border-red-100 dark:border-gray-800 p-2.5 text-center bg-zinc-50 dark:bg-brand-darknav">
-                            <p id="notif-more-text" class="text-xs font-bold text-gray-500 mb-2 hidden"></p>
-
                             <a href="{% url 'ver_notificaciones' %}" class="w-full py-2.5 bg-brand-red text-white rounded-xl text-xs font-bold block hover:bg-brand-darkred transition-colors shadow-sm active:scale-95">
-                                <i class="fa-solid fa-list-ul mr-1"></i>
-                                Ver historial completo
+                                <i class="fa-solid fa-list-ul mr-1" aria-hidden="true"></i> Ver historial completo
                             </a>
-                        </div>
-
-                        <div id="notif-empty" class="p-8 text-center text-gray-400 dark:text-gray-500 hidden bg-red-50/30 dark:bg-transparent">
-                            <div class="w-14 h-14 mx-auto bg-red-100 dark:bg-red-950/30 rounded-full flex items-center justify-center mb-3 text-brand-red dark:text-red-400">
-                                <i class="fa-regular fa-face-laugh-beam text-2xl"></i>
-                            </div>
-                            <p class="text-sm font-bold text-gray-800 dark:text-white">Estás al día</p>
-                            <p class="text-xs mt-1">No tienes notificaciones pendientes.</p>
                         </div>
 
                     </div>
@@ -824,125 +1005,48 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- FOOTER -->
-    <footer class="relative z-20 bg-brand-red dark:bg-brand-darknav text-white dark:text-gray-400 shadow-md mt-auto py-12 transition-colors duration-500">
-
-        <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-10 text-sm max-w-5xl text-left">
-
-            <div class="flex flex-col items-start text-left">
-                <h4 class="font-bold text-lg mb-4 text-white tracking-widest uppercase">Información Fiscal</h4>
-                <p class="leading-relaxed opacity-90"><i class="fa-solid fa-id-card mr-2"></i> NIT: -</p>
-                <p class="leading-relaxed opacity-90 mt-2">Régimen -</p>
-            </div>
-
-            <div class="flex flex-col items-start text-left">
-                <h4 class="font-bold text-lg mb-4 text-white tracking-widest uppercase">Ubicación</h4>
-                <p class="leading-relaxed opacity-90">Smz 7 mz 5 c 17 Las Américas</p>
-                <p class="leading-relaxed opacity-90">Casa de la moneda</p>
-            </div>
-
-            <div class="flex flex-col items-start text-left">
-                <h4 class="font-bold text-lg mb-4 text-white tracking-widest uppercase">Contacto</h4>
-                <p class="leading-relaxed opacity-90"><i class="fa-brands fa-whatsapp mr-2"></i> 3117150356</p>
-                <p class="leading-relaxed opacity-90"><i class="fa-solid fa-phone mr-2"></i> 3163980459</p>
-                <a href="mailto:luzmarinar883@gmail.com" class="hover:text-gray-200 dark:hover:text-red-400 transition mt-1 opacity-90">
-                    <i class="fa-solid fa-envelope mr-2"></i>
-                    luzmarinar883@gmail.com
-                </a>
-            </div>
-
-        </div>
-
-        <div class="text-center mt-12 pt-6 border-t border-white/20 dark:border-gray-600 text-xs opacity-75">
-            &copy; 1998 - 2026 Tienda Nueva. Todos los derechos reservados.
-        </div>
-    </footer>
-
-    <!-- =====================================
-         CENTRO DE AYUDA CONTEXTUAL
-    ====================================== -->
-
-    <button id="tn-help-launcher"
-            type="button"
-            aria-label="Abrir centro de ayuda"
-            aria-controls="tn-help-drawer"
-            aria-expanded="false">
-        <i class="fa-solid fa-question"></i>
-    </button>
-
-    <div id="tn-help-overlay" aria-hidden="true"></div>
-
-    <aside id="tn-help-drawer" aria-hidden="true">
-
-        <div class="tn-help-head">
-            <div class="tn-help-head-row">
-                <div>
-                    <p class="text-xs font-semibold uppercase tracking-widest text-red-100">
-                        TIENDA NUEVA
-                    </p>
-
-                    <h2 class="text-xl font-bold mt-1">
-                        Centro de ayuda
-                    </h2>
-
-                    <p class="text-xs text-red-100 mt-1">
-                        Encuentra ayuda para utilizar el sistema.
-                    </p>
-                </div>
-
-                <button id="tn-help-close"
-                        type="button"
-                        class="tn-help-close"
-                        aria-label="Cerrar centro de ayuda">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="tn-help-search-wrap">
-            <div class="relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-
-                <input id="tn-help-search"
-                       type="search"
-                       placeholder="Buscar en el centro de ayuda..."
-                       autocomplete="off">
-            </div>
-        </div>
-
-        <div class="tn-help-scroll">
-
-            <p class="tn-help-section-title" id="tn-help-current-label">
-                Ayuda de esta sección
-            </p>
-
-            <div id="tn-help-current"></div>
-
-            <p class="tn-help-section-title" id="tn-help-other-label">
-                Explorar otras secciones
-            </p>
-
-            <div id="tn-help-sections"></div>
-
-            <div id="tn-help-empty">
-                No encontramos resultados. Prueba con otra palabra.
-            </div>
-
-        </div>
-
-        <div class="tn-help-footer">
-            <a class="tn-help-manual-link" href="{% url 'manual_usuario' %}">
-                <i class="fa-solid fa-book-open"></i>
-                Abrir manual completo
+<!-- FOOTER: el toldo de la tienda -->
+<footer class="pie mt-auto">
+    <div class="pie__toldo" aria-hidden="true"></div>
+    <div class="pie__in">
+        <div class="pie__marca">
+            <a href="{% url 'informacion_tienda' %}" class="pie__logo">
+                <img src="{% static 'img/logo.png' %}" alt="Logo de Tienda Nueva">
+                <div><b>Tienda Nueva</b><small>Tu tienda de confianza desde 1998</small></div>
             </a>
         </div>
+        <div class="pie__accs">
+            <a href="https://wa.me/573117150356" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp</a>
+            <a href="tel:+573163980459"><i class="fa-solid fa-phone" aria-hidden="true"></i>Llamar</a>
+            <a href="mailto:luzmarinar883@gmail.com"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Correo</a>
+        </div>
+        <div class="pie__dir">
+            <div>
+                <h4>Visítenos</h4>
+                <p>Smz 7 mz 5 c 17 Las Américas</p>
+                <p class="pie__sub">Casa de la moneda</p>
+            </div>
+            <a class="pill" href="https://maps.app.goo.gl/RNNb98sf9iKLozFL7" target="_blank" rel="noopener"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Cómo llegar</a>
+        </div>
+        <div class="pie__contacto">
+            <h4>Escríbanos</h4>
+            <div class="pie__lista">
+                <a class="pill pill--wa" href="https://wa.me/573117150356" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>311 715 0356</a>
+                <a class="pill" href="tel:+573163980459"><i class="fa-solid fa-phone" aria-hidden="true"></i>316 398 0459</a>
+                <a class="pill" href="mailto:luzmarinar883@gmail.com"><i class="fa-solid fa-envelope" aria-hidden="true"></i>luzmarinar883@gmail.com</a>
+            </div>
+        </div>
+    </div>
+    <div class="pie__base">
+        <span>&copy; 1998 – 2026 Tienda Nueva. Todos los derechos reservados.</span>
+        <button type="button" class="pie__arriba" id="pie-arriba"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i>Volver arriba</button>
+    </div>
+</footer>
 
-    </aside>
+    {# Los mensajes de Django ya quedan guardados como notificaciones (etiqueta «campana»); aquí solo se leen para que no se repitan en la página siguiente #}
+    <div id="mensajes-django" hidden>{% for message in messages %}<span data-tags="{{ message.tags }}">{{ message }}</span>{% endfor %}</div>
 
-    <!-- =====================================
-         JAVASCRIPT
-    ====================================== -->
-
+    <!-- LÓGICA JAVASCRIPT DEL LAYOUT BASE -->
     <script>
         // 1. SIDEBAR Y MENÚ
 
@@ -987,155 +1091,33 @@
             });
         }
 
-
-        // 3. NOTIFICACIONES
-
+        // 3. NOTIFICACIONES: la lista ya viene de la base de datos, aquí solo se abre y se cierra
         const notifBtn = document.getElementById('notification-btn');
         const notifDropdown = document.getElementById('notification-dropdown');
-        const notifList = document.getElementById('notif-list');
-        const notifEmpty = document.getElementById('notif-empty');
-        const badge = document.getElementById('notification-count');
-        const notifMoreText = document.getElementById('notif-more-text');
+        try { localStorage.removeItem('tienda_notifs'); } catch (e) {}   // lo viejo que se guardaba en el navegador
 
-        const MAX_VISIBLE_NOTIFS = 3;
-        const EXPIRATION_MS = 5 * 60 * 1000;
-
-        const isAdmin = {% if user.is_authenticated and user.is_staff %}true{% else %}false{% endif %};
-
-        let allNotifs = [];
-
-        try {
-            allNotifs = JSON.parse(localStorage.getItem('tienda_notifs') || '[]');
-        } catch (e) {}
-
-        const djangoMessages = [
-            {% for message in messages %}
-                {
-                    text: "{{ message|escapejs }}",
-                    tags: "{{ message.tags|escapejs }}",
-                    timestamp: Date.now()
-                },
-            {% endfor %}
-        ];
-
-        let validNewMessages = djangoMessages.filter(msg => {
-            if (isAdmin) return true;
-
-            return !msg.text.toLowerCase().includes('stock') &&
-                   !msg.text.toLowerCase().includes('producto agregado');
-        });
-
-        if (validNewMessages.length > 0) {
-            allNotifs = [...validNewMessages, ...allNotifs];
-
-            try {
-                localStorage.setItem('tienda_notifs', JSON.stringify(allNotifs));
-            } catch (e) {}
-        }
-
-        function cleanAndRender() {
-            if (!notifList || !notifEmpty || !badge || !notifMoreText) return;
-
-            const now = Date.now();
-
-            allNotifs = allNotifs.filter(n =>
-                (now - (n.timestamp || now)) < EXPIRATION_MS
-            );
-
-            try {
-                localStorage.setItem('tienda_notifs', JSON.stringify(allNotifs));
-            } catch (e) {}
-
-            notifList.innerHTML = '';
-            notifEmpty.classList.add('hidden');
-            notifMoreText.classList.add('hidden');
-
-            if (allNotifs.length === 0) {
-                badge.classList.add('hidden');
-                notifEmpty.classList.remove('hidden');
-                return;
-            }
-
-            badge.classList.remove('hidden');
-            badge.innerText = allNotifs.length > 9 ? '9+' : allNotifs.length;
-
-            const displayNotifs = allNotifs.slice(0, MAX_VISIBLE_NOTIFS);
-
-            displayNotifs.forEach(notif => {
-                let icon = 'fa-circle-exclamation';
-                let iconColor = 'text-red-600 dark:text-red-400';
-                let bgColor = 'bg-red-50 dark:bg-red-950/30';
-                let borderColor = 'border-red-500';
-
-                if (notif.tags === 'success') {
-                    icon = 'fa-circle-check';
-                    iconColor = 'text-green-600 dark:text-green-400';
-                    bgColor = 'bg-green-50 dark:bg-green-950/30';
-                    borderColor = 'border-green-500';
-
-                } else if (notif.tags === 'warning') {
-                    icon = 'fa-triangle-exclamation';
-                    iconColor = 'text-yellow-600 dark:text-yellow-400';
-                    bgColor = 'bg-yellow-50 dark:bg-yellow-950/30';
-                    borderColor = 'border-yellow-500';
-                }
-
-                notifList.innerHTML += `
-                    <div class="relative p-3.5 border-b border-gray-100 dark:border-gray-800 flex gap-3 hover:bg-red-50/50 dark:hover:bg-gray-800/50 transition-colors">
-
-                        <div class="absolute left-0 top-0 bottom-0 w-1 ${borderColor}"></div>
-
-                        <div class="shrink-0 w-8 h-8 rounded-full ${bgColor} flex items-center justify-center shadow-sm">
-                            <i class="fa-solid ${icon} ${iconColor} text-sm"></i>
-                        </div>
-
-                        <div class="flex-1 min-w-0 pr-1">
-                            <p class="text-[13px] font-medium leading-snug text-gray-800 dark:text-gray-200">
-                                ${notif.text}
-                            </p>
-
-                            <p class="text-[10px] font-bold text-gray-400 dark:text-gray-500 mt-1 flex items-center gap-1">
-                                <i class="fa-regular fa-clock"></i>
-                                Hace un momento
-                            </p>
-                        </div>
-                    </div>
-                `;
-            });
-
-            if (allNotifs.length > MAX_VISIBLE_NOTIFS) {
-                notifMoreText.classList.remove('hidden');
-
-                const restantes = allNotifs.length - MAX_VISIBLE_NOTIFS;
-
-                notifMoreText.innerText =
-                    `Y ${restantes} notificacione${restantes === 1 ? '' : 's'} más que no se vieron...`;
-            }
+        function cerrarNotificaciones() {
+            if (!notifDropdown || notifDropdown.classList.contains('hidden')) return;
+            notifDropdown.classList.add('hidden');
+            notifBtn.setAttribute('aria-expanded', 'false');
         }
 
         if (notifBtn && notifDropdown) {
             notifBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                notifDropdown.classList.toggle('hidden');
+                const abrir = notifDropdown.classList.contains('hidden');
+                notifDropdown.classList.toggle('hidden', !abrir);
+                notifBtn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+            });
+            document.addEventListener('click', (e) => {
+                if (!notifDropdown.contains(e.target) && !notifBtn.contains(e.target)) cerrarNotificaciones();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !notifDropdown.classList.contains('hidden')) { cerrarNotificaciones(); notifBtn.focus(); }
             });
         }
 
-        document.addEventListener('click', (e) => {
-            if (
-                notifDropdown &&
-                notifBtn &&
-                !notifDropdown.contains(e.target) &&
-                !notifBtn.contains(e.target)
-            ) {
-                notifDropdown.classList.add('hidden');
-            }
-        });
-
-        cleanAndRender();
-
-
-        // 4. TEMA CLARO Y OSCURO
-
+        // 5. TEMA OSCURO / CLARO
         const htmlElement = document.documentElement;
         const themeIcon = document.getElementById('theme-icon');
         const themeText = document.getElementById('theme-text');
@@ -1147,10 +1129,7 @@
                 themeIcon.classList.toggle('fa-moon', !isDark);
                 themeIcon.classList.toggle('fa-sun', isDark);
             }
-
-            if (themeText) {
-                themeText.textContent = isDark ? 'Modo Claro' : 'Modo Oscuro';
-            }
+            if (themeText) themeText.textContent = isDark ? 'Claro' : 'Oscuro';
         }
 
         document.getElementById('theme-toggle')?.addEventListener('click', () => {
@@ -1171,352 +1150,68 @@
 
         applyThemeIcons();
 
-
-        // 5. CENTRO DE AYUDA CONTEXTUAL
-
+        // 6. ACCESIBILIDAD en el menú lateral (tamaño de letra, alto contraste y restablecer; todo queda guardado en el navegador)
         (function () {
+            const abrir = document.getElementById('ac-abrir');
+            const caja = document.getElementById('ac-caja');
+            if (!abrir || !caja) return;
+            const html = document.documentElement;
+            const nivelTxt = document.getElementById('ac-nivel');
+            const menos = document.getElementById('ac-menos');
+            const mas = document.getElementById('ac-mas');
+            const contraste = document.getElementById('ac-contraste');
+            const MIN = -1, MAX = 4;          // -1 = 87 %, 0 = normal, 4 = 150 %
 
-            const launcher = document.getElementById('tn-help-launcher');
-            const drawer = document.getElementById('tn-help-drawer');
-            const overlay = document.getElementById('tn-help-overlay');
-            const helpCloseBtn = document.getElementById('tn-help-close');
-            const search = document.getElementById('tn-help-search');
+            function leer(clave) { try { return localStorage.getItem(clave); } catch (e) { return null; } }
+            function guardar(clave, valor) { try { if (valor === null) localStorage.removeItem(clave); else localStorage.setItem(clave, valor); } catch (e) {} }
 
-            const currentContainer = document.getElementById('tn-help-current');
-            const sectionsContainer = document.getElementById('tn-help-sections');
-            const empty = document.getElementById('tn-help-empty');
+            let nivel = parseInt(leer('a11y_texto') || '0', 10) || 0;
 
-            if (!launcher || !drawer || !overlay || !currentContainer || !sectionsContainer || !search || !helpCloseBtn) {
-                return;
+            function pintar() {
+                nivel = Math.max(MIN, Math.min(MAX, nivel));
+                html.style.fontSize = nivel ? (100 + nivel * 12.5) + '%' : '';
+                nivelTxt.textContent = nivel ? Math.round(100 + nivel * 12.5) + ' %' : 'Normal';
+                menos.disabled = nivel <= MIN;
+                mas.disabled = nivel >= MAX;
+                contraste.setAttribute('aria-checked', String(html.classList.contains('a11y-contraste')));
+            }
+            function cambiarNivel(paso) {
+                nivel += paso;
+                nivel = Math.max(MIN, Math.min(MAX, nivel));
+                guardar('a11y_texto', nivel ? String(nivel) : null);
+                pintar();
             }
 
-            const helpSections = [
-
-                {
-                    id: 'informacion',
-                    title: 'Información de la tienda',
-                    icon: 'fa-store',
-                    routes: ['informacion_tienda'],
-                    match: ['informacion'],
-                    content: `
-                        <p>En esta sección puedes consultar la información general de Tienda Nueva y el carrusel de imágenes.</p>
-                        <ul>
-                            <li>Si tienes permisos y aparecen las opciones, puedes agregar imágenes, eliminarlas o cambiar su orden.</li>
-                            <li>Usa el menú lateral para regresar al catálogo o a las demás secciones.</li>
-                        </ul>
-                    `
-                },
-
-                {
-                    id: 'catalogo',
-                    title: 'Catálogo',
-                    icon: 'fa-tags',
-                    routes: ['catalogo_productos'],
-                    match: ['catalogo'],
-                    content: `
-                        <p>El catálogo permite consultar los productos disponibles en la tienda.</p>
-                        <ul>
-                            <li>Usa el buscador para localizar un producto por su nombre.</li>
-                            <li>Filtra por categoría cuando necesites reducir los resultados.</li>
-                            <li>Abre un producto para consultar su descripción, precio y unidad de medida.</li>
-                        </ul>
-                    `
-                },
-
-                {
-                    id: 'productos',
-                    title: 'Productos e inventario',
-                    icon: 'fa-box-open',
-                    routes: ['lista_productos'],
-                    match: ['productos'],
-                    content: `
-                        <p>Esta sección permite administrar los productos y sus existencias.</p>
-                        <ul>
-                            <li>Usa la opción de nuevo producto para registrar sus datos, categoría, precio, unidad, descripción e imagen.</li>
-                            <li>Desde el listado puedes editar la información de un producto.</li>
-                            <li>Las opciones de aumentar o disminuir stock permiten ajustar las existencias.</li>
-                            <li>Al registrar una venta desde la opción correspondiente, el sistema descuenta las unidades del inventario.</li>
-                        </ul>
-                    `
-                },
-
-                {
-                    id: 'categorias',
-                    title: 'Categorías',
-                    icon: 'fa-layer-group',
-                    routes: ['lista_categorias'],
-                    match: ['categorias'],
-                    content: `
-                        <p>Las categorías sirven para organizar los productos y facilitar su búsqueda en el catálogo.</p>
-                        <ul>
-                            <li>Registra una categoría con un nombre claro.</li>
-                            <li>Modifica sus datos desde las opciones del listado.</li>
-                            <li>Antes de eliminar una categoría, verifica si está relacionada con productos.</li>
-                        </ul>
-                    `
-                },
-
-                {
-                    id: 'consumos',
-                    title: 'Consumos del personal',
-                    icon: 'fa-chart-pie',
-                    routes: ['ver_consumo', 'agregar_consumo', 'detalle_consumo'],
-                    match: ['consumo'],
-                    content: `
-                        <p>Los consumos registran productos utilizados por el personal y descuentan las cantidades correspondientes del inventario.</p>
-                        <ul>
-                            <li>Para crear un registro, selecciona a la persona, agrega productos y cantidades y guarda.</li>
-                            <li>Puedes buscar registros y filtrar por fechas.</li>
-                            <li>Abre el detalle para revisar los productos incluidos.</li>
-                            <li>Al eliminar un consumo desde la opción disponible, las cantidades se devuelven al inventario.</li>
-                        </ul>
-                    `
-                },
-
-                {
-                    id: 'proveedores',
-                    title: 'Proveedores',
-                    icon: 'fa-truck',
-                    routes: ['proveedores', 'nuevo_proveedor', 'editar_proveedor'],
-                    match: ['proveedor'],
-                    content: `
-                        <p>Administra los datos de las empresas proveedoras y sus visitas.</p>
-                        <ul>
-                            <li>Registra el nombre de la empresa, NIT, persona de contacto, teléfono y correo.</li>
-                            <li>Puedes añadir dirección y programar una visita.</li>
-                            <li>Desde la tarjeta del proveedor puedes registrar visitas de tipo pedido o entrega.</li>
-                            <li>Desactivar oculta temporalmente al proveedor; Activar lo devuelve al listado.</li>
-                        </ul>
-                    `
-                },
-
-                {
-                    id: 'grupos',
-                    title: 'Grupos y usuarios',
-                    icon: 'fa-user-shield',
-                    routes: ['grupos'],
-                    match: ['grupo', 'usuario'],
-                    content: `
-                        <p>Esta sección permite organizar usuarios en grupos y administrar permisos.</p>
-                        <ul>
-                            <li>Revisa el grupo al que pertenece cada usuario.</li>
-                            <li>Agrega o retira usuarios de los grupos según corresponda.</li>
-                            <li>Asigna únicamente los permisos necesarios para las tareas de cada persona.</li>
-                        </ul>
-                    `
-                },
-
-                {
-                    id: 'salidas',
-                    title: 'Salidas de inventario',
-                    icon: 'fa-arrow-right-from-bracket',
-                    routes: ['lista_salidas'],
-                    match: ['salida'],
-                    content: `
-                        <p>Las salidas permiten registrar mercancía que deja de formar parte del inventario.</p>
-                        <ul>
-                            <li>Indica los productos y las cantidades correspondientes.</li>
-                            <li>Selecciona el motivo de la salida.</li>
-                            <li>Cuando el formulario lo permita, puedes adjuntar una fotografía como evidencia.</li>
-                        </ul>
-                    `
-                },
-
-                {
-                    id: 'informe',
-                    title: 'Reporte de ingresos',
-                    icon: 'fa-chart-line',
-                    routes: ['informe_ingresos'],
-                    match: ['informe', 'ingresos'],
-                    content: `
-                        <p>El reporte permite consultar los ingresos de la tienda y revisar la información por periodos.</p>
-                        <ul>
-                            <li>Selecciona las fechas que deseas consultar.</li>
-                            <li>Revisa los resultados que muestra el sistema para el periodo elegido.</li>
-                        </ul>
-                    `
-                },
-
-                {
-                    id: 'notificaciones',
-                    title: 'Notificaciones',
-                    icon: 'fa-bell',
-                    routes: ['ver_notificaciones'],
-                    match: ['notificacion'],
-                    content: `
-                        <p>Las notificaciones muestran avisos del sistema, como confirmaciones y mensajes relacionados con las operaciones.</p>
-                        <ul>
-                            <li>La campana de la barra superior muestra avisos recientes.</li>
-                            <li>Los avisos emergentes se conservan durante unos minutos en el navegador.</li>
-                            <li>Usa “Ver historial completo” para abrir la página de notificaciones.</li>
-                        </ul>
-                    `
-                },
-
-                {
-                    id: 'manual',
-                    title: 'Manual y preguntas frecuentes',
-                    icon: 'fa-book-open',
-                    routes: ['manual_usuario'],
-                    match: ['manual'],
-                    content: `
-                        <p>El manual completo reúne los primeros pasos, los roles, el catálogo, la administración y las preguntas frecuentes.</p>
-                        <p>Usa el botón inferior de este panel para abrirlo en una página completa.</p>
-                    `
-                },
-
-                {
-                    id: 'general',
-                    title: 'Información general',
-                    icon: 'fa-circle-info',
-                    routes: ['home'],
-                    match: ['home'],
-                    content: `
-                        <p>Para comenzar, inicia sesión con tu usuario y contraseña. Si no recuerdas la contraseña, utiliza la opción de recuperación disponible en el acceso.</p>
-                        <ul>
-                            <li>Abre el menú de las tres líneas para acceder a las secciones disponibles.</li>
-                            <li>En la parte inferior del menú puedes cambiar entre modo claro y oscuro.</li>
-                            <li>Desde tu perfil puedes consultar tu rol, editar tus datos y cerrar sesión.</li>
-                            <li>Las opciones visibles dependen de los permisos asignados a tu cuenta.</li>
-                        </ul>
-                    `
-                }
-
-            ];
-
-            const routeName = (document.body.dataset.helpPage || '').toLowerCase();
-            const path = window.location.pathname.toLowerCase();
-
-            let currentId = helpSections.find(section =>
-                section.routes.includes(routeName)
-            )?.id;
-
-            if (!currentId) {
-                currentId = helpSections.find(section =>
-                    section.match.some(term => path.includes(term))
-                )?.id;
-            }
-
-            if (!currentId) {
-                currentId = 'general';
-            }
-
-            function cardMarkup(section, isCurrent) {
-
-                return `
-                    <details class="tn-help-card ${isCurrent ? 'is-current' : ''}"
-                             data-help-card="${section.id}"
-                             ${isCurrent ? 'open' : ''}>
-
-                        <summary>
-                            <span class="tn-help-icon">
-                                <i class="fa-solid ${section.icon}"></i>
-                            </span>
-
-                            <span>${section.title}</span>
-
-                            ${isCurrent ? '<span class="tn-help-pill">Estás aquí</span>' : ''}
-
-                            <i class="fa-solid fa-chevron-down tn-help-chevron"></i>
-                        </summary>
-
-                        <div class="tn-help-card-body">
-                            ${section.content}
-                        </div>
-
-                    </details>
-                `;
-            }
-
-            function render(query = '') {
-
-                const q = query.trim().toLocaleLowerCase('es');
-
-                const matching = helpSections.filter(section => {
-
-                    const text = (
-                        section.title + ' ' +
-                        section.content.replace(/<[^>]*>/g, ' ')
-                    ).toLocaleLowerCase('es');
-
-                    return text.includes(q);
-                });
-
-                const current = matching.find(section =>
-                    section.id === currentId
-                );
-
-                const others = matching.filter(section =>
-                    section.id !== currentId
-                );
-
-                currentContainer.innerHTML = current
-                    ? cardMarkup(current, true)
-                    : '';
-
-                sectionsContainer.innerHTML = others
-                    .map(section => cardMarkup(section, false))
-                    .join('');
-
-                const currentLabel = document.getElementById('tn-help-current-label');
-                const otherLabel = document.getElementById('tn-help-other-label');
-
-                currentLabel.style.display = current ? '' : 'none';
-                otherLabel.style.display = others.length ? '' : 'none';
-
-                empty.style.display = matching.length ? 'none' : 'block';
-            }
-
-            function openHelp() {
-
-                drawer.classList.add('is-open');
-                overlay.classList.add('is-open');
-
-                drawer.setAttribute('aria-hidden', 'false');
-                overlay.setAttribute('aria-hidden', 'false');
-
-                launcher.setAttribute('aria-expanded', 'true');
-
-                document.body.style.overflow = 'hidden';
-
-                render(search.value);
-
-                setTimeout(() => search.focus(), 120);
-            }
-
-            function closeHelp() {
-
-                drawer.classList.remove('is-open');
-                overlay.classList.remove('is-open');
-
-                drawer.setAttribute('aria-hidden', 'true');
-                overlay.setAttribute('aria-hidden', 'true');
-
-                launcher.setAttribute('aria-expanded', 'false');
-
-                document.body.style.overflow = '';
-
-                launcher.focus();
-            }
-
-            launcher.addEventListener('click', openHelp);
-            helpCloseBtn.addEventListener('click', closeHelp);
-            overlay.addEventListener('click', closeHelp);
-
-            search.addEventListener('input', () => {
-                render(search.value);
+            abrir.addEventListener('click', () => {
+                const abierta = caja.hidden;
+                caja.hidden = !abierta;
+                abrir.setAttribute('aria-expanded', String(abierta));
+                if (abierta) pintar();
             });
-
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
-                    closeHelp();
-                }
+            menos.addEventListener('click', () => cambiarNivel(-1));
+            mas.addEventListener('click', () => cambiarNivel(1));
+            contraste.addEventListener('click', () => {
+                const activo = html.classList.toggle('a11y-contraste');
+                guardar('a11y_contraste', activo ? '1' : null);
+                pintar();
             });
-
-            render();
-
+            document.getElementById('ac-reset').addEventListener('click', () => {
+                nivel = 0;
+                guardar('a11y_texto', null);
+                html.classList.remove('a11y-contraste');
+                guardar('a11y_contraste', null);
+                guardar('theme', null);           // vuelve al tema del celular o del computador
+                const oscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                html.classList.toggle('dark', oscuro);
+                html.classList.toggle('light', !oscuro);
+                applyThemeIcons();
+                pintar();
+            });
+            pintar();
         })();
 
+        // 7. FOOTER: botón de volver arriba
+        document.getElementById('pie-arriba')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
     </script>
 
 </body>
