@@ -701,6 +701,10 @@ def manual_usuario(request):
 
     pdf_url = static('docs/manual_usuario.pdf') if finders.find('docs/manual_usuario.pdf') else None
     return render(request, 'manual_usuario.html', {'pdf_url': pdf_url})
+
+
+@login_required
+def ver_notificaciones(request):
     usuario = request.user
     visibles = Notificacion.objects.para(usuario)
 
